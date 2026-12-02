@@ -17,12 +17,15 @@ CPU (35% of a t3.small) and averaged 12%, and it sounded the same as on a laptop
 | HTTPS | Caddy, automatic Let's Encrypt certificate | Browsers only allow the microphone on HTTPS. Caddy forwards to the app on `127.0.0.1:8000` (WebSockets included), so the app is never exposed directly. |
 | App | systemd unit `dsa`: `uv run --no-dev uvicorn app.main:app --host 127.0.0.1 --port 8000` | Starts at boot, restarts on crash, logs to `journalctl -u dsa`. Non-secret settings (same as `render.yaml`, plus `VOICE_SERVER_TURN=false`) are `Environment=` lines in the unit; secrets are in `/opt/dsa/.env` (mode 600). |
 | Instance metadata | IMDSv2 required | Blocks the classic SSRF path to instance credentials. |
+| Admin access | AWS Systems Manager Session Manager; instance role `dsa-ec2-ssm` with only `AmazonSSMManagedInstanceCore` | No inbound SSH port. The SSM Agent (preinstalled on Ubuntu) keeps an outbound HTTPS link to AWS; a session is allowed by the admin's AWS sign-in, not by an IP rule or a reachable key, and each session start is recorded in CloudTrail ([D26](history/DECISIONS.md)). |
 
 ## Network rules (security group)
 
+Only web traffic is open. There is no inbound rule for SSH (port 22): administration goes through
+Session Manager (see Operate).
+
 | Port | From | Why |
 |---|---|---|
-| TCP 22 | the owner's IP only (`/32`) | SSH for administration; nobody else can even attempt a login. Update the rule when the owner's IP changes. |
 | TCP 80 | anywhere | Let's Encrypt's HTTP challenge; Caddy redirects to HTTPS. |
 | TCP 443 | anywhere | The site, its WebSocket and WebRTC signalling. |
 | UDP | **no inbound rule** | Voice audio is UDP on a random port per call. Security groups are stateful: once the server sends to the browser during ICE, the browser's replies are let back in, so a direct path usually opens without opening about 64,000 ports. When it does not (strict networks), the browser relays through Cloudflare TURN and the server still only sends outward. |
@@ -33,6 +36,18 @@ The browser still gets short-lived Cloudflare TURN credentials from `GET /voice/
 `?ice=relay` to the page URL to force the relay and check it works.
 
 ## Deploy
+
+One-time setup on the admin's machine: the AWS CLI signed in to the project, the Session Manager
+plugin (`brew install --cask session-manager-plugin` on macOS) and this `~/.ssh/config` entry, so
+plain `ssh` runs through Session Manager:
+
+```
+Host dsa
+    HostName <instance-id>
+    User ubuntu
+    IdentityFile ~/.ssh/dsa-aws.pem
+    ProxyCommand sh -c "aws ssm start-session --region ap-southeast-2 --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p"
+```
 
 Push to `main`, then:
 
@@ -46,13 +61,18 @@ service and waits for `/healthz` over HTTPS. It never reads or copies secrets.
 ## Operate
 
 ```bash
-ssh -i ~/.ssh/dsa-aws.pem ubuntu@<elastic-ip>
+ssh dsa                            # shell through Session Manager (after `aws login`)
 sudo journalctl -u dsa -f          # app log
 sudo systemctl restart dsa         # restart the app
 top                                # CPU during a call
 ```
 
-Secrets: edit `/opt/dsa/.env` on the server, then `sudo systemctl restart dsa`. For a production
+Without the plugin, the EC2 console also opens a browser shell (instance → Connect → Session
+Manager). If Session Manager itself is broken, add a temporary TCP 22 rule for your own `/32`,
+use `ssh -i`, and remove the rule afterwards.
+
+Secrets: edit `/opt/dsa/.env` on the server (`sudo TERM=xterm-256color nano /opt/dsa/.env` if the
+terminal type is unknown there), then `sudo systemctl restart dsa`. For a production
 service they would come from AWS Secrets Manager or SSM Parameter Store through an instance role
 instead of a file.
 

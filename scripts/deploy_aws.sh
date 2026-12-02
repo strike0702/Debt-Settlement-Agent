@@ -7,9 +7,11 @@
 # /opt/dsa/.env on the server; this script never reads or copies them.
 #
 # Usage: scripts/deploy_aws.sh   (DSA_HOST / DSA_KEY override the defaults)
+# The default host `dsa` is an ~/.ssh/config entry that tunnels through AWS
+# Session Manager (docs/DEPLOY_AWS.md); the server has no open SSH port.
 set -euo pipefail
 
-HOST="${DSA_HOST:-13.236.102.216}"
+HOST="${DSA_HOST:-dsa}"
 KEY="${DSA_KEY:-$HOME/.ssh/dsa-aws.pem}"
 URL="${DSA_URL:-https://13-236-102-216.sslip.io}"
 

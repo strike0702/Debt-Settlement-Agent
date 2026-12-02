@@ -446,6 +446,20 @@ On one call, the last word came a median of 128 ms before the end event, and at 
 inside one sentence, since a sentence never shows before its audio starts, and the rep cannot read
 ahead by more than that.
 
+## D26. Server admin through Session Manager; no inbound SSH (2026-12-03)
+
+**Question.** SSH was open to the owner's single IP, and that IP changed three times, so each change
+meant editing the firewall rule before deploying. How should the server be reached?
+
+**Decision.** AWS Systems Manager Session Manager. The instance has a role with only
+`AmazonSSMManagedInstanceCore`; SSH runs inside a Session Manager tunnel (`ssh dsa`), so the
+deploy script and the key are unchanged; the port 22 rule is removed. Only 80 and 443 are open.
+
+**Why.** Access follows the AWS sign-in instead of an IP address, nothing listens for SSH on the
+internet, and session starts are logged in CloudTrail. Session Manager has no charge for EC2. The
+cost is a local plugin and an `aws login` before a session; the EC2 console's browser shell and a
+temporary port 22 rule remain as fallbacks.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

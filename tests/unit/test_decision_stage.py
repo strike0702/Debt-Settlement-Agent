@@ -38,7 +38,7 @@ from app.llm.budget import DailyBudget
 from tests.wsutil import offline_settings
 
 _REF = date(2026, 4, 1)
-_T = Thresholds(clear=0.9, strict=0.97)
+_T = Thresholds(clear=0.9, strict=0.97, absent=0.9)
 _OFFER = CallContext(phase="NEGOTIATE", awaiting="price_response", our_last_offer_pct=50.0)
 _SCENARIOS = sorted(p.name for p in resolve_scenario_dir("easy_deal").parent.iterdir())
 

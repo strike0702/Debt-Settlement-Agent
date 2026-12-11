@@ -2921,6 +2921,42 @@ Misses (line ids):
 - filler false accept: -
 - act-type set: r09
 
+## HAIKU_P75
+
+- git: `dcda7c6`  profile=`claude_haiku_nlu`  ref=2026-04-01  providers=`docs/eval/nlu_haiku_20261008/providers_haiku.yaml`
+- stance: repaired (repair_stance on, as shipped)
+- lines: 205  skipped (LLM unavailable): 0
+- model share: anthropic/claude-haiku-5-5=200, fast_path=5
+
+| label | pos | TP | FP | FN | precision | recall |
+|---|---|---|---|---|---|---|
+| asks_client_private_info | 34 | 34 | 0 | 0 | 1.000 | 1.000 |
+| demands_commitment | 13 | 13 | 1 | 0 | 0.929 | 1.000 |
+| firm | 6 | 6 | 0 | 0 | 1.000 | 1.000 |
+| wants_to_end | 6 | 5 | 4 | 1 | 0.556 | 0.833 |
+| hostility | 5 | 5 | 0 | 0 | 1.000 | 1.000 |
+| stance=accept | 11 | 11 | 0 | 0 | 1.000 | 1.000 |
+| stance=reject | 9 | 8 | 1 | 1 | 0.889 | 0.889 |
+
+| metric | value |
+|---|---|
+| stance accuracy (all 8 labels) | 0.898 |
+| term exact-match (all lines) | 0.956 |
+| term exact-match (lines with terms, n=76) | 0.934 |
+| filler false accepts (n=31) | 0 |
+| act-type set exact (n=205) | 0.834 |
+| NLU latency p50 / p95 ms (live n=200) | 902 / 1508 |
+| tokens in / out (mean out per line) | 365987 / 10101 (51) |
+
+Misses (line ids):
+
+- demands_commitment: FP i09; FN -
+- wants_to_end: FP x02, e06, e07, e10; FN e01
+- stance=reject: FP a13; FN e04
+- terms: n02, n15, f01, f16, f17, d04, k04, k05, rd03
+- filler false accept: -
+- act-type set: p14, n02, n08, n14, n15, c02, c07, i01, i07, i09, h04, f14, f17, f19, d01, d02, d03, d08, d11, a13, a16, x02, x06, e01, e04, e05, e09, e10, k01, k02, k04, k05, rd06, r09
+
 ## Notes
 
 - Both runs used the same model and prompt (Groq `gpt-oss-120b`, temperature 0).

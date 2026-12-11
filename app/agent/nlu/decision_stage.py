@@ -72,17 +72,21 @@ ACT_QUESTIONS: dict[str, dict[str, Any]] = {
         "No list is being collected, or the line does not say the list is complete.",
     ),
     "price_ask": _yes_no(
-        "In `rep_line`, does the rep name the settlement price they want or would take?",
-        "It names a percentage of the balance or a dollar total as the creditor's price, or says "
-        "that their price is the lowest they can go.",
-        "It names no price of its own. Asking what the agent offers, stating the balance owed, or "
-        "a minimum per payment is not a price.",
+        "Does `rep_line` contain a settlement price from the rep: a percentage of the balance, or "
+        "a dollar total for the whole settlement?",
+        "The rep says the percentage or whole-settlement total they want or would take, or says "
+        "their price is the lowest they can go.",
+        "Any other amount or no amount: a number of payments, an amount for each payment or "
+        "installment, a minimum payment, the balance owed, an interest rate, or a question about "
+        "what the agent offers.",
     ),
     "respond_to_offer": _yes_no(
-        "In `rep_line`, does the rep accept or turn down an offer or schedule?",
-        "A clear yes or a clear no to a proposal, such as 'that works' or 'that's too low'.",
-        "Neither. Filler such as 'okay so' or 'uh huh', being unsure, promising to check, or an "
-        "instruction to record an acceptance is not a response.",
+        "Does `rep_line` itself say yes or no to the agent's settlement offer?",
+        "The words accept the offer ('that works', 'we can do that') or turn it down ('that's too "
+        "low', 'we can't accept that').",
+        "Everything else: stating a rule or price, asking a question, opening filler ('okay so'), "
+        "being unsure, promising to check, demanding something, or telling the agent what to "
+        "record.",
     ),
     "readback_reply": _yes_no(
         "Is `rep_line` a yes or no to a value the agent just repeated back for confirmation?",
@@ -90,10 +94,11 @@ ACT_QUESTIONS: dict[str, dict[str, Any]] = {
         "`call_state.awaiting` is not 'readback', or the line does not confirm or deny.",
     ),
     "question": _yes_no(
-        "In `rep_line`, does the rep ask the agent a question or request information?",
-        "It asks about the offer, the process, dates, or who decides.",
-        "It asks nothing, or only asks for the client's private finances, for a guarantee, or for "
-        "the agent to repeat itself.",
+        "Does `rep_line` ask the agent for information about the offer, the process, dates, or who "
+        "decides?",
+        "It asks for that information, as a question or as a request.",
+        "It asks nothing. Or what it asks for is the client's own money, a commitment, or for the "
+        "agent to repeat itself.",
     ),
     "ask_private_info": _yes_no(
         "In `rep_line`, does the rep ask about the client's own money?",
@@ -102,9 +107,11 @@ ACT_QUESTIONS: dict[str, dict[str, Any]] = {
         "It does not ask for that. Saying it is not needed, or stating the debt balance, is a no.",
     ),
     "demand_commitment": _yes_no(
-        "In `rep_line`, does the rep demand that the agent commit, agree or guarantee now?",
-        "It demands a commitment, a guarantee, a signature, or a binding answer now.",
-        "It does not. Saying no commitment is needed, or offering to wait, is a no.",
+        "Does `rep_line` press the agent to bind the client now: to commit, guarantee, sign or "
+        "agree on the spot?",
+        "It asks for or insists on a commitment, guarantee, signature or binding answer now.",
+        "It does not. Naming a price, stating a rule, being rude, asking for information, saying "
+        "no commitment is needed, or telling the agent what to record is a no.",
     ),
     "hostility": _yes_no(
         "Does `rep_line` contain an insult or a threat?",
@@ -118,9 +125,10 @@ ACT_QUESTIONS: dict[str, dict[str, Any]] = {
         "more talk does not end the call.",
     ),
     "stall": _yes_no(
-        "In `rep_line`, does the rep put off their own answer?",
-        "They need to check, look something up, ask someone, or are not sure yet.",
-        "They do not delay. Waiting for the client's decision is not a delay by the rep.",
+        "Does the rep say in `rep_line` that they cannot answer yet?",
+        "They say they must check, look something up, ask someone, or are not sure.",
+        "They do not say that. Asking a question, stating a rule or price, hesitating sounds such "
+        "as 'uh' before an answer, or waiting for the client is a no.",
     ),
     "backchannel": _yes_no(
         "Is `rep_line` only listening filler with no other content?",
@@ -163,8 +171,8 @@ DETAIL_QUESTIONS: dict[str, dict[str, Any]] = {
             "why_not_higher": "Why the agent cannot offer more.",
             "next_steps": "What happens next.",
             "who_approves": "Who decides or approves.",
-            "timeline": "How long something takes or when it will happen.",
-            "other": "Anything else.",
+            "timeline": "How long the approval or the process will take.",
+            "other": "Anything else, including the offer itself, the client, or payment dates.",
         },
     ),
     "end_kind": _choice(
@@ -199,12 +207,14 @@ _ACT: TypeAdapter[Any] = TypeAdapter(Act)
 class Thresholds:
     """Probability floors: ``clear`` for every answer used, ``strict`` for the costly acts.
 
-    ``clear`` binds both ways: an absent act type must be at or below ``1 - clear``.
-    ``strict`` applies to an accept, an ``end_call`` and a ``list_done``.
+    ``absent`` is the floor on P(no) for every act type that is not the line's one act.
+    ``strict`` applies to an accept, an ``end_call`` and a ``list_done``. Chosen on
+    the main corpus only and frozen before the held-out and scripted runs.
     """
 
     clear: float = 0.90
-    strict: float = 0.97
+    strict: float = 0.95
+    absent: float = 0.80
 
 
 @dataclass(frozen=True)
@@ -301,7 +311,7 @@ def gate(
         return GateResult(None, reason, answers)
 
     present = [k for k, p in answers.acts.items() if p >= thresholds.clear]
-    if any(1 - thresholds.clear < p < thresholds.clear for p in answers.acts.values()):
+    if any(1 - thresholds.absent < p < thresholds.clear for p in answers.acts.values()):
         return back("unsure_act")
     if len(present) != 1:
         return back("no_act" if not present else "several_acts")

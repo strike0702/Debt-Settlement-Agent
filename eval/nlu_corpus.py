@@ -67,7 +67,9 @@ CLI: ``python -m eval.nlu_corpus --label BEFORE [--profile demo] [--corpus PATH]
 [--providers PATH] [--no-repair-stance] [--from-records PATH [--rescore-guards]]
 [--rules-only] [--amount-view] [--allow-mixed-models] [--with-context]``. ``--rules-only`` and
 ``--amount-view`` make no LLM call: see ``rules_only_records`` and
-``amount_view``.
+``amount_view``. ``--first-stage jev`` (Phase 75) asks a decision model before the
+``nlu`` model (``eval.first_stage``): each record keeps its answers and gate reason,
+``usage.latency_ms`` is both calls together, and ``usage.jev_*`` is its own share.
 """
 
 from __future__ import annotations
@@ -111,6 +113,7 @@ from app.llm.call_audit import audit_llm_calls, llm_call_scope
 from app.llm.client import LLMUnavailable, make_client
 from app.llm.prompts import format_recent_turns
 from app.store.audit import AuditLog
+from eval.first_stage import StageRecorder, is_stage_call, make_stage
 from eval.run_eval import _DEFAULT_PROVIDERS, without_budgeted
 
 CORPUS_PATH = Path("tests/nlu_corpus.jsonl")
@@ -300,6 +303,21 @@ def predicted_terms(out: VerifiedAnalysis) -> dict[str, Any]:
         if ann.count is not None:
             terms["expected_count"] = ann.count
     return terms
+
+
+def predicted_details(out: VerifiedAnalysis) -> dict[str, str]:
+    """The detail each verified act carries: response, read-back reply, topic, end-call kind."""
+    found: dict[str, str] = {}
+    for a in out.acts:
+        if a.type == "respond_to_offer":
+            found["response"] = a.response
+        elif a.type == "readback_reply":
+            found["readback"] = a.response
+        elif a.type == "question":
+            found["topic"] = a.topic
+        elif a.type == "end_call":
+            found["end_kind"] = a.kind
+    return found
 
 
 def has_terms(out: VerifiedAnalysis) -> bool:
@@ -720,6 +738,7 @@ async def run_corpus(
     allow_budgeted: bool = False,
     use_context: bool = False,
     use_cache: bool = True,
+    first_stage: str = "off",
 ) -> tuple[list[dict[str, Any]], Counter[str]]:
     """Analyze every line; returns per-line records and answering-model counts.
 
@@ -740,6 +759,7 @@ async def run_corpus(
             "llm_cache": use_cache,
             "llm_cache_path": CACHE_PATH,
             "nlu_mode": "llm",
+            "nlu_first_stage": first_stage,
         }
     )
     models: Counter[str] = Counter()
@@ -755,10 +775,14 @@ async def run_corpus(
         tid = id(asyncio.current_task())
         if tid in current and not meta.get("error") and not meta.get("cache_hit"):
             u = line_usage.setdefault(current[tid], {"latency_ms": 0, "prompt": 0, "completion": 0})
-            u["latency_ms"] += int(meta.get("latency_ms") or 0)
-            u["prompt"] += int(meta.get("prompt_tokens") or 0)
+            ms, prompt = int(meta.get("latency_ms") or 0), int(meta.get("prompt_tokens") or 0)
+            u["latency_ms"] += ms
+            if is_stage_call(meta):
+                u |= {"jev_ms": ms, "jev_prompt": prompt}
+                return  # not the line's answering model
+            u["prompt"] += prompt
             u["completion"] += int(meta.get("completion_tokens") or 0)
-        if meta.get("model") and tid in current:
+        if meta.get("model") and tid in current and not is_stage_call(meta):
             line_models[current[tid]] = f"{meta.get('provider')}/{meta['model']}"
             if not meta.get("error"):
                 line_answered.setdefault(current[tid], set()).add(line_models[current[tid]])
@@ -781,6 +805,10 @@ async def run_corpus(
     else:
         llm.on_call = hook
     recorder = _NluReplyRecorder(llm)
+    stage = make_stage(settings, hook) if first_stage == "jev" else None
+    stage_rec = StageRecorder(stage) if stage is not None else None
+    if stage_rec is not None:
+        recorder.first_stage = stage_rec  # where ``analyze`` looks for it
     sem = asyncio.Semaphore(concurrency)
 
     async def one(line: dict[str, Any]) -> dict[str, Any]:
@@ -828,10 +856,13 @@ async def run_corpus(
             rec["error"] = (kind + str(e))[:200]
             return rec
         reply = recorder.last.pop(tid, None)
+        staged = stage_rec.take() if stage_rec is not None else None
         # The verified acts' trace label is the one scored (no flat-reply replay).
         firm_raw = any(a.type == "price_ask" and a.firmness == "final" for a in out.acts)
         if reply is not None:
             raw, rule, source = out.stance, "acts", "llm"
+        elif staged is not None:  # decided by the first stage
+            raw, rule, source = out.stance, "acts", "first_stage"
         else:  # fast path: no LLM call, no stance repair
             raw, rule, source = out.stance, "fast_path", "fast_path"
         rec["predicted"] = {
@@ -840,14 +871,19 @@ async def run_corpus(
             "stance_raw": raw,
             "firm_raw": firm_raw,
             "terms": predicted_terms(out),
+            "details": predicted_details(out),
         }
+        if staged is not None:
+            rec["first_stage"] = staged
         rec["expected"]["acts"] = act_set(line.get("acts", []))
         rec["predicted"]["acts"] = act_set(out.model_acts)
         rec["usage"] = line_usage.get(line["id"])
         rec["has_terms"] = has_terms(out)
         rec["stance_rule"] = rule
         rec["stance_source"] = source
-        rec["model"] = line_models.get(line["id"], "fast_path")
+        rec["model"] = line_models.get(
+            line["id"], "first_stage" if source == "first_stage" else "fast_path"
+        )
         rec["answered_by"] = sorted(line_answered.get(line["id"], ()))
         return rec
 
@@ -871,6 +907,8 @@ async def run_corpus(
         aclose = getattr(llm, "aclose", None)
         if owns_llm and aclose is not None:
             await aclose()
+        if stage is not None:
+            await stage.aclose()
     for r in records:
         if not r.get("skipped"):
             models[r["model"]] += 1
@@ -956,6 +994,8 @@ def main(argv: list[str] | None = None) -> int:
         "--with-context", action="store_true",
         help="add each line's `context` turns to the NLU prompt (eval only; not shipped)",
     )
+    ap.add_argument("--first-stage", choices=("off", "jev"), default="off",
+                    help="ask a decision model first (paid, eval only; needs TYPESAFE_API_KEY)")
     ap.add_argument("--no-cache", action="store_true",
                     help="every call live (latency comparison)")
     ap.add_argument(
@@ -995,6 +1035,7 @@ def main(argv: list[str] | None = None) -> int:
                     allow_budgeted=args.allow_budgeted,
                     use_context=args.with_context,
                     use_cache=not args.no_cache,
+                    first_stage=args.first_stage,
                 )
             )
         finally:
@@ -1046,6 +1087,8 @@ def main(argv: list[str] | None = None) -> int:
         meta["mixed"] = True
     if args.with_context:
         meta["stance_variant"] += "; line `context` turns added (--with-context, eval only)"
+    if args.first_stage != "off":
+        meta["stance_variant"] += f"; first stage `{args.first_stage}` (eval only)"
     if args.from_records is not None:
         meta["stance_variant"] += f"; rescored from `{args.from_records}`"
     if args.rescore_guards:

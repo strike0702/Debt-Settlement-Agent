@@ -111,13 +111,12 @@ def semantic_only_records(
         rec = copy.deepcopy(haiku[r["id"]])
         fs = r.get("first_stage")
         if fs:
-            rec["wall_ms"] += fs["embed_ms"]
-            rec["first_stage"] = {"gated": False}
+            rec["first_stage"] = {"gated": False, "embed_ms": fs["embed_ms"]}
             act = _semantic_act(_ranked(r), r["text"], score, margin)
             if act is not None:
-                rec |= {"predicted": _predict([act], lines[r["id"]]), "wall_ms": fs["embed_ms"]}
-                rec["usage"] = {"latency_ms": fs["embed_ms"], "prompt": 0, "completion": 0}
-                rec["first_stage"] = {"gated": True}
+                rec["predicted"] = _predict([act], lines[r["id"]])
+                rec["usage"] = {"latency_ms": 0, "prompt": 0, "completion": 0}
+                rec["first_stage"]["gated"] = True
         out.append(rec)
     return out
 
@@ -141,9 +140,21 @@ def _semantic_act(ranked: list[Ranked], text: str, score: float, margin: float) 
     return _ACT.validate_python(act)
 
 
-def _quantiles(values: list[float]) -> list[float] | None:
+def _quantiles(values: list[float], digits: int | None = None) -> list[float] | None:
+    """``[p50, p95]``."""
     v = sorted(values)
-    return [round(statistics.median(v)), round(v[int(0.95 * (len(v) - 1))])] if v else None
+    if not v:
+        return None
+    return [round(statistics.median(v), digits), round(v[int(0.95 * (len(v) - 1))], digits)]
+
+
+def nlu_ms(rec: Rec) -> float:
+    """Embedding + Jev + Haiku time of one line.
+
+    Not ``wall_ms``: that also holds the eval client's wait for its 50-a-minute request
+    limit, which only a run where every line calls Haiku reaches (about 300 ms a line).
+    """
+    return rec["usage"]["latency_ms"] + (rec.get("first_stage") or {}).get("embed_ms", 0)
 
 
 def arm(recs: list[Rec], lines: dict[str, Rec], labels: Rec) -> Rec:
@@ -159,8 +170,9 @@ def arm(recs: list[Rec], lines: dict[str, Rec], labels: Rec) -> Rec:
         "live_lines": len(live),
         "decided_without_haiku": sum(bool(f.get("gated")) for f in fs),
         "asked_jev": sum("jev_ms" in x for x in u),
+        "nlu_p50_p95_ms": _quantiles([nlu_ms(r) for r in live]),
         "wall_p50_p95_ms": _quantiles([r["wall_ms"] for r in live]),
-        "embed_ms": _quantiles([10 * f["embed_ms"] for f in fs if "embed_ms" in f]),  # tenths
+        "embed_ms": _quantiles([f["embed_ms"] for f in fs if "embed_ms" in f], 1),
         "jev_ms": _quantiles([x["jev_ms"] for x in u if "jev_ms" in x]),
         "haiku_ms": _quantiles(
             [x["latency_ms"] - x.get("jev_ms", 0) for x in u if x["prompt"]]

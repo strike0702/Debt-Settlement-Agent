@@ -473,6 +473,20 @@ adds with or without Jev.
 Nothing is enabled; `NLU_FIRST_STAGE` stays `off`
 ([report](../eval/jev_20261212/summary.md)).
 
+## D28. A local shortlist and one Jev question in front of Haiku: result (2026-12-12)
+
+**Question.** D27's design asked Jev about every act and it decided 18% of lines. Does one question
+over a few likely acts, picked by a small local embedding model, decide enough lines to cut NLU time
+and cost, with Haiku called only as the fallback?
+
+**Result.** Measured offline under a rule written first. It decided 101 of 200 live main-corpus lines
+and 29 of 43 fresh held-out lines. Median NLU time fell from 852 to 383 ms and from 859 to 287 ms, cost
+per line by 38% and 53%, accuracy stayed level, and scripted calls held 124/124. The rule still fails
+as written: it asks for zero filler lines read as an accept, and Haiku misreads one (f27), alone and
+as the fallback. The main-corpus median also rests on two lines. Nothing is enabled;
+`NLU_FIRST_STAGE` stays `off` ([report](../eval/jev_20261212_75b/summary.md)). Adoption is open: the
+user decides.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

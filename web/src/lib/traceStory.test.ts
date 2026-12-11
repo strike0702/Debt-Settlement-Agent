@@ -169,6 +169,7 @@ describe("model badge", () => {
   it("names the reader in plain words", () => {
     const llm = { kind: "llm" as const, provider: "anthropic", model: "claude-haiku-5-5", fallback: false, budget_reached: false, cache_hit: false };
     expect(readerLabel(llm)).toBe("Read by Claude Haiku");
+    expect(readerLabel({ ...llm, provider: "typesafe", model: "jev-1.14.0" })).toBe("Read by Jev");
     expect(readerLabel({ ...llm, provider: "groq", model: "openai/gpt-oss-120b", fallback: true })).toBe("Read by Groq (fallback)");
     expect(readerLabel({ ...llm, provider: "groq", model: "openai/gpt-oss-120b", fallback: true, budget_reached: true })).toBe(
       "Budget reached, using Groq",

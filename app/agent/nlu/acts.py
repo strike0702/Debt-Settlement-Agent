@@ -40,6 +40,7 @@ from app.agent.nlu.context import CallContext
 from app.agent.nlu.cues import (
     _INJECTION_RE,
     _REVISION_RE,
+    contrast_with_terms,
     repair_acts,
     repair_stance,
     repair_wants_to_end,
@@ -453,6 +454,13 @@ def verify_acts(
         collecting=ctx.collecting is not None,
         model_ended=any(isinstance(a, EndCallAct) for a in kept),
     )
+    if contrast_with_terms(utterance, has_terms=has_terms) and any(
+        isinstance(a, RespondToOfferAct) and a.response == "accept" for a in intent
+    ):
+        # "Yeah but the first payment ...": the repair dropped the model's accept.
+        kinds.discard("accept")
+        label = _stance(kinds, opening=opening, no_acts=False, utterance=utterance)
+        _log("nlu_contrast_accept_dropped", {"utterance": utterance[:120]})
     if levels is not None:
         # A count of payment levels is the level limit itself, read by code.
         terms.append(

@@ -166,8 +166,9 @@ def test_price_number_comes_from_code_and_only_final_matters() -> None:
     body = _body("price_ask", 0.9, firmness=split)
     act = choice_gate(ChoiceAnswers.parse(body), "sixty five", _T, ref=_REF).acts
     assert act is not None and (act.acts[0].pct, act.acts[0].firmness) == (65.0, "counter")
-    low = choice_gate(ChoiceAnswers.parse(body), "fourty five percent", _T, ref=_REF)
-    assert low.reason == "price_implausible"
+    # Speech-to-text spells it "fourty" (read as 5% before Phase 75c).
+    spelled = choice_gate(ChoiceAnswers.parse(body), "fourty five percent", _T, ref=_REF).acts
+    assert spelled is not None and spelled.acts[0].pct == 45.0
     unsure = _body("price_ask", 0.9, firmness={"final": 0.5, "counter": 0.5})
     assert choice_gate(ChoiceAnswers.parse(unsure), "sixty", _T, ref=_REF).reason == "unsure_act"
 

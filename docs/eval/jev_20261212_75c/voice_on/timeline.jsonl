@@ -1,0 +1,276 @@
+{"call": "numbers_easy#1", "t": 1797026358433.044, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026359707.99, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026360498.5, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026360759, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026361079, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026362974.103, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026363729, "kind": "rep_start", "id": "a01_mmhm"}
+{"call": "numbers_easy#1", "t": 1797026364019, "kind": "rep_end", "id": "a01_mmhm"}
+{"call": "numbers_easy#1", "t": 1797026364240.1, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026364829.1, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026365539.639, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026366199.5, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026366819.5, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026373619.7, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026375809.6, "kind": "rep_start", "id": "a02_terms"}
+{"call": "numbers_easy#1", "t": 1797026382119.6, "kind": "rep_end", "id": "a02_terms"}
+{"call": "numbers_easy#1", "t": 1797026382729.4268, "kind": "eager_eot", "text": "Sure, we can take up to eight monthly payments, at least one hundred twenty dollars each, all the same amount."}
+{"call": "numbers_easy#1", "t": 1797026383068.1492, "kind": "eot", "text": "Sure, we can take up to eight monthly payments, at least one hundred twenty dollars each, all the same amount."}
+{"call": "numbers_easy#1", "t": 1797026383068.273, "kind": "final", "text": "Sure, we can take up to eight monthly payments, at least one hundred twenty dollars each, all the same amount."}
+{"call": "numbers_easy#1", "t": 1797026384061.7869, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026384205.7568, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026384399.4001, "kind": "ack_on"}
+{"call": "numbers_easy#1", "t": 1797026384749.5, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026384812.175, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026384910.0032, "kind": "audio_on", "from_server": true}
+{"call": "numbers_easy#1", "t": 1797026385299.5, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026387105.521, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026387129.5, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026387560, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026388129.2, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026390295.3, "kind": "rep_start", "id": "a03_correct"}
+{"call": "numbers_easy#1", "t": 1797026390945.3, "kind": "rep_end", "id": "a03_correct"}
+{"call": "numbers_easy#1", "t": 1797026391345.37, "kind": "eager_eot", "text": "Correct."}
+{"call": "numbers_easy#1", "t": 1797026391358.895, "kind": "eot", "text": "Correct."}
+{"call": "numbers_easy#1", "t": 1797026391359.0557, "kind": "final", "text": "Correct."}
+{"call": "numbers_easy#1", "t": 1797026391360.691, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026391654.358, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026391799.4001, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026392198.8, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026392539.9001, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026392899.478, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026393350, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026393789.9001, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026396299.3, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026398476.6, "kind": "rep_start", "id": "a04_pause"}
+{"call": "numbers_easy#1", "t": 1797026400825.187, "kind": "eager_eot", "text": "We're looking for..."}
+{"call": "numbers_easy#1", "t": 1797026402606.6, "kind": "rep_end", "id": "a04_pause"}
+{"call": "numbers_easy#1", "t": 1797026402945.2268, "kind": "eager_eot", "text": "We're looking for forty five percent of the balance."}
+{"call": "numbers_easy#1", "t": 1797026402958.1921, "kind": "eot", "text": "We're looking for forty five percent of the balance."}
+{"call": "numbers_easy#1", "t": 1797026402958.293, "kind": "final", "text": "We're looking for forty five percent of the balance."}
+{"call": "numbers_easy#1", "t": 1797026403279.171, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026403576.438, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026403929.4001, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026405257.6, "kind": "rep_start", "id": "a05_interrupt"}
+{"call": "numbers_easy#1", "t": 1797026406109.6, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026406186.024, "kind": "eager_eot", "text": "Hello."}
+{"call": "numbers_easy#1", "t": 1797026406409.5, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026406425.976, "kind": "eager_eot", "text": "Hold on."}
+{"call": "numbers_easy#1", "t": 1797026406566.7268, "kind": "pause"}
+{"call": "numbers_easy#1", "t": 1797026406748.7, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026406748.7, "kind": "stop"}
+{"call": "numbers_easy#1", "t": 1797026406907.943, "kind": "barge"}
+{"call": "numbers_easy#1", "t": 1797026406984.791, "kind": "eager_eot", "text": "Hold on. Hold on."}
+{"call": "numbers_easy#1", "t": 1797026407009, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026407039.5, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026407039.5, "kind": "stop"}
+{"call": "numbers_easy#1", "t": 1797026408024.914, "kind": "eager_eot", "text": "Hold on. Hold on. That is too low."}
+{"call": "numbers_easy#1", "t": 1797026408346.176, "kind": "eot", "text": "Hold on. Hold on. That is too low."}
+{"call": "numbers_easy#1", "t": 1797026408346.356, "kind": "final", "text": "Hold on. Hold on. That is too low."}
+{"call": "numbers_easy#1", "t": 1797026409400.2249, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026409405.4922, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026409467.6, "kind": "rep_end", "id": "a05_interrupt"}
+{"call": "numbers_easy#1", "t": 1797026409585.622, "kind": "barge"}
+{"call": "numbers_easy#1", "t": 1797026409705.495, "kind": "eager_eot", "text": "I could do forty two percent"}
+{"call": "numbers_easy#1", "t": 1797026409905.069, "kind": "eager_eot", "text": "I could do forty two percent."}
+{"call": "numbers_easy#1", "t": 1797026409986.449, "kind": "eot", "text": "I could do forty two percent."}
+{"call": "numbers_easy#1", "t": 1797026409986.7861, "kind": "final", "text": "I could do forty two percent."}
+{"call": "numbers_easy#1", "t": 1797026410282.5752, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026410567.969, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026410908.6, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026413169.8, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026413539.4001, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026416209.7, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026418340.4001, "kind": "rep_start", "id": "a06_date"}
+{"call": "numbers_easy#1", "t": 1797026420740.4001, "kind": "rep_end", "id": "a06_date"}
+{"call": "numbers_easy#1", "t": 1797026421209.454, "kind": "eager_eot", "text": "The first payment would be on November fifteenth."}
+{"call": "numbers_easy#1", "t": 1797026421616.7869, "kind": "eot", "text": "The first payment would be on November fifteenth."}
+{"call": "numbers_easy#1", "t": 1797026421617.3481, "kind": "final", "text": "The first payment would be on November fifteenth."}
+{"call": "numbers_easy#1", "t": 1797026422404.9038, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026422627.146, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026422949.5, "kind": "ack_on"}
+{"call": "numbers_easy#1", "t": 1797026423109.6, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026423159.361, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026423559.3, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026424909.4001, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026425238.6, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026427780.9001, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026429976.1, "kind": "rep_start", "id": "a07_yes"}
+{"call": "numbers_easy#1", "t": 1797026431126.1, "kind": "rep_end", "id": "a07_yes"}
+{"call": "numbers_easy#1", "t": 1797026431569.551, "kind": "eager_eot", "text": "Yes. That works for us."}
+{"call": "numbers_easy#1", "t": 1797026431580.0378, "kind": "eot", "text": "Yes. That works for us."}
+{"call": "numbers_easy#1", "t": 1797026431580.217, "kind": "final", "text": "Yes. That works for us."}
+{"call": "numbers_easy#1", "t": 1797026431868.516, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026432153.2349, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026432470, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026432798.6, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026433109.7, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026433579.606, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026434630.9001, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026435020.4001, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026436666.352, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026440630.4001, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026441120.4001, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026442030.4001, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026444199, "kind": "rep_start", "id": "a08_bye"}
+{"call": "numbers_easy#1", "t": 1797026445649.2268, "kind": "eager_eot", "text": "No, that's everything."}
+{"call": "numbers_easy#1", "t": 1797026445679, "kind": "rep_end", "id": "a08_bye"}
+{"call": "numbers_easy#1", "t": 1797026446250.9702, "kind": "eager_eot", "text": "No, that's everything, thanks."}
+{"call": "numbers_easy#1", "t": 1797026446251.167, "kind": "eot", "text": "No, that's everything, thanks."}
+{"call": "numbers_easy#1", "t": 1797026446251.2751, "kind": "final", "text": "No, that's everything, thanks."}
+{"call": "numbers_easy#1", "t": 1797026446960.8262, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026447059.4001, "kind": "ack_on"}
+{"call": "numbers_easy#1", "t": 1797026447298.8, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026447944.684, "kind": "reply"}
+{"call": "numbers_easy#1", "t": 1797026448237.633, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026448398.6, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026448854.733, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026450656.705, "kind": "tts_byte", "text": ""}
+{"call": "numbers_easy#1", "t": 1797026452160.7, "kind": "audio_off"}
+{"call": "numbers_easy#1", "t": 1797026452549.2, "kind": "audio_on"}
+{"call": "numbers_easy#1", "t": 1797026453240.6, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026459957.0051, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026460959.8237, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026460971.5322, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026460979.337, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026461530.1, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026461798, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026462110.2, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026465207.8, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026465209.2, "kind": "rep_start", "id": "b01_okay"}
+{"call": "numbers_haggle#1", "t": 1797026465699.2, "kind": "rep_end", "id": "b01_okay"}
+{"call": "numbers_haggle#1", "t": 1797026465808.5, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026466234.15, "kind": "eager_eot", "text": "Okay."}
+{"call": "numbers_haggle#1", "t": 1797026466474.725, "kind": "eot", "text": "Okay."}
+{"call": "numbers_haggle#1", "t": 1797026467178.7, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026467809.9, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026474579.1, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026476724.5, "kind": "rep_start", "id": "b02_terms"}
+{"call": "numbers_haggle#1", "t": 1797026481553.405, "kind": "eager_eot", "text": "We can take up to eight monthly payments, at least one hundred dollars each."}
+{"call": "numbers_haggle#1", "t": 1797026482034.5, "kind": "rep_end", "id": "b02_terms"}
+{"call": "numbers_haggle#1", "t": 1797026482591.489, "kind": "eager_eot", "text": "We can take up to eight monthly payments, at least one hundred dollars each, all the same amount."}
+{"call": "numbers_haggle#1", "t": 1797026483113.006, "kind": "eot", "text": "We can take up to eight monthly payments, at least one hundred dollars each, all the same amount."}
+{"call": "numbers_haggle#1", "t": 1797026483113.3042, "kind": "final", "text": "We can take up to eight monthly payments, at least one hundred dollars each, all the same amount."}
+{"call": "numbers_haggle#1", "t": 1797026483828.757, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026483938.8, "kind": "ack_on"}
+{"call": "numbers_haggle#1", "t": 1797026484168.3, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026485155.859, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026485454.1812, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026485607.9, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026486577.7, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026486857.9, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026488539.7, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026490725.5, "kind": "rep_start", "id": "b03_correct"}
+{"call": "numbers_haggle#1", "t": 1797026491425.5, "kind": "rep_end", "id": "b03_correct"}
+{"call": "numbers_haggle#1", "t": 1797026491791.743, "kind": "eager_eot", "text": "Correct."}
+{"call": "numbers_haggle#1", "t": 1797026492032.434, "kind": "eot", "text": "Correct."}
+{"call": "numbers_haggle#1", "t": 1797026492032.6719, "kind": "final", "text": "Correct."}
+{"call": "numbers_haggle#1", "t": 1797026492036.062, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026492044.8792, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026492051.0, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026492147.9, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026492479.7, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026492809.4, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026493642.9, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026494067.6, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026496568.9, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026498747.4, "kind": "rep_start", "id": "b04_seventy"}
+{"call": "numbers_haggle#1", "t": 1797026501027.4, "kind": "rep_end", "id": "b04_seventy"}
+{"call": "numbers_haggle#1", "t": 1797026501472.28, "kind": "eager_eot", "text": "We're looking for seventy percent of the balance."}
+{"call": "numbers_haggle#1", "t": 1797026501992.044, "kind": "eot", "text": "We're looking for seventy percent of the balance."}
+{"call": "numbers_haggle#1", "t": 1797026501992.198, "kind": "final", "text": "We're looking for seventy percent of the balance."}
+{"call": "numbers_haggle#1", "t": 1797026501994.896, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026502296.087, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026502479.5, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026503815.4, "kind": "rep_start", "id": "b05_interrupt"}
+{"call": "numbers_haggle#1", "t": 1797026504501.0078, "kind": "pause"}
+{"call": "numbers_haggle#1", "t": 1797026504669.1, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026504669.1, "kind": "stop"}
+{"call": "numbers_haggle#1", "t": 1797026505152.4448, "kind": "barge"}
+{"call": "numbers_haggle#1", "t": 1797026505871.464, "kind": "eager_eot", "text": "Wait wait. We can't move on that."}
+{"call": "numbers_haggle#1", "t": 1797026505951.752, "kind": "eot", "text": "Wait wait. We can't move on that."}
+{"call": "numbers_haggle#1", "t": 1797026505951.863, "kind": "final", "text": "Wait wait. We can't move on that."}
+{"call": "numbers_haggle#1", "t": 1797026506154.16, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026506441.933, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026506628.6, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026506755.4, "kind": "rep_end", "id": "b05_interrupt"}
+{"call": "numbers_haggle#1", "t": 1797026506912.733, "kind": "barge"}
+{"call": "numbers_haggle#1", "t": 1797026507038.9, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026507038.9, "kind": "stop"}
+{"call": "numbers_haggle#1", "t": 1797026507271.552, "kind": "eager_eot", "text": "still seventy percent."}
+{"call": "numbers_haggle#1", "t": 1797026507286.154, "kind": "eot", "text": "still seventy percent."}
+{"call": "numbers_haggle#1", "t": 1797026507286.2192, "kind": "final", "text": "still seventy percent."}
+{"call": "numbers_haggle#1", "t": 1797026508568.406, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026508867.039, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026509227.8, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026511913.656, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026515259.3, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026517465.3, "kind": "rep_start", "id": "b06_pause"}
+{"call": "numbers_haggle#1", "t": 1797026520232.206, "kind": "eager_eot", "text": "Sixty five percent is"}
+{"call": "numbers_haggle#1", "t": 1797026521315.3, "kind": "rep_end", "id": "b06_pause"}
+{"call": "numbers_haggle#1", "t": 1797026521911.293, "kind": "eager_eot", "text": "Sixty five percent is the lowest we can go."}
+{"call": "numbers_haggle#1", "t": 1797026522235.6858, "kind": "eot", "text": "Sixty five percent is the lowest we can go."}
+{"call": "numbers_haggle#1", "t": 1797026522235.871, "kind": "final", "text": "Sixty five percent is the lowest we can go."}
+{"call": "numbers_haggle#1", "t": 1797026522517.581, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026522813.85, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026523147.3, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026523728.7, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026524129, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026524730.813, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026525538.9, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026525752.9, "kind": "rep_start", "id": "b07_right"}
+{"call": "numbers_haggle#1", "t": 1797026526059.3, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026526172.9, "kind": "rep_end", "id": "b07_right"}
+{"call": "numbers_haggle#1", "t": 1797026526711.628, "kind": "eager_eot", "text": "Right."}
+{"call": "numbers_haggle#1", "t": 1797026526793.513, "kind": "eot", "text": "Right."}
+{"call": "numbers_haggle#1", "t": 1797026527156.49, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026530979, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026531259.8, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026532347.8, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026534533.4, "kind": "rep_start", "id": "b08_date"}
+{"call": "numbers_haggle#1", "t": 1797026537533.4, "kind": "rep_end", "id": "b08_date"}
+{"call": "numbers_haggle#1", "t": 1797026537634.058, "kind": "eager_eot", "text": "Can the first payment be on December first twenty twenty"}
+{"call": "numbers_haggle#1", "t": 1797026537911.998, "kind": "eager_eot", "text": "Can the first payment be on December first twenty twenty six"}
+{"call": "numbers_haggle#1", "t": 1797026537912.086, "kind": "eot", "text": "Can the first payment be on December first twenty twenty six"}
+{"call": "numbers_haggle#1", "t": 1797026537912.139, "kind": "final", "text": "Can the first payment be on December first twenty twenty six"}
+{"call": "numbers_haggle#1", "t": 1797026538616.5938, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026538728.3, "kind": "ack_on"}
+{"call": "numbers_haggle#1", "t": 1797026538888.8, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026539500.326, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026539795.316, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026539978.7, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026542647.8, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026543218.1, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026544018.9, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026546209.1, "kind": "rep_start", "id": "b09_yes"}
+{"call": "numbers_haggle#1", "t": 1797026547679.1, "kind": "rep_end", "id": "b09_yes"}
+{"call": "numbers_haggle#1", "t": 1797026548111.726, "kind": "eager_eot", "text": "Yes. That works for us."}
+{"call": "numbers_haggle#1", "t": 1797026548116.9128, "kind": "eot", "text": "Yes. That works for us."}
+{"call": "numbers_haggle#1", "t": 1797026548117.255, "kind": "final", "text": "Yes. That works for us."}
+{"call": "numbers_haggle#1", "t": 1797026548390.912, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026548686.538, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026548867.9, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026549339.1, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026549668.7, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026550192.4438, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026551359.3, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026551768.2, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026553049.5789, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026556997.3, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026557410.2, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026558107.9, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026560295.9, "kind": "rep_start", "id": "b10_bye"}
+{"call": "numbers_haggle#1", "t": 1797026561665.9, "kind": "rep_end", "id": "b10_bye"}
+{"call": "numbers_haggle#1", "t": 1797026562311.7, "kind": "eager_eot", "text": "No, that's everything, thanks."}
+{"call": "numbers_haggle#1", "t": 1797026562473.017, "kind": "eot", "text": "No, that's everything, thanks."}
+{"call": "numbers_haggle#1", "t": 1797026562473.3901, "kind": "final", "text": "No, that's everything, thanks."}
+{"call": "numbers_haggle#1", "t": 1797026563181.8162, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026563288.8, "kind": "ack_on"}
+{"call": "numbers_haggle#1", "t": 1797026563452.957, "kind": "reply"}
+{"call": "numbers_haggle#1", "t": 1797026563455.715, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026563458.73, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026563461.7852, "kind": "tts_byte", "text": ""}
+{"call": "numbers_haggle#1", "t": 1797026563566.9548, "kind": "audio_on", "from_server": true}
+{"call": "numbers_haggle#1", "t": 1797026567247.7, "kind": "audio_off"}
+{"call": "numbers_haggle#1", "t": 1797026567648.1, "kind": "audio_on"}
+{"call": "numbers_haggle#1", "t": 1797026568327.5, "kind": "audio_off"}

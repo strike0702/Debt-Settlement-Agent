@@ -1,0 +1,40 @@
+{
+ "target": "pipecat-ui",
+ "audio": "inject",
+ "date": "2026-12-12 03:28",
+ "summary": {
+  "reply_turns": 13,
+  "replied": 13,
+  "first_audio_p50_ms": 1899.8,
+  "first_audio_p95_ms": 2877.9,
+  "any_audio_p50_ms": 1899.8,
+  "first_sound_p50_ms": 1515.6,
+  "first_sound_p95_ms": 2003.2,
+  "eot_p50_ms": 597.3,
+  "eager_eot_p50_ms": 434.9,
+  "final_p50_ms": 597.6,
+  "wer_mean": 0.013,
+  "number_recall": 1.0,
+  "numbers": "12/12",
+  "first_word_lost": 0,
+  "lines_scored": 15,
+  "split_turns": 1,
+  "phantom_finals": 0,
+  "false_barges": 1,
+  "backchannels_barged": "0/3",
+  "backchannels_paused": "0/3",
+  "interrupts_over_agent": "2/2",
+  "interrupts_barged": "2/2",
+  "barge_stop_p50_ms": 962.4,
+  "barge_stop_max_ms": 1052.5
+ },
+ "phantoms": [],
+ "false_barges": [
+  {
+   "call": "numbers_haggle#1",
+   "t": 1797026290084.518,
+   "kind": "barge"
+  }
+ ],
+ "notes": []
+}

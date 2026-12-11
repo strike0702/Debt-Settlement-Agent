@@ -1,4 +1,4 @@
-"""Decision-model first stage for the acts NLU (Phase 75, eval only, off by default).
+"""Decision-model first stage for the acts NLU (Phase 75, off by default).
 
 TypeSafe's Jev answers typed questions about a rep line with probabilities; it
 writes no text and gives no values. ``build_request`` asks one yes/no question
@@ -9,8 +9,9 @@ present, and code (not Jev) supplies the only number in the line. Rules, rule
 lists and lines with no act always go to the ``nlu`` model, as does any error.
 
 ``llm_call.analyze`` calls this only when ``Settings.nlu_first_stage`` is
-``jev``, and verifies a gated act exactly like a model act. ``semantic_stage``
-(Phase 75b) reuses the HTTP call, budget, detail questions and request shape.
+``jev`` (eval only), and verifies a gated act exactly like a model act. ``semantic_stage``
+(Phase 75b) reuses the HTTP call, budget, detail questions and request shape; that
+one the app can run (``first_stage``).
 The API is not a chat model, so it does not go through ``app.llm.client``; it uses the same
 ``DailyBudget`` and ``on_call`` audit hook (event ``decision_call``). API facts
 and the A/B result: ``docs/eval/jev_20261212/``.
@@ -39,7 +40,10 @@ KEY_ENV = "TYPESAFE_API_KEY"
 PROVIDER = "typesafe"
 MODEL = "jev-1.14.0"  # pinned: the thresholds below were tuned on this version
 PRICE = ModelPrice(input_micros_per_mtok=42_000, output_micros_per_mtok=0)
-TIMEOUT_S = 2.0
+TIMEOUT_S = 0.6  # the whole call; a slower answer costs more than asking the nlu model
+# Turns are many seconds apart; httpx would drop the idle connection after 5 s and
+# pay a new TLS handshake on almost every line.
+_KEEPALIVE_S = 300.0
 _MAX_QUOTE = 300  # an act's quote limit; a gated act quotes the whole line
 
 
@@ -362,12 +366,17 @@ class DecisionStage:
         on_call: Callable[[dict[str, Any]], Any] | None = None,
         thresholds: Thresholds | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
+        timeout_s: float = TIMEOUT_S,
     ) -> None:
         self.budget = budget
         self.on_call = on_call
         self.thresholds = thresholds or Thresholds()
+        self.timeout_s = timeout_s
         self._http = httpx.AsyncClient(
-            headers={"Authorization": f"Bearer {api_key}"}, timeout=TIMEOUT_S, transport=transport
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=timeout_s,
+            transport=transport,
+            limits=httpx.Limits(keepalive_expiry=_KEEPALIVE_S),
         )
 
     async def read(
@@ -402,14 +411,16 @@ class DecisionStage:
         error: str | None = None
         answers: T | None = None
         try:
-            resp = await self._http.post(API_URL, json=body)
+            # httpx's timeout is per phase (connect, write, read); this bounds the sum.
+            async with asyncio.timeout(self.timeout_s):
+                resp = await self._http.post(API_URL, json=body)
             resp.raise_for_status()
             data = resp.json()
             tokens = int(data["usage"]["input_tokens"])
             answers = parse(data)
         except httpx.HTTPStatusError as e:
             error, tokens = f"http {e.response.status_code}", 0
-        except httpx.HTTPError as e:  # may have been billed: keep the estimate
+        except (httpx.HTTPError, TimeoutError) as e:  # may have been billed: keep the estimate
             error = type(e).__name__
         except (KeyError, TypeError, ValueError, AttributeError) as e:
             error = f"bad reply: {type(e).__name__}"

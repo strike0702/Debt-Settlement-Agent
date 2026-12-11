@@ -8,7 +8,8 @@ disclosure), and the engine's schedule objective and fee policy
 ``get_settings()``; do not construct ``Settings`` ad hoc in hot paths.
 
 ``claude_daily_budget_usd`` (env ``CLAUDE_DAILY_BUDGET_USD``) caps the
-demo's paid Claude NLU per UTC day; see ``app.llm.budget``.
+demo's paid NLU per UTC day, Claude and the Jev first stage together; see
+``app.llm.budget``.
 
 Voice is always ``app.voice.pipeline`` (Pipecat over WebRTC, Deepgram Flux STT
 and Aura-2 TTS, under ``voice_daily_budget_usd``); the browser-speech path and
@@ -118,10 +119,15 @@ class Settings(BaseSettings):
     # NLG context). Independent of ``nlg_h3``; when both are on, H3 renders.
     nlg_ack: bool = True
     nlu_mode: str = "llm"
-    # Eval only (Phases 75, 75b): ask a decision model first and fall back to the ``nlu``
-    # model. ``semantic_jev`` first narrows the question to a few acts with a local
-    # embedding model. Needs a client carrying ``first_stage``; no profile sets it.
+    # Ask a decision model (TypeSafe Jev, TYPESAFE_API_KEY) first and fall back to the
+    # ``nlu`` model (DECISIONS D28, D29). ``semantic_jev`` narrows the question to a few
+    # acts with a local embedding model; ``app.main`` loads it at startup. ``jev`` is
+    # the Phase 75 eval arm: the app ignores it. Spend counts against the Claude cap.
     nlu_first_stage: Literal["off", "jev", "semantic_jev"] = "off"
+    # A Jev call slower than this is dropped and the ``nlu`` model reads the line.
+    jev_timeout_ms: int = Field(default=600, ge=100, le=5000)
+    # Embedding model files (67 MB); None: ``.cache/fastembed/`` next to DB_PATH.
+    embed_cache_dir: str | None = None
     # Per-request LLM timeouts (s). A timeout fails over to the next route target.
     llm_timeout_nlu_s: float = 6.0
     llm_timeout_nlg_s: float = 4.0

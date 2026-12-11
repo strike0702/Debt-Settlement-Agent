@@ -6,8 +6,10 @@ from datetime import date
 
 import pytest
 
-from app.agent.nlu import analyze, repair_stance
+from app.agent.nlu import analyze, repair_stance, repair_wants_to_end, verify_acts
 from app.config import Settings
+from app.domain.nlu_types import ActList
+from app.store.audit import AuditLog
 from tests.acts_helpers import ActsFakeLLM, acts_turn, flag, rule_act, verify_turn
 
 _REF = date(2026, 4, 1)
@@ -403,3 +405,30 @@ def test_indirect_private_cue_near_misses_do_not_fire(utterance: str) -> None:
     assert flag(out, "asks_client_private_info") is False
 
 
+
+
+def test_a_contrast_opener_with_terms_never_accepts() -> None:
+    # Corpus f27 (Phase 75b): Haiku reads the date right and adds an accept.
+    line = "yeah but the first payments gotta be june first not may"
+    rule = {"type": "state_rule", "field": "first_payment_date", "value": "2026-06-01",
+            "quote": "june first"}  # fmt: skip
+    accept = {"type": "respond_to_offer", "response": "accept", "quote": "yeah"}
+    log = AuditLog(":memory:")
+    out = verify_acts(
+        ActList.model_validate({"acts": [rule, accept]}), line,
+        last_agent_line="Does that work?", ref=date(2026, 4, 1), audit=log, call_id="c",
+    )  # fmt: skip
+    assert [t.field for t in out.terms] == ["first_payment_date"]
+    assert out.first("respond_to_offer") is None and out.stance == "info"
+    assert "nlu_contrast_accept_dropped" in [r["type"] for r in log.for_call("c")]
+    log.close()
+    # With no terms the opener decides nothing.
+    bare = verify_acts(ActList.model_validate({"acts": [accept]}), "yeah but fine", ref=None)
+    assert bare.first("respond_to_offer") is not None
+
+
+def test_thanks_for_holding_is_not_a_closing() -> None:
+    assert not repair_wants_to_end(False, "Thanks for holding, I'm back with the numbers.")
+    assert not repair_wants_to_end(False, "Thank you so much for your patience.")
+    assert repair_wants_to_end(False, "Thanks for your time.")
+    assert repair_wants_to_end(False, "Thanks for waiting, goodbye.")

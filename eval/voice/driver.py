@@ -36,6 +36,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 
@@ -175,6 +176,7 @@ class CallRun:
     server: list[dict[str, Any]] = field(default_factory=list)
     driver: list[dict[str, Any]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    audit: list[dict[str, Any]] = field(default_factory=list)  # NLU and LLM rows
 
 
 class Session:
@@ -409,8 +411,25 @@ async def run_pipecat(
         await page.eval("window.voiceDisconnect()")
         await asyncio.sleep(1.5)
         run.server = (await http.get(f"{base}/voice/events", params={"call_id": call_id})).json()
+        run.audit = await _audit_rows(http, base, call_id)
         await page.close()
     return run
+
+
+def offer_call_id(urls: list[str]) -> str:
+    """The ``call_id`` of the first ``/voice/offer`` URL (others may follow it: ``&warm=1``)."""
+    for url in urls:
+        parts = urlsplit(url)
+        if parts.path == "/voice/offer" and (ids := parse_qs(parts.query).get("call_id")):
+            return ids[0]
+    return ""
+
+
+async def _audit_rows(http: httpx.AsyncClient, base: str, call_id: str) -> list[dict[str, Any]]:
+    """The call's NLU and LLM audit rows (which model read each line); [] when unknown."""
+    got = await http.get(f"{base}/calls/{call_id}/events")
+    rows = got.json() if got.status_code == 200 else []
+    return [r for r in rows if r["actor"] in ("nlu", "llm")]
 
 
 async def run_pipecat_ui(
@@ -458,14 +477,14 @@ async def run_pipecat_ui(
         if not ok:
             raise RuntimeError("pipecat WebRTC did not connect")
         # The page names its call only in the signaling URL.
-        call_id = await page.eval(
-            "decodeURIComponent((performance.getEntriesByType('resource').map((e) => e.name)"
-            ".find((n) => n.includes('/voice/offer?call_id=')) || '').split('call_id=')[1] || '')"
+        call_id = offer_call_id(
+            await page.eval("performance.getEntriesByType('resource').map((e) => e.name)")
         )
         await drive_call(s, call, "pipecat-ui")
         await page.eval("__vh.click('End call')", gesture=True)
         await asyncio.sleep(1.5)
         run.server = (await http.get(f"{base}/voice/events", params={"call_id": call_id})).json()
+        run.audit = await _audit_rows(http, base, call_id)
         await page.close()
     return run
 

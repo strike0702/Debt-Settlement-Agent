@@ -1,4 +1,6 @@
-"""Semantic shortlist plus one Jev question, before the ``nlu`` model (Phase 75b, eval only).
+"""Semantic shortlist plus one Jev question, before the ``nlu`` model (Phase 75b).
+
+Off by default; the app can run it behind a flag (``first_stage``, Phase 75c).
 
 ``SemanticJevStage.read`` ranks the line against the example bank (``semantic``),
 then asks Jev one Choice over the few acts it resembles plus "something else", a
@@ -10,8 +12,8 @@ any error. ``route`` sends a line there without asking Jev when Jev could not he
 
 Jev never supplies a number: code reads the line's only number as the price, and
 ``llm_call.analyze`` verifies the act like a model act. The HTTP call, budget and
-audit are ``decision_stage.DecisionStage``'s; ``eval.first_stage`` builds the stage.
-Result: ``docs/eval/jev_20261212_75b/``.
+audit are ``decision_stage.DecisionStage``'s; ``first_stage`` builds the stage for the app,
+``eval.first_stage`` for evals. Result: ``docs/eval/jev_20261212_75b/``.
 """
 
 from __future__ import annotations
@@ -97,7 +99,7 @@ class ChoiceThresholds:
     ``clear`` is the floor on every probability used, ``strict`` the one for an accept,
     an ``end_call`` and a ``list_done``, ``fit`` / ``fit_strict`` the same for the yes/no
     question. ``skip_margin``: how far a rule must lead the ranking to go straight to the
-    ``nlu`` model. A price under ``min_price_bp`` is a misheard one.
+    ``nlu`` model.
     """
 
     k: int = 4
@@ -106,7 +108,6 @@ class ChoiceThresholds:
     fit: float = 0.40
     fit_strict: float = 0.60
     skip_margin: float = 0.02
-    min_price_bp: int = 1000
 
 
 @dataclass(frozen=True)
@@ -228,8 +229,6 @@ def choice_gate(
         price = _price_fields(numbers)
         if price is None:
             return back("price_number")
-        if price.get("pct", 100) * 100 < limits.min_price_bp:
-            return back("price_implausible")
         act |= price
     elif numbers:
         return back("unclaimed_number")

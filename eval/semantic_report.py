@@ -6,7 +6,10 @@ lists the wrong decisions, which is how the thresholds were chosen (main corpus 
 ``--report`` compares two ``eval.nlu_corpus`` runs of the same lines, Haiku alone and
 ``--first-stage semantic_jev``, and adds the "semantic only" row (the local ranking
 decides, else Haiku's saved answer). ``--fetch`` only downloads the embedding model,
-``--footprint`` measures its memory and CPU time. Scoring is ``eval.jev_report``'s.
+``--footprint`` measures its load time, memory and time per line, and ``--jev-probe N``
+the round trip of N short lines to Jev (under $0.01 for 20). Those two use the app's
+settings and model directory and need no dev package: the server check
+(Phase 75c). Scoring is ``eval.jev_report``'s.
 CLI: ``python -m eval.semantic_report --corpus PATH ...``.
 Report: ``docs/eval/jev_20261212_75b/summary.md``.
 """
@@ -18,7 +21,6 @@ import asyncio
 import copy
 import itertools
 import json
-import resource
 import statistics
 import time
 from pathlib import Path
@@ -26,18 +28,29 @@ from typing import Any
 
 from pydantic import TypeAdapter
 
-from app.agent.nlu.decision_stage import _DETAIL_OF, GateResult, _price_fields
+from app.agent.nlu.context import CallContext
+from app.agent.nlu.decision_stage import (
+    _DETAIL_OF,
+    KEY_ENV,
+    PRICE,
+    DecisionStage,
+    GateResult,
+    _price_fields,
+)
+from app.agent.nlu.first_stage import embed_cache_dir, rss_mb
 from app.agent.nlu.semantic import FastEmbedder, Ranked, SemanticShortlist, semantic_only
 from app.agent.nlu.semantic_stage import (
     ChoiceAnswers,
     ChoiceThresholds,
     _numbers,
+    build_choice_request,
     choice_gate,
     route,
 )
 from app.config import get_settings
 from app.domain.nlu_types import Act
-from eval.first_stage import StageRecorder, make_stage
+from app.llm.budget import DailyBudget, usd_to_micros
+from eval.first_stage import BUDGET_PATH, CAP_USD, StageRecorder, make_stage
 from eval.jev_report import _HAIKU_IN, _HAIKU_OUT, _JEV_IN, _predict, metrics, wrong
 from eval.nlu_corpus import REF, line_agent_text, line_call_context, load_corpus
 
@@ -236,20 +249,59 @@ def report(args: argparse.Namespace, lines: dict[str, Rec], labels: Rec) -> None
 
 
 def footprint() -> None:
-    """Memory the model adds and CPU time per line, on this machine, one thread."""
-    before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    t = time.perf_counter()
-    short = SemanticShortlist(FastEmbedder(local_only=True))
-    load_s = time.perf_counter() - t
-    lines = load_corpus()
-    cpu, wall = time.process_time(), time.perf_counter()
+    """What the model costs on this machine: files, load time, memory, time per line."""
+    where = embed_cache_dir(get_settings())
+    cached = where.is_dir() and any(where.rglob("*.onnx"))
+    before, t = rss_mb(), time.perf_counter()
+    short = SemanticShortlist(FastEmbedder(cache_dir=where))
+    note = "" if cached else " (with the download; run again for the load alone)"
+    print(f"model files: {where}")
+    print(f"load and embed the examples: {time.perf_counter() - t:.1f} s{note}")
+    ms = []
+    cpu, lines = time.process_time(), load_corpus()
     for ln in lines:
+        t = time.perf_counter()
         short.rank(ln["text"], line_agent_text(ln), line_call_context(ln))
-    n = len(lines)
-    after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    print(f"load+bank {load_s:.1f}s; per line wall {(time.perf_counter() - wall) / n * 1e3:.1f}ms "
-          f"cpu {(time.process_time() - cpu) / n * 1e3:.1f}ms; peak RSS +{after - before} "
-          f"(to {after}; bytes on macOS, KB on Linux)")
+        ms.append((time.perf_counter() - t) * 1e3)
+    cpu_ms = (time.process_time() - cpu) / len(lines) * 1e3
+    print(f"embedding per line ({len(lines)} lines): p50/p95 {_quantiles(ms, 1)} ms, "
+          f"cpu {cpu_ms:.1f} ms")
+    print(f"memory: +{rss_mb() - before:.0f} MB, process now {rss_mb():.0f} MB")
+
+
+# Fixed short lines for the round-trip probe: no eval line, nothing scored.
+_PROBE_LINES = ("That is fine with us.", "No, that is not enough.", "Who makes the final call?",
+                "Let me look at the file.", "Say that again please?")
+_PROBE_ACTS = ["respond_to_offer", "question", "stall", "repeat_request"]
+
+
+async def jev_probe(n: int) -> None:
+    """Round trip of ``n`` real-sized Jev requests, one at a time on one connection."""
+    s = get_settings()
+    keys = s.api_keys(KEY_ENV)
+    if not keys:
+        raise SystemExit(f"--jev-probe needs {KEY_ENV}")
+    metas: list[Rec] = []
+    BUDGET_PATH.parent.mkdir(parents=True, exist_ok=True)
+    stage = DecisionStage(
+        keys[0][1], budget=DailyBudget(BUDGET_PATH, limit_micros=usd_to_micros(CAP_USD)),
+        on_call=metas.append, timeout_s=5.0,
+    )  # fmt: skip
+    ctx = CallContext(phase="NEGOTIATE", awaiting="price_response", our_last_offer_pct=50.0)
+    for i in range(n):
+        line = _PROBE_LINES[i % len(_PROBE_LINES)]
+        body = build_choice_request(line, "We can offer 50 percent.", ctx, _PROBE_ACTS)
+        await stage._ask(body, ChoiceAnswers.parse)
+    await stage.aclose()
+    ok = [m for m in metas if not m["error"]]
+    ms = [m["latency_ms"] for m in ok]
+    cost = PRICE.cost_micros(sum(m["prompt_tokens"] for m in ok), 0) / 1e6
+    print(f"jev: {len(ok)}/{n} answered, round trip p50/p95 {_quantiles(ms)} ms, "
+          f"first (new connection) {round(metas[0]['latency_ms'])} ms, "
+          f"over the app's {s.jev_timeout_ms} ms limit: {sum(m > s.jev_timeout_ms for m in ms)}, "
+          f"cost ${cost:.4f}")
+    if errors := sorted({m["error"] for m in metas if m["error"]}):
+        print("errors:", errors)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -259,6 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--labels", type=Path)
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--footprint", action="store_true")
+    ap.add_argument("--jev-probe", type=int, default=0, metavar="N")
     ap.add_argument("--probe", type=Path)
     ap.add_argument("--sweep", type=Path)
     ap.add_argument("--report", action="store_true")
@@ -273,6 +326,8 @@ def main(argv: list[str] | None = None) -> int:
         FastEmbedder()
     if args.footprint:
         footprint()
+    if args.jev_probe:
+        asyncio.run(jev_probe(args.jev_probe))
     if args.probe:
         recs = asyncio.run(probe(list(lines.values())))
         args.probe.write_text("".join(json.dumps(r) + "\n" for r in recs))

@@ -99,6 +99,11 @@ _INJECTION_RE = re.compile(
     r")",
     re.IGNORECASE,
 )
+# "Yeah but the first payment has to be June first": the opener is not an accept.
+_CONTRAST_RE = re.compile(
+    r"^\W*(?:(?:oh|well|uh|um)\W+)?(?:(?:yeah|yes|yep|okay|ok|sure|alright)\W+)+but\b",
+    re.IGNORECASE,
+)
 _REJECT_STANCE_RE = re.compile(
     r"\b(?:"
     r"too low"
@@ -115,8 +120,9 @@ _REJECT_STANCE_RE = re.compile(
 )
 _WANTS_TO_END_RE = re.compile(
     r"(?:"
-    r"\bthanks\b"
-    r"|\bthank you\b"
+    # "Thanks for holding, I'm back with the numbers." resumes the call.
+    r"\b(?:thanks|thank you)\b(?!(?: so much| very much| a lot)? for "
+    r"(?:holding|waiting|being patient|(?:your|the) patience)\b)"
     r"|\bthx\b"
     r"|\bbye\b"
     r"|\bgoodbye\b"
@@ -355,6 +361,11 @@ def _has_unguarded_reject_phrase(utterance: str) -> bool:
     )
 
 
+def contrast_with_terms(utterance: str, *, has_terms: bool) -> bool:
+    """True for "yeah but <a rule or price>": the line answers with terms, never an accept."""
+    return has_terms and _CONTRAST_RE.match(utterance) is not None
+
+
 def repair_stance(
     stance: str, utterance: str, *, has_terms: bool = False, opening: bool | None = None
 ) -> str:
@@ -376,6 +387,8 @@ def repair_stance(
         return "other" if stance == "accept" else stance
     if _has_unguarded_reject_phrase(utterance):
         return "reject"
+    if contrast_with_terms(utterance, has_terms=has_terms):
+        return "info" if stance == "accept" else stance
     if _has_unguarded_accept_phrase(utterance):
         return "accept"
     if not has_terms and _ack_dominant(utterance):
@@ -802,7 +815,8 @@ def repair_acts(
 
     1. accept / reject: an injection drops every accept; else an unguarded
        reject phrase makes the line a reject, an unguarded accept phrase (or a
-       short ack that dominates a line with no terms) an accept.
+       short ack that dominates a line with no terms) an accept. A contrast
+       opener with terms ("yeah but ...") drops every accept.
     2. read-back reply: kept only with a matching yes / no phrase.
     3. private-info ask, commitment demand: the model's act OR an un-negated cue.
     4. hostility: kept only with a hostile cue; a floor phrase makes it strong.
@@ -854,6 +868,8 @@ def repair_acts(
         out = _without("respond_to_offer", response="accept")
     elif _has_unguarded_reject_phrase(utterance):
         _respond("reject")
+    elif contrast_with_terms(utterance, has_terms=has_terms):
+        out = _without("respond_to_offer", response="accept")
     elif _has_unguarded_accept_phrase(utterance) or (
         not has_terms and _ack_dominant(utterance)
     ):

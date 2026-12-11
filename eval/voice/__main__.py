@@ -6,7 +6,7 @@
 
 Starts the target's server on a free port (never 8056 / 8071), opens Chrome,
 plays every scripted call (``eval.voice.script``), stops everything, and
-writes to ``--out``: ``raw.jsonl`` (page, server and driver events),
+writes to ``--out``: ``raw.jsonl`` (page, server and driver events, NLU audit rows),
 ``timeline.jsonl`` (neutral events), ``turns.json`` (one row per rep line),
 ``summary.json`` and ``summary.md``. Scoring lives in ``eval.voice.metrics``;
 driving in ``eval.voice.driver``. Missing fixture WAVs are an error: build them
@@ -88,7 +88,9 @@ def write(
         r.call = f"{r.call}#{seen[r.call]}"
     with (out / "raw.jsonl").open("w") as raw, (out / "timeline.jsonl").open("w") as tl:
         for call, r in zip(calls, runs, strict=True):
-            for src, evs in (("page", r.page), ("server", r.server), ("driver", r.driver)):
+            for src, evs in (
+                ("page", r.page), ("server", r.server), ("driver", r.driver), ("audit", r.audit)
+            ):
                 for e in evs:
                     raw.write(json.dumps({"call": r.call, "src": src, **e}) + "\n")
             norm = driver.normalize(r)

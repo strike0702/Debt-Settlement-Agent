@@ -141,3 +141,7 @@ def test_spoken_number_phrases(text: str, kind: str, value: int) -> None:
 )
 def test_spoken_number_neighbours_unchanged(text: str, expected: list[tuple[str, int]]) -> None:
     assert [(t.kind, t.value) for t in extract_tokens(text, ref=date(2026, 3, 1))] == expected
+
+
+def test_fourty_is_forty() -> None:
+    assert [(t.kind, t.value) for t in extract_tokens("fourty five percent")] == [("pct", 4500)]

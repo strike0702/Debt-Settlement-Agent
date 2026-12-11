@@ -1,4 +1,4 @@
-"""Local semantic shortlist: which few acts a rep line is most like (Phase 75b, eval only).
+"""Local semantic shortlist: which few acts a rep line is most like (Phase 75b).
 
 ``SemanticShortlist.rank`` embeds the line with a small sentence model on the CPU
 (``fastembed``, ONNX) and compares it with the example bank
@@ -8,9 +8,10 @@ The result is a ranking, never an act: ``semantic_stage`` puts the top acts to t
 decision model in one question. ``semantic_only`` is the no-model variant, a report
 row only.
 
-``fastembed`` is imported, and the model files loaded (downloaded once, to
-``MODEL_CACHE`` outside the repo), only when ``FastEmbedder`` is built. Tests pass
-their own ``Embedder``.
+``fastembed`` is imported, and the model files loaded (downloaded once), only when
+``FastEmbedder`` is built: by ``first_stage`` at app startup with the flag on
+(files in ``first_stage.embed_cache_dir``), or by an eval (files in ``MODEL_CACHE``,
+outside the repo). Tests pass their own ``Embedder``.
 """
 
 from __future__ import annotations
@@ -55,11 +56,13 @@ class Embedder(Protocol):
 class FastEmbedder:
     """The local ONNX model; building one loads it (and downloads it the first time)."""
 
-    def __init__(self, *, threads: int = 1, local_only: bool = False) -> None:
-        from fastembed import TextEmbedding  # dev dependency; nothing in the app builds this
+    def __init__(
+        self, *, threads: int = 1, local_only: bool = False, cache_dir: Path = MODEL_CACHE
+    ) -> None:
+        from fastembed import TextEmbedding  # here, so the flag off costs no memory
 
         self._model = TextEmbedding(
-            MODEL_NAME, cache_dir=str(MODEL_CACHE), threads=threads, local_files_only=local_only
+            MODEL_NAME, cache_dir=str(cache_dir), threads=threads, local_files_only=local_only
         )
 
     def embed(self, texts: Sequence[str]) -> np.ndarray:

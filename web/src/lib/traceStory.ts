@@ -280,6 +280,7 @@ const PROVIDER_NAME: Record<string, string> = {
   openrouter: "OpenRouter",
   ollama: "a local model",
   fake: "a test model",
+  typesafe: "Jev",
 };
 
 /** "Claude Haiku" for anthropic/claude-haiku-5-5; otherwise the provider's name. */

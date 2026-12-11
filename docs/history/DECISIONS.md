@@ -460,6 +460,19 @@ internet, and session starts are logged in CloudTrail. Session Manager has no ch
 cost is a local plugin and an `aws login` before a session; the EC2 console's browser shell and a
 temporary port 22 rule remain as fallbacks.
 
+## D27. A decision model in front of Haiku for NLU: tested, not adopted (2026-12-12)
+
+**Question.** Could TypeSafe Jev, a model that answers typed questions with probabilities, decide
+the simple rep lines and so cut NLU time, with Haiku reading the rest?
+
+**Result.** Tested offline under a rule written first. Scripted calls held 124/124 and held-out
+negotiation stayed level with Haiku alone, but Jev was sure enough to decide only 36 of 205 lines,
+and the others pay for both calls: the median NLU time rose from 902 to 1122 ms, where the rule
+needed a drop of 30%. The rule also fails on one false `end_call` that our own closing cue
+adds with or without Jev.
+Nothing is enabled; `NLU_FIRST_STAGE` stays `off`
+([report](../eval/jev_20261212/summary.md)).
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

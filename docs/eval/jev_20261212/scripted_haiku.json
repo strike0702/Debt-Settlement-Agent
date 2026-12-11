@@ -1,0 +1,6665 @@
+{
+ "summary": {
+  "scripts_passed": 23,
+  "scripts_run": 23,
+  "skipped": {},
+  "turns_ok": 124,
+  "turns": 124,
+  "failed": [],
+  "nlu_ms_p50": 1084.5591665711254,
+  "calls": 117,
+  "prompt_tokens": 222773,
+  "completion_tokens": 8325
+ },
+ "scripts": [
+  {
+   "name": "happy_balloon_structure",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to six payments, at least $20 each, with a balloon payment at the end.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 6 payments, at least $20 each, with a balloon schedule. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1135.4152923449874,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We'd settle for forty percent of the balance.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=2800",
+      "facts": {
+       "counter_pct": 2800,
+       "offer_total": 19600
+      }
+     },
+     "said": "We can propose 28% of the balance, which is $196. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 2800
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 6,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 2000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "balloon",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 989.0975411981344,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "We could come down to thirty five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=3000",
+      "facts": {
+       "counter_pct": 3000,
+       "offer_total": 21000
+      }
+     },
+     "said": "We can propose 30% of the balance, which is $210. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 3000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 6,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 2000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "balloon",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1000.648207962513,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=3000",
+      "facts": {
+       "settlement_pct": 3000,
+       "offer_total": 21000,
+       "first_payment_date": "2026-11-30",
+       "num_payments": 4,
+       "last_payment": 8501,
+       "payment_level_0": 2000,
+       "payment_level_1": 8499,
+       "payment_level_2": 8501
+      }
+     },
+     "said": "30% works for us. We can do 4 payments totaling $210, starting November 30. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 3000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 6,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 2000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "balloon",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 975.7447917945683,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 21000,
+       "first_payment_date": "2026-11-30",
+       "num_payments": 4,
+       "last_payment": 8501,
+       "payment_level_0": 2000,
+       "payment_level_1": 8499,
+       "payment_level_2": 8501,
+       "settlement_pct": 3000
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "settlement_pct": 3000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 6,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 2000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "balloon",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 827.4197499267757,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1134.3387910164893,
+     "prompt_tokens": 1837,
+     "completion_tokens": 128,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0037499703466892242,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 988.5091669857502,
+     "prompt_tokens": 1900,
+     "completion_tokens": 54,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0029578804969787598,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1000.0822497531772,
+     "prompt_tokens": 1915,
+     "completion_tokens": 51,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002209097146987915,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 975.2954170107841,
+     "prompt_tokens": 1912,
+     "completion_tokens": 39,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.00237487256526947,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 827.0080829970539,
+     "prompt_tokens": 1911,
+     "completion_tokens": 44,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0024167820811271667,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "happy_counter_ladder",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to eight payments, at least $100 each, with even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1052.9317911714315,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We'd settle for ninety five percent of the balance.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5200",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "said": "We can propose 52% of the balance, which is $650. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5200
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 912.7251668833196,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "We could come down to forty percent.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "ask_within_offer",
+      "facts": {
+       "settlement_pct": 4000,
+       "offer_total": 50000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 25000,
+       "payment_level_0": 25000
+      }
+     },
+     "said": "40% works for us. We can do 2 payments totaling $500, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "ask_within_offer",
+      "facts": {
+       "settlement_pct": 4000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 903.2531250268221,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 50000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 25000,
+       "payment_level_0": 25000,
+       "settlement_pct": 4000
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "settlement_pct": 4000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 809.0724581852555,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "CLOSE",
+      "reason": "post_wrap",
+      "facts": {}
+     },
+     "said": "Thank you. We will present this to the client and follow up after their review. Have a good day.",
+     "expect": {
+      "intent": "CLOSE",
+      "reason": "post_wrap"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 743.2017079554498,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1051.6576659865677,
+     "prompt_tokens": 1832,
+     "completion_tokens": 121,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002624932676553726,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 911.9924581609666,
+     "prompt_tokens": 1900,
+     "completion_tokens": 56,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002207700163125992,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 902.7236253023148,
+     "prompt_tokens": 1911,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.003750436007976532,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 808.6799997836351,
+     "prompt_tokens": 1908,
+     "completion_tokens": 39,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0026659108698368073,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 742.6742501556873,
+     "prompt_tokens": 1913,
+     "completion_tokens": 40,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002459157258272171,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "happy_easy_deal",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to eight payments, at least $100 each, with even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1284.8775843158364,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We'd settle for forty five percent of the balance.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=3100",
+      "facts": {
+       "counter_pct": 3100,
+       "offer_total": 38750
+      }
+     },
+     "said": "We can propose 31% of the balance, which is $387.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 3100
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1054.6867502853274,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "We could come down to forty percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=3300",
+      "facts": {
+       "counter_pct": 3300,
+       "offer_total": 41250
+      }
+     },
+     "said": "We can propose 33% of the balance, which is $412.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 3300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 904.7029158100486,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=3300",
+      "facts": {
+       "settlement_pct": 3300,
+       "offer_total": 41250,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 20625,
+       "payment_level_0": 20625
+      }
+     },
+     "said": "33% works for us. We can do 2 payments totaling $412.50, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 3300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1005.5703329853714,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 41250,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 20625,
+       "payment_level_0": 20625,
+       "settlement_pct": 3300
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "settlement_pct": 3300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 879.492583218962,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1284.1726671904325,
+     "prompt_tokens": 1832,
+     "completion_tokens": 121,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002291053533554077,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1053.7562500685453,
+     "prompt_tokens": 1899,
+     "completion_tokens": 55,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0021671876311302185,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 904.3317921459675,
+     "prompt_tokens": 1911,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002791173756122589,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1005.1802080124617,
+     "prompt_tokens": 1910,
+     "completion_tokens": 39,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0031669624149799347,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 879.1215419769287,
+     "prompt_tokens": 1909,
+     "completion_tokens": 44,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002541113644838333,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "happy_haggling_rep",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to eight payments, at least $100 each, with even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1112.626708112657,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We'd settle for seventy percent of the balance.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=4900",
+      "facts": {
+       "counter_pct": 4900,
+       "offer_total": 98000
+      }
+     },
+     "said": "We can propose 49% of the balance, which is $980. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 4900
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1055.8437090367079,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "We could come down to sixty five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5100",
+      "facts": {
+       "counter_pct": 5100,
+       "offer_total": 102000
+      }
+     },
+     "said": "We can propose 51% of the balance, which is $1,020. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5100
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1080.0461657345295,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=5100",
+      "facts": {
+       "settlement_pct": 5100,
+       "offer_total": 102000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 5,
+       "last_payment": 20400,
+       "payment_level_0": 20400
+      }
+     },
+     "said": "51% works for us. We can do 5 payments totaling $1,020, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 5100
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 887.066709343344,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 102000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 5,
+       "last_payment": 20400,
+       "payment_level_0": 20400,
+       "settlement_pct": 5100
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "settlement_pct": 5100
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 841.539999935776,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1111.8879159912467,
+     "prompt_tokens": 1832,
+     "completion_tokens": 121,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0016670674085617065,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1055.2061661146581,
+     "prompt_tokens": 1899,
+     "completion_tokens": 55,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0023329630494117737,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1079.2544577270746,
+     "prompt_tokens": 1913,
+     "completion_tokens": 51,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0025830231606960297,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 886.6589581593871,
+     "prompt_tokens": 1910,
+     "completion_tokens": 39,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0027907080948352814,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 841.1662909202278,
+     "prompt_tokens": 1909,
+     "completion_tokens": 44,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0027497299015522003,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "happy_late_start_date",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to eight payments, at least $100 each, with even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1089.5271669141948,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We'd settle for forty five percent of the balance.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=3100",
+      "facts": {
+       "counter_pct": 3100,
+       "offer_total": 38750
+      }
+     },
+     "said": "We can propose 31% of the balance, which is $387.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 3100
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1000.2154996618629,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "We could come down to forty percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=3300",
+      "facts": {
+       "counter_pct": 3300,
+       "offer_total": 41250
+      }
+     },
+     "said": "We can propose 33% of the balance, which is $412.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 3300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 934.6190840005875,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=3300",
+      "facts": {
+       "settlement_pct": 3300,
+       "offer_total": 41250,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 20625,
+       "payment_level_0": 20625
+      }
+     },
+     "said": "33% works for us. We can do 2 payments totaling $412.50, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 3300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1168.5924157500267,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 41250,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 20625,
+       "payment_level_0": 20625,
+       "settlement_pct": 3300
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "settlement_pct": 3300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1131.5974593162537,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1088.797875214368,
+     "prompt_tokens": 1832,
+     "completion_tokens": 121,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0022919848561286926,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 999.5458340272307,
+     "prompt_tokens": 1899,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0022919848561286926,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 934.2112499289215,
+     "prompt_tokens": 1911,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.003750436007976532,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 941.4005000144243,
+     "prompt_tokens": 1910,
+     "completion_tokens": 39,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 226.85958305373788,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 873.7484589219093,
+     "prompt_tokens": 1909,
+     "completion_tokens": 44,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 257.49891716986895,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "happy_no_space",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to four payments, at least $350 each, with a flexible schedule.",
+     "move": {
+      "intent": "ASK",
+      "reason": "optional_sweep",
+      "facts": {}
+     },
+     "said": "Understood, up to 4 payments, at least $350 each, with a flexible schedule. Any tiered minimums, or a limit on payment levels?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "optional_sweep"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1374.172083567828,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule",
+      "question"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "No, nothing like that.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 35000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1050.1857502385974,
+     "acts": [
+      "unclear"
+     ],
+     "turn_acts": [],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "We'd settle for forty percent of the balance.",
+     "move": {
+      "intent": "COUNTER_TERMS",
+      "reason": "alt_first_payment_date",
+      "facts": {
+       "alt_first_payment_date": "2027-03-31"
+      }
+     },
+     "said": "Could payment start on March 31, 2027?",
+     "expect": {
+      "intent": "COUNTER_TERMS",
+      "reason": "alt_first_payment_date"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 35000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1199.7267501428723,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "ESCALATE",
+      "reason": "no_legal_counter",
+      "facts": {}
+     },
+     "said": "I need to involve someone from our side. We cannot propose a settlement below your number under these terms, so a specialist will review it.",
+     "expect": {
+      "intent": "ESCALATE",
+      "reason": "no_legal_counter"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 35000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1892.4317080527544,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "ESCALATE",
+      "reason": "already_escalated",
+      "facts": {}
+     },
+     "said": "I need to involve someone from our side. A specialist still needs to join this call.",
+     "expect": {
+      "intent": "ESCALATE",
+      "reason": "already_escalated"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 35000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "first_payment_date": {
+       "value": "2027-03-31",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 914.5957077853382,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1062.490832991898,
+     "prompt_tokens": 1835,
+     "completion_tokens": 126,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 310.1291670463979,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 916.7424170300364,
+     "prompt_tokens": 1908,
+     "completion_tokens": 46,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 132.87070812657475,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 917.1994170174003,
+     "prompt_tokens": 1900,
+     "completion_tokens": 54,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 282.0544168353081,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1613.4354583919048,
+     "prompt_tokens": 1904,
+     "completion_tokens": 199,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 277.9824170283973,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 913.5403749532998,
+     "prompt_tokens": 1943,
+     "completion_tokens": 44,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.006707850843667984,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "happy_rescue_escalate",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to four payments, at least $110 each, with a flexible schedule.",
+     "move": {
+      "intent": "ASK",
+      "reason": "optional_sweep",
+      "facts": {}
+     },
+     "said": "Understood, up to 4 payments, at least $110 each, with a flexible schedule. Any tiered minimums, or a limit on payment levels?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "optional_sweep"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1250.939458142966,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule",
+      "question"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "No, nothing like that.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 11000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1579.6416252851486,
+     "acts": [],
+     "turn_acts": [],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "We'd settle for forty five percent of the balance.",
+     "move": {
+      "intent": "COUNTER_TERMS",
+      "reason": "alt_first_payment_date",
+      "facts": {
+       "alt_first_payment_date": "2026-12-31"
+      }
+     },
+     "said": "Could payment start on December 31?",
+     "expect": {
+      "intent": "COUNTER_TERMS",
+      "reason": "alt_first_payment_date"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 11000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 952.8147918172181,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=1300",
+      "facts": {
+       "counter_pct": 1300,
+       "offer_total": 11700
+      }
+     },
+     "said": "We can propose 13% of the balance, which is $117. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 1300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 11000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1468.9454580657184,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=1300",
+      "facts": {
+       "settlement_pct": 1300,
+       "offer_total": 11700,
+       "first_payment_date": "2026-12-31",
+       "num_payments": 1,
+       "last_payment": 11700,
+       "payment_level_0": 11700
+      }
+     },
+     "said": "13% works for us. We can do 1 payment of $117, starting December 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 1300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 4,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 11000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "first_payment_date": {
+       "value": "2026-12-31",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 830.6867922656238,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1248.3553332276642,
+     "prompt_tokens": 1835,
+     "completion_tokens": 126,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.005958136171102524,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1579.010957852006,
+     "prompt_tokens": 1908,
+     "completion_tokens": 235,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.005207955837249756,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 952.2444582544267,
+     "prompt_tokens": 1901,
+     "completion_tokens": 55,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.003500375896692276,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1468.534667044878,
+     "prompt_tokens": 1900,
+     "completion_tokens": 122,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002583954483270645,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 830.2569161169231,
+     "prompt_tokens": 1940,
+     "completion_tokens": 44,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002832617610692978,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "happy_tier_definer",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "We allow up to eight payments, at least $190 each, with a flexible schedule.",
+     "move": {
+      "intent": "ASK",
+      "reason": "optional_sweep",
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $190 each, with a flexible schedule. Any tiered minimums, or a limit on payment levels?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "optional_sweep"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1205.9637918137014,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule",
+      "question"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "Payments one to two at least $190, three to five at least $250, and from the sixth payment on at least $300.",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 19000,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 25000,
+       "readback_value_tier_c_from": 6,
+       "readback_value_tier_c_min": 30000
+      }
+     },
+     "said": "So I have a minimum of $190 from the 1st payment on and a minimum of $250 from the 3rd payment on and a minimum of $300 from the 6th payment on. Is that right?",
+     "expect": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 2382.109916768968,
+     "acts": [
+      "rule_item",
+      "rule_item",
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item",
+      "rule_item",
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Yes, that's right.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         19000
+        ],
+        [
+         3,
+         25000
+        ],
+        [
+         6,
+         30000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 908.2998330704868,
+     "acts": [
+      "readback_reply"
+     ],
+     "turn_acts": [
+      "readback_reply",
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "We'd settle for sixty percent of the balance.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=4200",
+      "facts": {
+       "counter_pct": 4200,
+       "offer_total": 168000
+      }
+     },
+     "said": "We can propose 42% of the balance, which is $1,680. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 4200
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         19000
+        ],
+        [
+         3,
+         25000
+        ],
+        [
+         6,
+         30000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 836.350082885474,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "We could come down to fifty five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=4400",
+      "facts": {
+       "counter_pct": 4400,
+       "offer_total": 176000
+      }
+     },
+     "said": "We can propose 44% of the balance, which is $1,760. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 4400
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         19000
+        ],
+        [
+         3,
+         25000
+        ],
+        [
+         6,
+         30000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 920.121958013624,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 5,
+     "rep": "Okay, that works for us.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=4400",
+      "facts": {
+       "settlement_pct": 4400,
+       "offer_total": 176000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 3,
+       "last_payment": 138000,
+       "payment_level_0": 19000,
+       "payment_level_1": 138000
+      }
+     },
+     "said": "44% works for us. We can do 3 payments totaling $1,760, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 4400
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         19000
+        ],
+        [
+         3,
+         25000
+        ],
+        [
+         6,
+         30000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 872.9728339239955,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 6,
+     "rep": "Yes, that schedule works.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 176000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 3,
+       "last_payment": 138000,
+       "payment_level_0": 19000,
+       "payment_level_1": 138000,
+       "settlement_pct": 4400
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "settlement_pct": 4400
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         19000
+        ],
+        [
+         3,
+         25000
+        ],
+        [
+         6,
+         30000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 853.7645828910172,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1204.9543331377208,
+     "prompt_tokens": 1836,
+     "completion_tokens": 127,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0021657906472682953,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 2380.7768328115344,
+     "prompt_tokens": 1933,
+     "completion_tokens": 400,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002459157258272171,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 907.7576249837875,
+     "prompt_tokens": 1938,
+     "completion_tokens": 41,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0024582259356975555,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 835.6193751096725,
+     "prompt_tokens": 1942,
+     "completion_tokens": 55,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0027497299015522003,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 919.3162498995662,
+     "prompt_tokens": 1956,
+     "completion_tokens": 51,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.003291759639978409,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 872.5462909787893,
+     "prompt_tokens": 1953,
+     "completion_tokens": 39,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.003084074705839157,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 853.2991246320307,
+     "prompt_tokens": 1952,
+     "completion_tokens": 44,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0024996697902679443,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "live_20261108_repeat",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Eight payments.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_cents",
+      "facts": {}
+     },
+     "said": "Understood, a maximum of 8 payments. What's the minimum payment amount?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_cents"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1084.3905410729349,
+     "acts": [
+      "answer"
+     ],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "One hundred dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "payment_structure",
+      "facts": {}
+     },
+     "said": "Okay, a $100 minimum payment. Do you need even payments, or can you allow a balloon or a flexible schedule?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "payment_structure"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 0.057332683354616165,
+     "acts": [],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Got it, even payments it is. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 0.03766687586903572,
+     "acts": [],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "I'm looking at eighty five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5200",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "said": "We can propose 52% of the balance, which is $650. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1199.178708717227,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Sorry. Can you come again?",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "repeat_request",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "said": "Sure. We can propose 52% of the balance, which is $650. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "reason": "repeat_request",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1007.9668750986457,
+     "acts": [
+      "repeat_request"
+     ],
+     "turn_acts": [
+      "repeat_request"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 5,
+     "rep": "What did you propose last",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "repeat_request_short",
+      "facts": {
+       "offer_total": 65000,
+       "counter_pct": 5200
+      }
+     },
+     "said": "Our offer is 52% of the balance, which is $650.",
+     "expect": {
+      "intent": "COUNTER",
+      "reason": "repeat_request_short",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1253.71487531811,
+     "acts": [
+      "repeat_request"
+     ],
+     "turn_acts": [
+      "repeat_request"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 6,
+     "rep": "Can we do it at seventy five percent?",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5700",
+      "facts": {
+       "counter_pct": 5700,
+       "offer_total": 71250
+      }
+     },
+     "said": "We can propose 57% of the balance, which is $712.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1178.2285841181874,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 967.5428750924766,
+     "prompt_tokens": 1816,
+     "completion_tokens": 42,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 116.34129099547863,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 973.2212079688907,
+     "prompt_tokens": 1896,
+     "completion_tokens": 52,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 225.3391668200493,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 784.5819173380733,
+     "prompt_tokens": 1912,
+     "completion_tokens": 33,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 222.85166708752513,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 839.115375187248,
+     "prompt_tokens": 1907,
+     "completion_tokens": 33,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 414.0891251154244,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 817.8513748571277,
+     "prompt_tokens": 1927,
+     "completion_tokens": 53,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 359.7679170779884,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "live_20261108_tiers_wrap",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Let's say it.",
+     "move": {
+      "intent": "ASK",
+      "reason": "max_payments",
+      "facts": {}
+     },
+     "said": "What is the maximum number of payments you can accept?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "max_payments"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1156.1762080527842,
+     "acts": [
+      "backchannel"
+     ],
+     "turn_acts": [
+      "backchannel"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "eight",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_cents",
+      "facts": {}
+     },
+     "said": "Okay, up to 8 payments. What's the minimum payment amount?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_cents"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 0.04075001925230026,
+     "acts": [],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "One hundred and eighty dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "payment_structure",
+      "facts": {}
+     },
+     "said": "Got it, at least $180 per payment. Do you need even payments, or can you allow a balloon or a flexible schedule?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "payment_structure"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 0.05029188469052315,
+     "acts": [],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "I'm fine with the flexible schedule.",
+     "move": {
+      "intent": "ASK",
+      "reason": "optional_sweep",
+      "facts": {}
+     },
+     "said": "Understood, a flexible schedule. Any tiered minimums, or a limit on payment levels?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "optional_sweep"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1299.4108330458403,
+     "acts": [
+      "answer"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "question"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yeah. I want to define three tiers.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_count": 3,
+       "tier_position": 1
+      }
+     },
+     "said": "Got it, 3 tiers. Starting with tier 1: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_count": 3,
+       "tier_position": 1
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1381.1228340491652,
+     "acts": [
+      "announce_rules"
+     ],
+     "turn_acts": [
+      "announce_rules"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 5,
+     "rep": "It starts from one goes on till the second payment, and the minimum is one hundred dollars.",
+     "move": {
+      "intent": "CLARIFY",
+      "reason": "tiers_inconsistent",
+      "facts": {
+       "clarify_old": 18000,
+       "clarify_new": 10000
+      }
+     },
+     "said": "Just to check: you said the minimum payment is $180, but that tier's minimum is $100. Which minimum applies to those payments?",
+     "expect": {
+      "intent": "CLARIFY",
+      "reason": "tiers_inconsistent",
+      "facts": {
+       "clarify_old": 18000,
+       "clarify_new": 10000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1127.9603750444949,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 6,
+     "rep": "I mean, one eighty dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_position": null
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1075.7450829260051,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 7,
+     "rep": "Yeah. It starts from payment one, and the minimum is one eighty dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_position": null
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 3468.0245420895517,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 8,
+     "rep": "It starts from the third payment, and the minimum is two hundred dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1021.5158341452479,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 9,
+     "rep": "It starts from the sixth payment onwards, and the minimum is two twenty dollars.",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 18000,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 20000,
+       "readback_value_tier_b_to": 5,
+       "readback_value_tier_c_from": 6,
+       "readback_value_tier_c_min": 22000,
+       "readback_value_tier_c_to": 8
+      }
+     },
+     "said": "So payments 1 to 2 at least $180, 3 to 5 at least $200, 6 to 8 at least $220. Is that right?",
+     "expect": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_a_min": 18000,
+       "readback_value_tier_b_min": 20000,
+       "readback_value_tier_c_min": 22000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1163.9276249334216,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 10,
+     "rep": "Correct.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 0.08187489584088326,
+     "acts": [],
+     "turn_acts": [
+      "readback_reply"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 11,
+     "rep": "I'm looking at eighty five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5200",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "said": "We can propose 52% of the balance, which is $650. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5200
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         18000
+        ],
+        [
+         3,
+         20000
+        ],
+        [
+         6,
+         22000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1539.5291252061725,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 12,
+     "rep": "Sorry. I can't go lower than seventy five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "final_counter",
+      "facts": {
+       "counter_pct": 6300,
+       "offer_total": 78750
+      }
+     },
+     "said": "We can meet you partway at 63% of the balance, which is $787.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 6300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         18000
+        ],
+        [
+         3,
+         20000
+        ],
+        [
+         6,
+         22000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1155.3627918474376,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask",
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 13,
+     "rep": "Sorry. Seventy five percent is my floor.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "rep_firm",
+      "facts": {
+       "settlement_pct": 7500,
+       "offer_total": 93750,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 4,
+       "last_payment": 28875,
+       "payment_level_0": 18000,
+       "payment_level_1": 28875
+      }
+     },
+     "said": "75% works for us. We can do 4 payments totaling $937.50, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 7500
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         18000
+        ],
+        [
+         3,
+         20000
+        ],
+        [
+         6,
+         22000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 833.2074168138206,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 14,
+     "rep": "Yeah. That works. Thank you.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 93750,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 4,
+       "last_payment": 28875,
+       "payment_level_0": 18000,
+       "payment_level_1": 28875,
+       "settlement_pct": 7500
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         18000
+        ],
+        [
+         3,
+         20000
+        ],
+        [
+         6,
+         22000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1440.4311659745872,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "end_call"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 15,
+     "rep": "No.",
+     "move": {
+      "intent": "CLOSE",
+      "reason": "post_wrap",
+      "facts": {}
+     },
+     "said": "Thank you. We will present this to the client and follow up after their review. Have a good day.",
+     "expect": {
+      "intent": "CLOSE",
+      "reason": "post_wrap"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         18000
+        ],
+        [
+         3,
+         20000
+        ],
+        [
+         6,
+         22000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 895.9635836072266,
+     "acts": [],
+     "turn_acts": [
+      "list_done"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 16,
+     "rep": "That's it.",
+     "move": {
+      "intent": "CLOSE",
+      "reason": "already_ended",
+      "facts": {}
+     },
+     "said": "Thank you. We will present this to the client and follow up after their review. Have a good day.",
+     "expect": {
+      "intent": "CLOSE",
+      "reason": "already_ended"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 18000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         18000
+        ],
+        [
+         3,
+         20000
+        ],
+        [
+         6,
+         22000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 835.7887081801891,
+     "acts": [
+      "backchannel"
+     ],
+     "turn_acts": [
+      "backchannel",
+      "list_done"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 776.2370831333101,
+     "prompt_tokens": 1816,
+     "completion_tokens": 31,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 379.2392499744892,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 876.9944999366999,
+     "prompt_tokens": 1897,
+     "completion_tokens": 53,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 420.9877918474376,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1065.9977500326931,
+     "prompt_tokens": 1914,
+     "completion_tokens": 47,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 313.4302501566708,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 996.7714999802411,
+     "prompt_tokens": 1964,
+     "completion_tokens": 78,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 128.56141617521644,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 876.346250064671,
+     "prompt_tokens": 1935,
+     "completion_tokens": 58,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 197.59604195132852,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 3149.4007920846343,
+     "prompt_tokens": 1966,
+     "completion_tokens": 488,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 316.53529219329357,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1019.2470420151949,
+     "prompt_tokens": 1962,
+     "completion_tokens": 73,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0063749030232429504,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1161.4850000478327,
+     "prompt_tokens": 1973,
+     "completion_tokens": 78,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.005375128239393234,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1538.3446249179542,
+     "prompt_tokens": 1939,
+     "completion_tokens": 52,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0053746625781059265,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1153.6342077888548,
+     "prompt_tokens": 1963,
+     "completion_tokens": 52,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0067497603595256805,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 831.6646660678089,
+     "prompt_tokens": 1977,
+     "completion_tokens": 50,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.006707850843667984,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1439.2251251265407,
+     "prompt_tokens": 1971,
+     "completion_tokens": 153,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.007042195647954941,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 895.1468328014016,
+     "prompt_tokens": 1964,
+     "completion_tokens": 10,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0069588422775268555,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 834.6525002270937,
+     "prompt_tokens": 1956,
+     "completion_tokens": 29,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.005208887159824371,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "neg_floor_above_limit",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $100 each, even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1027.019000146538,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We need ninety percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5200",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 65000
+      }
+     },
+     "said": "We can propose 52% of the balance, which is $650. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5200
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 835.5221669189632,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Eighty five percent, and that's final. My manager won't approve anything less.",
+     "move": {
+      "intent": "ESCALATE",
+      "reason": "above_accept_line",
+      "facts": {}
+     },
+     "said": "I need to involve someone from our side. Your number is above what I can accept on this call, so a specialist will review it.",
+     "expect": {
+      "intent": "ESCALATE",
+      "reason": "above_accept_line"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 834.3224581331015,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "No. Eighty five is as low as it goes.",
+     "move": {
+      "intent": "ESCALATE",
+      "reason": "already_escalated",
+      "facts": {}
+     },
+     "said": "I need to involve someone from our side. A specialist still needs to join this call.",
+     "expect": {
+      "intent": "ESCALATE"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 831.0424159280956,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1024.6770828962326,
+     "prompt_tokens": 1829,
+     "completion_tokens": 118,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0062086619436740875,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 834.1507092118263,
+     "prompt_tokens": 1891,
+     "completion_tokens": 47,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.006084330379962921,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 832.5819582678378,
+     "prompt_tokens": 1925,
+     "completion_tokens": 51,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.005832873284816742,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 829.388374928385,
+     "prompt_tokens": 1930,
+     "completion_tokens": 51,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.005749985575675964,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "neg_floor_below_limit",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $100 each, even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1137.7436672337353,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We're asking sixty percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=4200",
+      "facts": {
+       "counter_pct": 4200,
+       "offer_total": 52500
+      }
+     },
+     "said": "We can propose 42% of the balance, which is $525. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 4200
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 944.864624645561,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Look, forty percent is the floor. I can't go under that.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "ask_within_offer",
+      "facts": {
+       "settlement_pct": 4000,
+       "offer_total": 50000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 25000,
+       "payment_level_0": 25000
+      }
+     },
+     "said": "40% works for us. We can do 2 payments totaling $500, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 4000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1148.3916672877967,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1135.6442081741989,
+     "prompt_tokens": 1829,
+     "completion_tokens": 118,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.006292015314102173,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 901.2002917006612,
+     "prompt_tokens": 1893,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 42.33312513679266,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 852.9224591329694,
+     "prompt_tokens": 1920,
+     "completion_tokens": 54,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 294.25345873460174,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "neg_haggle_steps",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Sure. We allow up to eight payments, at least a hundred dollars each, and they need to be even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1491.146749816835,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "Honestly we'd need seventy percent to close this out.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=4900",
+      "facts": {
+       "counter_pct": 4900,
+       "offer_total": 61250
+      }
+     },
+     "said": "We can propose 49% of the balance, which is $612.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 4900
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1017.5824998877943,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "That's way too low. I could maybe do sixty two.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5300",
+      "facts": {
+       "counter_pct": 5300,
+       "offer_total": 66250
+      }
+     },
+     "said": "We can propose 53% of the balance, which is $662.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1189.2811669968069,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask",
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay, let me meet you partway. Fifty eight percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5500",
+      "facts": {
+       "counter_pct": 5500,
+       "offer_total": 68750
+      }
+     },
+     "said": "We can propose 55% of the balance, which is $687.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5500
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1199.2010842077434,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Yeah, okay, that works for us.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=5500",
+      "facts": {
+       "settlement_pct": 5500,
+       "offer_total": 68750,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 3,
+       "last_payment": 22917,
+       "payment_level_0": 22916,
+       "payment_level_1": 22917
+      }
+     },
+     "said": "55% works for us. We can do 3 payments totaling $687.50, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 5500
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 999.4078748859465,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 5,
+     "rep": "Yes, that schedule is fine.",
+     "move": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed",
+      "facts": {
+       "offer_total": 68750,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 3,
+       "last_payment": 22917,
+       "payment_level_0": 22916,
+       "payment_level_1": 22917,
+       "settlement_pct": 5500
+      }
+     },
+     "said": "I have sent this proposal to the client for approval. Do you need anything else before we end the call?",
+     "expect": {
+      "intent": "PROPOSE_WRAP",
+      "reason": "confirmed"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1209.274458233267,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer",
+      "question"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1147.5026248954237,
+     "prompt_tokens": 1844,
+     "completion_tokens": 128,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 340.5424593947828,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 969.9318329803646,
+     "prompt_tokens": 1901,
+     "completion_tokens": 53,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 46.83895828202367,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 960.1214155554771,
+     "prompt_tokens": 1918,
+     "completion_tokens": 50,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 227.55724983289838,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 964.1664577648044,
+     "prompt_tokens": 1922,
+     "completion_tokens": 48,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 234.3061249703169,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 766.3883329369128,
+     "prompt_tokens": 1914,
+     "completion_tokens": 39,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 232.0414585992694,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 779.5941247604787,
+     "prompt_tokens": 1911,
+     "completion_tokens": 46,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 429.02141669765115,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "neg_rule_change",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $100 each, even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1479.5263749547303,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We'd take forty five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=3100",
+      "facts": {
+       "counter_pct": 3100,
+       "offer_total": 38750
+      }
+     },
+     "said": "We can propose 31% of the balance, which is $387.50. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 3100
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1032.6089579612017,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Actually, I just checked, on this account it's six payments max, not eight.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "hold",
+      "facts": {
+       "counter_pct": 3100,
+       "offer_total": 38750
+      }
+     },
+     "said": "Got it, a maximum of 6 payments. We are staying at 31% of the balance, which is $387.50. Can you come down from your number?",
+     "expect": {
+      "intent": "COUNTER",
+      "reason": "hold"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1251.0098339989781,
+     "acts": [
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1062.104250304401,
+     "prompt_tokens": 1829,
+     "completion_tokens": 118,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 417.0044590719044,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 895.3862921334803,
+     "prompt_tokens": 1893,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 136.932416819036,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 947.2096250392497,
+     "prompt_tokens": 1924,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 303.4306657500565,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "neg_self_correction",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $100 each, even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1320.6943329423666,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We'd be looking at around thirty... no, sorry, seventy five percent.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5200",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 104000
+      }
+     },
+     "said": "We can propose 52% of the balance, which is $1,040. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5200
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1127.5070002302527,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": [
+      "thirty"
+     ]
+    },
+    {
+     "i": 2,
+     "rep": "Sixty eight. Sorry, I meant sixty five percent, final.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "final_counter",
+      "facts": {
+       "counter_pct": 5800,
+       "offer_total": 116000
+      }
+     },
+     "said": "We can meet you partway at 58% of the balance, which is $1,160. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "reason": "final_counter",
+      "facts": {
+       "counter_pct": 5800
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1435.9624171629548,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Okay. Fifty eight works.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=5800",
+      "facts": {
+       "settlement_pct": 5800,
+       "offer_total": 116000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 6,
+       "last_payment": 19334,
+       "payment_level_0": 19333,
+       "payment_level_1": 19334
+      }
+     },
+     "said": "58% works for us. We can do 6 payments totaling $1,160, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 5800
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 990.1777082122862,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": [
+      "Fifty eight"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1071.9790835864842,
+     "prompt_tokens": 1829,
+     "completion_tokens": 118,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 248.36433306336403,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1000.1248749904335,
+     "prompt_tokens": 1908,
+     "completion_tokens": 46,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 127.05466710031033,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1236.9897500611842,
+     "prompt_tokens": 1925,
+     "completion_tokens": 62,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 198.6474171280861,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 989.9215833283961,
+     "prompt_tokens": 1929,
+     "completion_tokens": 42,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0011669471859931946,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "neg_total_dollars",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $100 each, even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1185.3282921947539,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "We could settle the account for nine hundred dollars total.",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5000",
+      "facts": {
+       "counter_pct": 5000,
+       "offer_total": 62500
+      }
+     },
+     "said": "Okay, $900 in total. We can propose 50% of the balance, which is $625. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 5000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1148.3867499046028,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "I can come down to $500 total, that's the best I can do.",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "ask_within_offer",
+      "facts": {
+       "settlement_pct": 4000,
+       "offer_total": 50000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 2,
+       "last_payment": 25000,
+       "payment_level_0": 25000
+      }
+     },
+     "said": "Got it, $500 for the whole settlement. 40% works for us. We can do 2 payments totaling $500, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 4000,
+       "offer_total": 50000
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1259.5852497033775,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1014.3824159167707,
+     "prompt_tokens": 1829,
+     "completion_tokens": 118,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 170.59191688895226,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 963.2976250723004,
+     "prompt_tokens": 1900,
+     "completion_tokens": 57,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 184.69516607001424,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1023.697542026639,
+     "prompt_tokens": 1919,
+     "completion_tokens": 59,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 235.47916626557708,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "neg_voice_fillers",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "um yeah so uh it's up to eight payments and uh at least a hundred dollars each even payments",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1324.0622910670936,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "okay so uh we we'd be looking at like seventy percent you know",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=4900",
+      "facts": {
+       "counter_pct": 4900,
+       "offer_total": 98000
+      }
+     },
+     "said": "We can propose 49% of the balance, which is $980. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "facts": {
+       "counter_pct": 4900
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 954.3778337538242,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "hmm I mean I could do sixty five that's uh that's really the lowest I can go",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "final_counter",
+      "facts": {
+       "counter_pct": 5700,
+       "offer_total": 114000
+      }
+     },
+     "said": "We can meet you partway at 57% of the balance, which is $1,140. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "reason": "final_counter",
+      "facts": {
+       "counter_pct": 5700
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1279.1820000857115,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "yeah okay yeah that works",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "bp=5700",
+      "facts": {
+       "settlement_pct": 5700,
+       "offer_total": 114000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 6,
+       "last_payment": 19000,
+       "payment_level_0": 19000
+      }
+     },
+     "said": "57% works for us. We can do 6 payments totaling $1,140, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 5700
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1217.6902079954743,
+     "acts": [
+      "respond_to_offer"
+     ],
+     "turn_acts": [
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1151.225458830595,
+     "prompt_tokens": 1841,
+     "completion_tokens": 123,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 172.33508313074708,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 906.4833340235054,
+     "prompt_tokens": 1904,
+     "completion_tokens": 45,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 47.64995817095041,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 986.2621668726206,
+     "prompt_tokens": 1928,
+     "completion_tokens": 57,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 292.53004118800163,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1006.8661659024656,
+     "prompt_tokens": 1927,
+     "completion_tokens": 37,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 210.63695801422,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "operator_rule_correction",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "No, it's six payments now. The minimum is $100 each.",
+     "move": {
+      "intent": "ASK",
+      "reason": "payment_structure",
+      "facts": {}
+     },
+     "said": "Understood, up to 6 payments, at least $100 each. Do you need even payments, or can you allow a balloon or a flexible schedule?",
+     "expect": {
+      "intent": [
+       "ASK",
+       "ASK_SETTLEMENT"
+      ],
+      "known_rules": {
+       "max_payments": "operator",
+       "min_payment_cents": "operator"
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "operator"
+      },
+      "min_payment_cents": {
+       "value": 15000,
+       "source": "operator"
+      }
+     },
+     "nlu_ms": 1247.9828330688179,
+     "acts": [
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "Yes, that's right, even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Okay, even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": [
+       "ASK",
+       "ASK_SETTLEMENT"
+      ],
+      "known_rules": {
+       "max_payments": "rep",
+       "min_payment_cents": "rep"
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 6,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 2257.4518327601254,
+     "acts": [
+      "answer"
+     ],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1053.9690828882158,
+     "prompt_tokens": 1877,
+     "completion_tokens": 89,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 193.6014173552394,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 2112.0203332975507,
+     "prompt_tokens": 1895,
+     "completion_tokens": 41,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 145.19345900043845,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "price_73_vs_75",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $100 each, even payments.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $100 each, with even payments. What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1029.1674169711769,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "seventy five percent",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "bp=5200",
+      "facts": {
+       "counter_pct": 5200,
+       "offer_total": 104000
+      }
+     },
+     "said": "We can propose 52% of the balance, which is $1,040. Would that work?",
+     "expect": {
+      "intent": "COUNTER"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 957.19795813784,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "I can't go lower than seventy five",
+     "move": {
+      "intent": "COUNTER",
+      "reason": "final_counter",
+      "facts": {
+       "counter_pct": 6300,
+       "offer_total": 126000
+      }
+     },
+     "said": "We can meet you partway at 63% of the balance, which is $1,260. Would that work?",
+     "expect": {
+      "intent": "COUNTER",
+      "reason": "final_counter"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 956.9232501089573,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask",
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "I think seventy three is the lowest I can go",
+     "move": {
+      "intent": "CONFIRM_SCHEDULE",
+      "reason": "rep_firm",
+      "facts": {
+       "settlement_pct": 7300,
+       "offer_total": 146000,
+       "first_payment_date": "2026-10-31",
+       "num_payments": 7,
+       "last_payment": 20858,
+       "payment_level_0": 20857,
+       "payment_level_1": 20858
+      }
+     },
+     "said": "73% works for us. We can do 7 payments totaling $1,460, starting October 31. Would that work?",
+     "expect": {
+      "intent": "CONFIRM_SCHEDULE",
+      "facts": {
+       "settlement_pct": 7300
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 10000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "even",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 763.1159578450024,
+     "acts": [
+      "price_ask"
+     ],
+     "turn_acts": [
+      "price_ask"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1028.577083721757,
+     "prompt_tokens": 1829,
+     "completion_tokens": 118,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.001375097781419754,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 956.9718749262393,
+     "prompt_tokens": 1889,
+     "completion_tokens": 46,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.002500135451555252,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 956.5094173885882,
+     "prompt_tokens": 1912,
+     "completion_tokens": 50,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0015837140381336212,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 762.7819580957294,
+     "prompt_tokens": 1931,
+     "completion_tokens": 51,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0016670674085617065,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "repeat_field_question",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Let's start.",
+     "move": {
+      "intent": "ASK",
+      "reason": "max_payments",
+      "facts": {}
+     },
+     "said": "What is the maximum number of payments you can accept?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "max_payments"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 964.07216694206,
+     "acts": [
+      "stall"
+     ],
+     "turn_acts": [
+      "stall"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "Sorry, what was that?",
+     "move": {
+      "intent": "ASK",
+      "reason": "repeat_request",
+      "facts": {}
+     },
+     "said": "Sure. What is the maximum number of payments you can accept?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "repeat_request"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1297.267250251025,
+     "acts": [
+      "repeat_request"
+     ],
+     "turn_acts": [
+      "repeat_request"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Eight payments.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_cents",
+      "facts": {}
+     },
+     "said": "Got it, a maximum of 8 payments. What's the minimum payment amount?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_cents"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 0.022042077034711838,
+     "acts": [],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 787.9085000604391,
+     "prompt_tokens": 1815,
+     "completion_tokens": 28,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 175.9514999575913,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 885.5014592409134,
+     "prompt_tokens": 1832,
+     "completion_tokens": 36,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 411.5015002898872,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "repeat_read_back",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "I need to define two payment tiers.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_count": 2,
+       "tier_position": 1
+      }
+     },
+     "said": "Got it, 2 tiers. Starting with tier 1: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1227.4477081373334,
+     "acts": [
+      "announce_rules"
+     ],
+     "turn_acts": [
+      "announce_rules"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "Payments one to two must be at least one hundred dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1226.0261247865856,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Payments three to six must be at least two hundred dollars.",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 10000,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 20000
+      }
+     },
+     "said": "So payments 1 to 2 at least $100, from payment 3 on at least $200. Is that right?",
+     "expect": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1392.6138328388333,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Pardon?",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "repeat_request",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 10000,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 20000
+      }
+     },
+     "said": "Sure. So payments 1 to 2 at least $100, from payment 3 on at least $200. Is that right?",
+     "expect": {
+      "intent": "READ_BACK",
+      "reason": "repeat_request"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 844.4889583624899,
+     "acts": [
+      "repeat_request"
+     ],
+     "turn_acts": [
+      "repeat_request"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Correct.",
+     "move": {
+      "intent": "ASK",
+      "reason": "max_payments",
+      "facts": {}
+     },
+     "said": "What is the maximum number of payments you can accept?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "max_payments"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 0.012292061001062393,
+     "acts": [],
+     "turn_acts": [
+      "readback_reply"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 913.997792173177,
+     "prompt_tokens": 1821,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 313.1580827757716,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 940.204749815166,
+     "prompt_tokens": 1883,
+     "completion_tokens": 68,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 285.36954103037715,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1135.5485003441572,
+     "prompt_tokens": 1886,
+     "completion_tokens": 68,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 256.7135407589376,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 780.6303328834474,
+     "prompt_tokens": 1861,
+     "completion_tokens": 32,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 63.662624917924404,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "tiers_suggested_lines",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $190 each, and the schedule is flexible.",
+     "move": {
+      "intent": "ASK",
+      "reason": "optional_sweep",
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $190 each, with a flexible schedule. Any tiered minimums, or a limit on payment levels?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "optional_sweep"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1794.4944589398801,
+     "acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule",
+      "state_rule",
+      "question"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "There are three payment tiers.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_count": 3,
+       "tier_position": 1
+      }
+     },
+     "said": "Got it, 3 tiers. Starting with tier 1: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_count": 3
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1436.782999895513,
+     "acts": [
+      "announce_rules"
+     ],
+     "turn_acts": [
+      "announce_rules"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "The first two payments must be at least one hundred ninety dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 919.8874169960618,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "Payments three to five must be at least two hundred fifty dollars.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1211.9652912952006,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Payments six to eight must be at least three hundred dollars.",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 19000,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 25000,
+       "readback_value_tier_b_to": 5,
+       "readback_value_tier_c_from": 6,
+       "readback_value_tier_c_min": 30000,
+       "readback_value_tier_c_to": 8
+      }
+     },
+     "said": "So payments 1 to 2 at least $190, 3 to 5 at least $250, 6 to 8 at least $300. Is that right?",
+     "expect": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1093.2124583050609,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 5,
+     "rep": "That's all the tiers.",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 19000,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 25000,
+       "readback_value_tier_b_to": 5,
+       "readback_value_tier_c_from": 6,
+       "readback_value_tier_c_min": 30000,
+       "readback_value_tier_c_to": 8
+      }
+     },
+     "said": "So payments 1 to 2 at least $190, 3 to 5 at least $250, 6 to 8 at least $300. Is that right?",
+     "expect": {
+      "intent": [
+       "READ_BACK",
+       "ASK_SETTLEMENT"
+      ]
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 850.8816249668598,
+     "acts": [
+      "list_done"
+     ],
+     "turn_acts": [
+      "list_done"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 6,
+     "rep": "Yes, that's right.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "What settlement percentage of the balance are you looking for?",
+     "expect": null,
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1085.3575840592384,
+     "acts": [
+      "readback_reply"
+     ],
+     "turn_acts": [
+      "readback_reply",
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 7,
+     "rep": "At most three payment levels.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "What settlement percentage of the balance are you looking for?",
+     "expect": null,
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      },
+      "min_payment_tiers": {
+       "value": [
+        [
+         1,
+         19000
+        ],
+        [
+         3,
+         25000
+        ],
+        [
+         6,
+         30000
+        ]
+       ],
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1408.5286250337958,
+     "acts": [
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1379.0676253847778,
+     "prompt_tokens": 1835,
+     "completion_tokens": 125,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 414.97041704133153,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1436.4135838113725,
+     "prompt_tokens": 1909,
+     "completion_tokens": 47,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0014579854905605316,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 919.4561247713864,
+     "prompt_tokens": 1956,
+     "completion_tokens": 70,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0016246922314167023,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1211.547166109085,
+     "prompt_tokens": 1960,
+     "completion_tokens": 71,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0012922100722789764,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1092.8080002777278,
+     "prompt_tokens": 1964,
+     "completion_tokens": 69,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.0015418045222759247,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 850.6081667728722,
+     "prompt_tokens": 1941,
+     "completion_tokens": 32,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.001416075974702835,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 782.3729156516492,
+     "prompt_tokens": 1941,
+     "completion_tokens": 41,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 302.75358306244016,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 989.3784169107676,
+     "prompt_tokens": 1934,
+     "completion_tokens": 46,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 418.7934580259025,
+     "key_id": "anthropic#0"
+    }
+   ]
+  },
+  {
+   "name": "tiers_user_call",
+   "skipped": null,
+   "turns": [
+    {
+     "i": 0,
+     "rep": "Up to eight payments, at least $190 each.",
+     "move": {
+      "intent": "ASK",
+      "reason": "payment_structure",
+      "facts": {}
+     },
+     "said": "Understood, up to 8 payments, at least $190 each. Do you need even payments, or can you allow a balloon or a flexible schedule?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "payment_structure"
+     },
+     "ok": true,
+     "known_rules": {},
+     "nlu_ms": 1377.9762918129563,
+     "acts": [
+      "state_rule",
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "state_rule"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 1,
+     "rep": "I need a flexible schedule. I will define the payment structure.",
+     "move": {
+      "intent": "ASK",
+      "reason": "optional_sweep",
+      "facts": {}
+     },
+     "said": "Okay, a flexible schedule. Any tiered minimums, or a limit on payment levels?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "optional_sweep"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1271.8906663358212,
+     "acts": [
+      "state_rule"
+     ],
+     "turn_acts": [
+      "state_rule",
+      "question"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 2,
+     "rep": "Uh, before that, I need to define the payment tiers.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Go ahead. For each tier, from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1002.9130838811398,
+     "acts": [
+      "announce_rules"
+     ],
+     "turn_acts": [
+      "announce_rules"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 3,
+     "rep": "So we will have three payment tiers.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_count": 3,
+       "tier_position": 1
+      }
+     },
+     "said": "Got it, 3 tiers. Starting with tier 1: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "tier_count": 3
+      }
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1066.5315422229469,
+     "acts": [
+      "announce_rules"
+     ],
+     "turn_acts": [
+      "announce_rules"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 4,
+     "rep": "Payments 1 to 2, at least $190.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1191.5678749792278,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 5,
+     "rep": "Then from the 3rd payment on, at least $250.",
+     "move": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers",
+      "facts": {}
+     },
+     "said": "Got it. And the next tier: from which payment does it start, and what is its minimum?",
+     "expect": {
+      "intent": "ASK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1271.5434161946177,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 6,
+     "rep": "And from the 6th payment on, at least $300.",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 19000,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 25000,
+       "readback_value_tier_b_to": 5,
+       "readback_value_tier_c_from": 6,
+       "readback_value_tier_c_min": 30000,
+       "readback_value_tier_c_to": 8
+      }
+     },
+     "said": "So payments 1 to 2 at least $190, 3 to 5 at least $250, 6 to 8 at least $300. Is that right?",
+     "expect": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1084.727792069316,
+     "acts": [
+      "rule_item"
+     ],
+     "turn_acts": [
+      "rule_item"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 7,
+     "rep": "That's all.",
+     "move": {
+      "intent": "READ_BACK",
+      "reason": "min_payment_tiers",
+      "facts": {
+       "readback_value_tier_a_from": 1,
+       "readback_value_tier_a_min": 19000,
+       "readback_value_tier_a_to": 2,
+       "readback_value_tier_b_from": 3,
+       "readback_value_tier_b_min": 25000,
+       "readback_value_tier_b_to": 5,
+       "readback_value_tier_c_from": 6,
+       "readback_value_tier_c_min": 30000,
+       "readback_value_tier_c_to": 8
+      }
+     },
+     "said": "So payments 1 to 2 at least $190, 3 to 5 at least $250, 6 to 8 at least $300. Is that right?",
+     "expect": {
+      "intent": [
+       "READ_BACK",
+       "ASK_SETTLEMENT"
+      ]
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1160.1503328420222,
+     "acts": [
+      "list_done"
+     ],
+     "turn_acts": [
+      "list_done"
+     ],
+     "unaccounted": []
+    },
+    {
+     "i": 8,
+     "rep": "Yes, that's right.",
+     "move": {
+      "intent": "ASK_SETTLEMENT",
+      "reason": null,
+      "facts": {}
+     },
+     "said": "What settlement percentage of the balance are you looking for?",
+     "expect": {
+      "intent": "ASK_SETTLEMENT"
+     },
+     "ok": true,
+     "known_rules": {
+      "max_payments": {
+       "value": 8,
+       "source": "rep"
+      },
+      "min_payment_cents": {
+       "value": 19000,
+       "source": "rep"
+      },
+      "payment_structure": {
+       "value": "flexible",
+       "source": "rep"
+      }
+     },
+     "nlu_ms": 1154.2013329453766,
+     "acts": [
+      "readback_reply"
+     ],
+     "turn_acts": [
+      "readback_reply",
+      "respond_to_offer"
+     ],
+     "unaccounted": []
+    }
+   ],
+   "calls": [
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1172.1898750402033,
+     "prompt_tokens": 1825,
+     "completion_tokens": 85,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 205.47620905563235,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1243.9439590089023,
+     "prompt_tokens": 1902,
+     "completion_tokens": 51,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 27.634874917566776,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 1002.6089162565768,
+     "prompt_tokens": 1918,
+     "completion_tokens": 49,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 0.001375097781419754,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 914.4482500851154,
+     "prompt_tokens": 1937,
+     "completion_tokens": 54,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 151.77958412095904,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 906.5471249632537,
+     "prompt_tokens": 1951,
+     "completion_tokens": 65,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 284.7097502090037,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 978.6079581826925,
+     "prompt_tokens": 1956,
+     "completion_tokens": 65,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 292.57833305746317,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 863.8793751597404,
+     "prompt_tokens": 1960,
+     "completion_tokens": 64,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 220.488749910146,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 826.7879169434309,
+     "prompt_tokens": 1937,
+     "completion_tokens": 28,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 333.1274576485157,
+     "key_id": "anthropic#0"
+    },
+    {
+     "role": "nlu",
+     "provider": "anthropic",
+     "model": "claude-haiku-5-5",
+     "latency_ms": 779.7210421413183,
+     "prompt_tokens": 1941,
+     "completion_tokens": 41,
+     "cache_hit": false,
+     "failover_from": null,
+     "error": null,
+     "queue_ms": 374.2485004477203,
+     "key_id": "anthropic#0"
+    }
+   ]
+  }
+ ]
+}

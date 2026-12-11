@@ -7,7 +7,7 @@ code, then the usual ``verify_acts``; a rule act has no value, because Jev gives
 none. ``sweep`` re-gates the saved answers at other thresholds and lists the wrong
 gated lines, which is how the thresholds were chosen (main corpus only).
 CLI: ``python -m eval.jev_report --corpus PATH --haiku REC --two-stage REC
-[--labels JSON] [--sweep]``. The report is ``docs/eval/jev_20261212/summary.md``.
+[--labels JSON] [--limit N] [--sweep]``. The report is ``docs/eval/jev_20261212/summary.md``.
 """
 
 from __future__ import annotations
@@ -190,10 +190,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--two-stage", type=Path, required=True)
     ap.add_argument("--labels", type=Path)
     ap.add_argument("--sweep", action="store_true")
-    ap.add_argument("--skip-tag", help="leave out lines with this tag (e.g. repeat)")
+    ap.add_argument("--limit", type=int, help="only the corpus file's first N lines")
     args = ap.parse_args(argv)
-    lines = {ln["id"]: ln for ln in load_corpus(args.corpus)
-             if args.skip_tag not in ln.get("tags", [])}
+    lines = {ln["id"]: ln for ln in load_corpus(args.corpus)[: args.limit]}
     labels = json.loads(args.labels.read_text()) if args.labels else {}
     two = [r for r in load_corpus(args.two_stage) if r["id"] in lines]
     if args.sweep:

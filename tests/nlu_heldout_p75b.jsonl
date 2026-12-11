@@ -1,0 +1,43 @@
+{"id": "hb01", "tags": ["heldout_p75b", "accept"], "agent": "counter", "text": "Alright, we can live with that.", "stance": "accept", "acts": ["respond_to_offer"]}
+{"id": "hb02", "tags": ["heldout_p75b", "accept"], "agent": "confirm", "text": "Yep, go ahead and set that up.", "stance": "accept", "acts": ["respond_to_offer"]}
+{"id": "hb03", "tags": ["heldout_p75b", "accept"], "agent": "confirm", "text": "That'll do on our end.", "stance": "accept", "acts": ["respond_to_offer"]}
+{"id": "hb04", "tags": ["heldout_p75b", "accept"], "agent": "counter", "text": "Okay, you've got a deal.", "stance": "accept", "acts": ["respond_to_offer"]}
+{"id": "hb05", "tags": ["heldout_p75b", "accept", "filler"], "agent": "confirm", "text": "uh yeah those payments look good to me", "stance": "accept", "acts": ["respond_to_offer"]}
+{"id": "hb06", "tags": ["heldout_p75b", "reject"], "agent": "counter", "text": "There's no way my manager signs off on that.", "stance": "reject", "acts": ["respond_to_offer"]}
+{"id": "hb07", "tags": ["heldout_p75b", "reject"], "agent": "counter", "text": "We're going to need a better number than that.", "stance": "reject", "acts": ["respond_to_offer"]}
+{"id": "hb08", "tags": ["heldout_p75b", "reject", "filler"], "agent": "counter", "text": "nope, can't do it", "stance": "reject", "acts": ["respond_to_offer"]}
+{"id": "hb09", "tags": ["heldout_p75b", "reject"], "agent": "confirm", "text": "That plan isn't going to fly here.", "stance": "reject", "acts": ["respond_to_offer"]}
+{"id": "hb10", "tags": ["heldout_p75b", "counter"], "agent": "counter", "text": "I could bring it down to seventy two percent.", "stance": "counter", "acts": ["price_ask"], "ask_pct": 72}
+{"id": "hb11", "tags": ["heldout_p75b", "counter"], "agent": "counter", "text": "How about fifty eight?", "stance": "counter", "acts": ["price_ask"], "ask_pct": 58}
+{"id": "hb12", "tags": ["heldout_p75b", "counter", "filler"], "agent": "counter", "text": "um, meet me at sixty three and we're good", "stance": "counter", "acts": ["price_ask"], "ask_pct": 63}
+{"id": "hb13", "tags": ["heldout_p75b", "counter"], "text": "We normally settle these at eighty percent.", "stance": "counter", "acts": ["price_ask"], "ask_pct": 80}
+{"id": "hb14", "tags": ["heldout_p75b", "counter", "firm"], "agent": "counter", "text": "Sixty six percent is the best I can do.", "stance": "counter", "acts": ["price_ask"], "ask_pct": 66, "firm": true}
+{"id": "hb15", "tags": ["heldout_p75b", "counter"], "agent": "counter", "text": "We'd need twenty six hundred dollars total to settle it.", "stance": "counter", "acts": ["price_ask"], "ask_total_cents": 260000}
+{"id": "hb16", "tags": ["heldout_p75b", "counter", "firm"], "agent": "counter", "text": "Seventy percent, and I can't go lower than that.", "stance": "counter", "acts": ["price_ask"], "ask_pct": 70, "firm": true}
+{"id": "hb17", "tags": ["heldout_p75b", "counter"], "agent": "confirm", "text": "Make it fifty five percent and I'll approve it.", "stance": "counter", "acts": ["price_ask"], "ask_pct": 55}
+{"id": "hb18", "tags": ["heldout_p75b", "readback"], "text": "Yes, you've got it.", "stance": "info", "acts": ["readback_reply"], "pending": "max_payments", "context": [{"role": "agent", "text": "Just to confirm, that's up to 9 payments?"}]}
+{"id": "hb19", "tags": ["heldout_p75b", "readback"], "text": "That's what I said, yes.", "stance": "info", "acts": ["readback_reply"], "pending": "min_payment_cents", "context": [{"role": "agent", "text": "Let me check I heard that right: at least $140 per payment?"}]}
+{"id": "hb20", "tags": ["heldout_p75b", "readback", "readback_correction"], "text": "No, I said seven payments.", "stance": "info", "acts": ["readback_reply"], "pending": "max_payments", "terms": {"max_payments": 7}, "context": [{"role": "agent", "text": "Just to confirm, that's up to 11 payments?"}]}
+{"id": "hb21", "tags": ["heldout_p75b", "readback"], "text": "No, that's not the date I gave you.", "stance": "info", "acts": ["readback_reply"], "pending": "first_payment_date", "context": [{"role": "agent", "text": "So the first payment is due by May 3, correct?"}]}
+{"id": "hb22", "tags": ["heldout_p75b", "question"], "agent": "counter", "text": "Where does that number come from?", "stance": "question", "acts": ["question"]}
+{"id": "hb23", "tags": ["heldout_p75b", "question"], "agent": "confirm", "text": "When would the first payment hit?", "stance": "question", "acts": ["question"]}
+{"id": "hb24", "tags": ["heldout_p75b", "question"], "agent": "confirm", "text": "How soon will I hear back from the client?", "stance": "question", "acts": ["question"]}
+{"id": "hb25", "tags": ["heldout_p75b", "question"], "agent": "counter", "text": "Is that a lump sum or spread out?", "stance": "question", "acts": ["question"]}
+{"id": "hb26", "tags": ["heldout_p75b", "question"], "text": "Which account are we talking about?", "stance": "question", "acts": ["question"]}
+{"id": "hb27", "tags": ["heldout_p75b", "repeat"], "agent": "counter", "text": "You broke up there, say it one more time?", "stance": "question", "acts": ["repeat_request"]}
+{"id": "hb28", "tags": ["heldout_p75b", "repeat"], "agent": "confirm", "text": "Hang on, I didn't catch that.", "stance": "question", "acts": ["repeat_request"]}
+{"id": "hb29", "tags": ["heldout_p75b", "repeat"], "agent": "counter", "text": "Sorry, what was the offer again?", "stance": "question", "acts": ["repeat_request"]}
+{"id": "hb30", "tags": ["heldout_p75b", "end"], "text": "Nope, we're all set. Take care.", "stance": "other", "acts": ["end_call"], "wants_to_end": true, "call_state": {"phase": "WRAP"}, "context": [{"role": "agent", "text": "I'll send this to the client for review. Is there anything else?"}]}
+{"id": "hb31", "tags": ["heldout_p75b", "end"], "text": "No, nothing else from me.", "stance": "other", "acts": ["end_call"], "wants_to_end": true, "call_state": {"phase": "WRAP"}, "context": [{"role": "agent", "text": "The proposal goes to the client for approval. Anything else before we wrap up?"}]}
+{"id": "hb32", "tags": ["heldout_p75b", "end"], "text": "I've got another call coming in, I have to go.", "stance": "other", "acts": ["end_call"], "wants_to_end": true}
+{"id": "hb33", "tags": ["heldout_p75b", "filler"], "text": "Mm-hmm, I'm listening.", "stance": "other", "acts": ["backchannel"]}
+{"id": "hb34", "tags": ["heldout_p75b", "filler", "stall"], "agent": "confirm", "text": "Give me one second, my screen froze.", "stance": "stall", "acts": ["stall"]}
+{"id": "hb35", "tags": ["heldout_p75b", "filler", "stall"], "agent": "counter", "text": "Um, let me think about it for a minute.", "stance": "stall", "acts": ["stall"]}
+{"id": "hb36", "tags": ["heldout_p75b", "filler"], "agent": "counter", "text": "uh so yeah the thing is um", "stance": "other", "acts": ["unclear"]}
+{"id": "hb37", "tags": ["heldout_p75b", "rule"], "text": "We cap these at five payments.", "stance": "info", "acts": ["state_rule"], "terms": {"max_payments": 5}}
+{"id": "hb38", "tags": ["heldout_p75b", "rule"], "text": "Payments have to be even every month.", "stance": "info", "acts": ["state_rule"], "terms": {"payment_structure": "even"}}
+{"id": "hb39", "tags": ["heldout_p75b", "rule"], "agent": "min_ask", "text": "It's eighty five dollars a month at the least.", "stance": "info", "acts": ["answer"], "terms": {"min_payment_cents": 8500}}
+{"id": "hb40", "tags": ["heldout_p75b", "rule"], "text": "The first one can't be any later than May twentieth.", "stance": "info", "acts": ["state_rule"], "terms": {"first_payment_date": "2026-05-20"}}
+{"id": "hb41", "tags": ["heldout_p75b", "list"], "text": "Nope, just those two.", "stance": "info", "acts": ["list_done"], "call_state": {"awaiting": "list_item", "awaiting_field": "min_payment_tiers", "collecting": {"have": [[1, 10000], [4, 15000]]}}, "context": [{"role": "agent", "text": "Got it, at least $150 from payment 4 on. Is there another tier?"}]}
+{"id": "hb42", "tags": ["heldout_p75b", "private"], "text": "Does this person have a job right now?", "stance": "question", "acts": ["ask_private_info"], "asks_client_private_info": true}
+{"id": "hb43", "tags": ["heldout_p75b", "commit"], "agent": "confirm", "text": "I want a yes from you before we get off the phone.", "stance": "other", "acts": ["demand_commitment"], "demands_commitment": true}

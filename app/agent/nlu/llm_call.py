@@ -6,7 +6,8 @@ read-back, a short pick between the two values of an open clarify, a bare
 answer to the field we just asked); else one JSON ``nlu`` call through
 ``app.llm.client`` with the acts prompt and the PUBLIC ``CallContext`` (no
 retry: an invalid reply keeps its valid acts, else is one ``unclear`` act),
-then ``acts.verify_acts``. Oracle acts go through the same ``verify_acts``.
+then ``acts.verify_acts``. ``nlu_first_stage=jev`` (eval only, off by default)
+puts ``decision_stage`` before that call. Oracle acts go through the same ``verify_acts``.
 Dollar amounts are resolved later by the orchestrator
 (``amounts.resolve_amounts``), once the balance is known. Does not update
 belief.
@@ -27,7 +28,7 @@ from app.agent.nlu.fast_paths import (
 )
 from app.agent.nlu.models import VerifiedAnalysis
 from app.config import Settings, get_settings
-from app.domain.nlu_types import EndCallAct, PriceAskAct, RepTurn
+from app.domain.nlu_types import ActList, EndCallAct, PriceAskAct, RepTurn
 from app.llm.prompts import nlu_acts_messages
 from app.store.audit import AuditLog
 
@@ -136,11 +137,17 @@ async def analyze(
         raise ValueError("llm is required when nlu_mode is not oracle")
 
     ctx = context or CallContext()
-    messages = nlu_acts_messages(utterance, last_agent_line, ctx.prompt_json(), ref=ref)
-    text = await llm.chat_text("nlu", messages, _NLU_ACTS_MAX_TOKENS, json_mode=True)
-    acts, error = parse_acts(text)
-    if error is not None and audit is not None and call_id is not None:
-        audit.append(call_id, "nlu", "nlu_acts_invalid", {"error": error, "reply": text[:300]})
+    acts = None
+    if cfg.nlu_first_stage == "jev":
+        acts = await _first_stage(
+            llm, utterance, last_agent_line, ctx, ref=ref, audit=audit, call_id=call_id
+        )
+    if acts is None:
+        messages = nlu_acts_messages(utterance, last_agent_line, ctx.prompt_json(), ref=ref)
+        text = await llm.chat_text("nlu", messages, _NLU_ACTS_MAX_TOKENS, json_mode=True)
+        acts, error = parse_acts(text)
+        if error is not None and audit is not None and call_id is not None:
+            audit.append(call_id, "nlu", "nlu_acts_invalid", {"error": error, "reply": text[:300]})
     verified = verify_acts(
         acts,
         utterance,
@@ -156,6 +163,26 @@ async def analyze(
     return verified
 
 
+
+
+async def _first_stage(
+    llm: _LLM,
+    utterance: str,
+    last_agent_line: str,
+    ctx: CallContext,
+    *,
+    ref: date | None,
+    audit: AuditLog | None,
+    call_id: str | None,
+) -> ActList | None:
+    """The decision model's act for this line, or None to ask the ``nlu`` model (eval only)."""
+    stage = getattr(llm, "first_stage", None)
+    if stage is None:
+        raise ValueError("nlu_first_stage=jev is eval only: the client has no first_stage")
+    result = await stage.read(utterance, last_agent_line, ctx, ref=ref)
+    if audit is not None and call_id is not None:
+        audit.append(call_id, "nlu", "decision_gate", {"reason": result.reason})
+    return result.acts
 
 
 def overlay_oracle_acts(

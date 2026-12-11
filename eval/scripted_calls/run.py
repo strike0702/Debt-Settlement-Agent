@@ -5,7 +5,8 @@
 time and the acts the model returned. ``main`` runs every script (or one) with
 ``--nlu oracle | acts`` and writes ``<out>/scripted_<nlu>.json`` plus a
 short table on stdout. Live runs record prompt / completion tokens per call
-through the client's ``on_call`` hook. Eval only.
+through the client's ``on_call`` hook. ``--first-stage jev`` asks a decision
+model before the ``nlu`` model (``eval.first_stage``). Eval only.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from app.domain.known_rules import parse_known_rules
 from app.domain.nlu_types import RepTurn
 from app.domain.scenario import load_scenario, resolve_scenario_dir
 from app.llm.client import make_client
+from eval.first_stage import FirstStageClient, StageRecorder, is_stage_call, make_stage
 
 SCRIPTS_DIR = Path(__file__).parent / "scripts"
 DEFAULT_REF = date(2026, 10, 9)
@@ -123,6 +125,7 @@ async def run_script(
         known = build_call_context(orch.session.belief, orch.session.neg).known_rules
         utt = await orch.on_creditor_text(turn["rep"], oracle=oracle)
         verified = orch._trace_ctx.get("verified")
+        stage = getattr(llm, "first_stage", None)
         move = {
             "intent": utt.action.intent.value,
             "reason": utt.action.reason,
@@ -143,6 +146,7 @@ async def run_script(
                     [a.type for a in verified.to_rep_turn().acts] if verified is not None else None
                 ),
                 "unaccounted": getattr(verified, "unaccounted_numbers", None),
+                **({"first_stage": stage.take()} if stage is not None else {}),
             }
         )
     return res
@@ -159,7 +163,9 @@ def summarize(results: list[ScriptResult]) -> dict[str, Any]:
     """Turn and script pass counts, NLU latency of live turns, tokens."""
     ran = [r for r in results if r.skipped is None]
     turns = [t for r in ran for t in r.turns]
-    live = [c for r in ran for c in r.calls if not c.get("error")]
+    ok_calls = [c for r in ran for c in r.calls if not c.get("error")]
+    live = [c for c in ok_calls if not is_stage_call(c)]
+    staged = [c for c in ok_calls if is_stage_call(c)]
     nlu_ms = [t["nlu_ms"] for t in turns if t["nlu_ms"] is not None]
     return {
         "scripts_passed": sum(r.passed for r in ran),
@@ -174,6 +180,16 @@ def summarize(results: list[ScriptResult]) -> dict[str, Any]:
         "calls": len(live),
         "prompt_tokens": sum(c.get("prompt_tokens") or 0 for c in live),
         "completion_tokens": sum(c.get("completion_tokens") or 0 for c in live),
+        **(
+            {
+                "first_stage_calls": len(staged),
+                "first_stage_prompt_tokens": sum(c.get("prompt_tokens") or 0 for c in staged),
+                "first_stage_decided": sum(
+                    bool((t.get("first_stage") or {}).get("gated")) for t in turns
+                ),
+            }
+            if staged else {}
+        ),
     }
 
 
@@ -182,9 +198,13 @@ async def _run_all(args: argparse.Namespace) -> list[ScriptResult]:
         scripted_settings("oracle")
     )
     metas: list[dict[str, Any]] = []
-    llm = None
+    llm = stage = None
     if args.nlu != "oracle":
         llm = make_client(settings, on_call=metas.append, providers_path=args.providers)
+        if args.first_stage == "jev":
+            settings = settings.model_copy(update={"nlu_first_stage": "jev"})
+            stage = make_stage(settings, metas.append)
+            llm = FirstStageClient(llm, StageRecorder(stage))
     results = []
     try:
         for script in all_scripts(args.script):
@@ -195,6 +215,8 @@ async def _run_all(args: argparse.Namespace) -> list[ScriptResult]:
     finally:
         if llm is not None and hasattr(llm, "aclose"):
             await llm.aclose()
+        if stage is not None:
+            await stage.aclose()
     return results
 
 
@@ -205,6 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--providers", type=Path, default=None)
     ap.add_argument("--profile", default="demo")
     ap.add_argument("--script", default=None)
+    ap.add_argument("--first-stage", choices=("off", "jev"), default="off")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args(argv)
     if args.nlu != "oracle" and args.providers is None:

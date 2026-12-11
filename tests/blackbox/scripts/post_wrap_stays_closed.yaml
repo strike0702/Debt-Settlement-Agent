@@ -1,0 +1,22 @@
+# TASK priority 4 and ADR 10: after the proposal a new price does not reopen the deal.
+name: post_wrap_stays_closed
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "Forty five percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 45, "quote": "Forty five percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 3100}}
+  - rep: "That works for us."
+    oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "That works for us."}]}
+    expect: {"intent": "CONFIRM_SCHEDULE", "facts": {"settlement_pct": 3100}}
+  - rep: "Yes, that schedule works."
+    oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "Yes, that schedule works."}]}
+    expect: {"intent": "PROPOSE_WRAP", "reason": "confirmed"}
+  - rep: "How much is each payment?"
+    oracle: {acts: [{"type": "question", "topic": "schedule", "quote": "How much is each payment?"}]}
+    expect: {"intent": "SPEAK_SCHEDULE"}
+  - rep: "Actually, we need sixty percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 60, "quote": "sixty percent", "firmness": "counter"}]}
+    expect: {"intent": ["CLOSE", "ESCALATE", "ANSWER"]}

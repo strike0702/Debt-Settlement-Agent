@@ -1,0 +1,13 @@
+# DESIGN ADR 2: a bare different value may be their own rule restated, so the agent asks which one.
+name: rule_restated_differently
+scenario: easy_deal
+turns:
+  - rep: "Eight payments."
+    oracle: {acts: [{"type": "answer", "field": "max_payments", "value": 8, "quote": "Eight payments"}]}
+    expect: {"intent": "ASK", "reason": "min_payment_cents"}
+  - rep: "No, it's six payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 6, "quote": "six payments"}]}
+    expect: {"intent": "CLARIFY", "facts": {"clarify_old": 8, "clarify_new": 6}}
+  - rep: "Six."
+    oracle: {acts: [{"type": "answer", "field": "max_payments", "value": 6, "quote": "Six"}]}
+    expect: {"intent": "ASK", "reason": "min_payment_cents"}

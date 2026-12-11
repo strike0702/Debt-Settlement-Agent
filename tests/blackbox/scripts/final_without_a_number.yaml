@@ -1,0 +1,13 @@
+# nlu_types PriceAskAct: a final with no number restates their standing ask (60%) as final.
+name: final_without_a_number
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "We'd want sixty percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 60, "quote": "sixty percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4200}}
+  - rep: "That's the lowest I can go."
+    oracle: {acts: [{"type": "price_ask", "quote": "That's the lowest I can go", "firmness": "final"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5100}, "reason": "final_counter"}

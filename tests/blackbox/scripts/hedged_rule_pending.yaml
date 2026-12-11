@@ -1,0 +1,19 @@
+# README: a hedged number stays tentative. D24: a pending read-back stays pending through repeats until confirmed.
+name: hedged_rule_pending
+scenario: easy_deal
+turns:
+  - rep: "I think it's maybe six payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 6, "quote": "six payments", "hedged": true}]}
+    expect: {"intent": "READ_BACK"}
+  - rep: "Pardon?"
+    oracle: {acts: [{"type": "repeat_request", "quote": "Pardon?"}]}
+    expect: {"intent": "READ_BACK", "reason": "repeat_request"}
+  - rep: "Sorry, what?"
+    oracle: {acts: [{"type": "repeat_request", "quote": "Sorry, what?"}]}
+    expect: {"intent": "READ_BACK", "reason": "repeat_request_short"}
+  - rep: "Correct."
+    oracle: {acts: [{"type": "readback_reply", "response": "confirm", "quote": "Correct."}]}
+    expect: {"intent": "ASK", "reason": "min_payment_cents"}
+  - rep: "$100."
+    oracle: {acts: [{"type": "answer", "field": "min_payment_cents", "value": 10000, "quote": "$100"}]}
+    expect: {"intent": "ASK", "reason": "payment_structure", "known_rules": {"max_payments": "rep"}}

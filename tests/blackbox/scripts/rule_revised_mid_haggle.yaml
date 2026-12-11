@@ -1,0 +1,16 @@
+# DESIGN ADR 10: a change that names the old value revises the rule and re-plans.
+name: rule_revised_mid_haggle
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "Sixty percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 60, "quote": "Sixty percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4200}}
+  - rep: "Actually it's six payments max, not eight."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 6, "quote": "six payments max"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4200}}
+  - rep: "Okay, fifty percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 50, "quote": "fifty percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "known_rules": {"max_payments": "rep"}, "facts": {"counter_pct": 4700}}

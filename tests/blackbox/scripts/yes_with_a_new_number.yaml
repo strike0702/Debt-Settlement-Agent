@@ -1,0 +1,13 @@
+# DESIGN ADR 7 "First number" and ADR 10: an accept with a new number is that number, not an agreement.
+name: yes_with_a_new_number
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "Sure, forty five percent works for us."
+    oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "works for us"}, {"type": "price_ask", "pct": 45, "quote": "forty five percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 3100}}
+  - rep: "Okay, we can do forty one percent."
+    oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "Okay"}, {"type": "price_ask", "pct": 41, "quote": "forty one percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 3300}}

@@ -1,0 +1,22 @@
+# README demo caption: 49%, one hold, a step to 59%, a final offer of 62% at their 65%, then 65% on the repeat.
+name: readme_haggling_call
+scenario: haggling_rep
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "We need seventy percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}}
+  - rep: "No, seventy percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}, "reason": "hold"}
+  - rep: "It's still seventy percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5900}}
+  - rep: "Sixty five is the lowest I can go."
+    oracle: {acts: [{"type": "price_ask", "pct": 65, "quote": "Sixty five", "firmness": "final"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 6200}, "reason": "final_counter"}
+  - rep: "Sixty five. That's final."
+    oracle: {acts: [{"type": "price_ask", "pct": 65, "quote": "Sixty five", "firmness": "final"}]}
+    expect: {"intent": "CONFIRM_SCHEDULE", "facts": {"settlement_pct": 6500}}

@@ -1,0 +1,10 @@
+# DESIGN ADR 2: "I said six" after the acknowledgement replaces the value without a question.
+name: misheard_rule
+scenario: easy_deal
+turns:
+  - rep: "Eight payments."
+    oracle: {acts: [{"type": "answer", "field": "max_payments", "value": 8, "quote": "Eight payments"}]}
+    expect: {"intent": "ASK", "reason": "min_payment_cents"}
+  - rep: "You misheard, I said six payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 6, "quote": "six payments"}]}
+    expect: {"intent": "ASK", "reason": "min_payment_cents"}

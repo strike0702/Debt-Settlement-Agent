@@ -167,7 +167,9 @@ async def test_cli_prints_the_cost_total(
 
 
 def test_shipped_providers_price_the_judge_model() -> None:
-    client = LLMClient(Settings(llm_profile="eval", api_key_pool={}), skip_health_check=True)
+    # No response cache: the default path is one SQLite file in the cwd for all workers.
+    settings = Settings(llm_profile="eval", api_key_pool={}, llm_cache=False)
+    client = LLMClient(settings, skip_health_check=True)
     assert client.price_for("anthropic", "claude-sonnet-5-5") == _SONNET
     assert client.price_for("anthropic", "no-such-model") is None
     assert client.price_for("no-such-provider", "m") is None

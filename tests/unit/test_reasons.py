@@ -23,6 +23,7 @@ from app.domain.fields import FIELDS_BY_NAME
 from app.store.audit import AuditLog
 from eval.run_eval import _build_settings, run_one_scenario
 from sim.scenarios import generate
+from tests.engine.sharding import assert_partition, param_values, shard
 
 _REF = date(2026, 3, 1)
 _LITERAL_REASON = re.compile(r'reason="([a-z_]+)"')
@@ -98,12 +99,16 @@ def test_reason_text_missing_placeholder_falls_back_to_plain_sentence() -> None:
     assert text and "{" not in text
 
 
+EVAL_SHARDS = 4
+
+
 @pytest.mark.slow
-async def test_every_reason_code_in_100_seed_oracle_eval_has_text(tmp_path: Path) -> None:
-    """Same run as the CI eval (``--nlu oracle --scenarios 100 --seed 7``)."""
+@pytest.mark.parametrize("k", range(EVAL_SHARDS))
+async def test_every_reason_code_in_100_seed_oracle_eval_has_text(tmp_path: Path, k: int) -> None:
+    """Same run as the CI eval (``--nlu oracle --scenarios 100 --seed 7``), in shards."""
     settings = _build_settings(profile="offline", nlg="template", nlu="oracle")
     seen: set[tuple[str, str | None]] = set()
-    for sc in generate(100, 7):
+    for sc in shard(generate(100, 7), k, EVAL_SHARDS):
         r = await run_one_scenario(
             sc, settings=settings, llm=None, sim_phrasing="template", audit_dir=tmp_path
         )
@@ -117,6 +122,13 @@ async def test_every_reason_code_in_100_seed_oracle_eval_has_text(tmp_path: Path
     assert len(seen) > 10
     missing = sorted((i, r) for i, r in seen if reason_key(Intent(i), r) not in REASON_TEXT)
     assert missing == []
+
+
+def test_eval_shards_cover_every_scenario_once() -> None:
+    ids = [sc.id for sc in generate(100, 7)]
+    assert len(ids) == 100
+    ks = param_values(test_every_reason_code_in_100_seed_oracle_eval_has_text, "k")
+    assert_partition(ids, [shard(ids, k, EVAL_SHARDS) for k in ks])
 
 
 def test_counter_without_offer_total_omits_the_amount() -> None:

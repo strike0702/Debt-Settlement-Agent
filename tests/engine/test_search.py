@@ -20,6 +20,7 @@ still pins the take-home outputs.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import replace
 from itertools import accumulate
 from pathlib import Path
@@ -34,6 +35,7 @@ from feasibility.search import Search
 from feasibility.shapes import Candidate, label_shape
 from tests.engine import gen_cases, hunt, oracle
 from tests.engine.golden.build_golden import GOLDEN, expand
+from tests.engine.sharding import assert_partition, param_values, shard
 
 WITNESSES = [
     json.loads(line)
@@ -62,7 +64,7 @@ def _problem(case: dict, client: Client | None = None) -> tuple[Problem, int]:
     return problem, offer.settlement_bp
 
 
-def _bad(cases: list[dict], *, minimal: bool = False) -> list[tuple]:
+def _bad(cases: Sequence[dict], *, minimal: bool = False) -> list[tuple]:
     out = []
     for case in cases:
         rec = hunt.compare_engine(case, minimal=minimal)
@@ -94,15 +96,30 @@ def test_engine_exact_fast_sets() -> None:
     assert _bad(cases) == []
 
 
+PHASE57_SHARDS = {"random": 3, "adversarial": 8}  # each shard regenerates its whole set
+
+
+def _phase57_cases(which: str) -> list[dict]:
+    if which == "random":
+        return gen_cases.random_cases(57, 20000, prefix="f")
+    return gen_cases.adversarial_cases(57, 20000)
+
+
 @pytest.mark.slow
+@pytest.mark.parametrize("part", [(w, k) for w, n in PHASE57_SHARDS.items() for k in range(n)],
+                         ids=lambda p: f"{p[0]}-{p[1]}")
+def test_engine_exact_phase57_sets(part: tuple[str, int]) -> None:
+    which, k = part
+    assert _bad(shard(_phase57_cases(which), k, PHASE57_SHARDS[which])) == []
+
+
+@pytest.mark.slow  # generating 40,000 cases takes over a second
 @pytest.mark.parametrize("which", ["random", "adversarial"])
-def test_engine_exact_phase57_sets(which: str) -> None:
-    cases = (
-        gen_cases.random_cases(57, 20000, prefix="f")
-        if which == "random"
-        else gen_cases.adversarial_cases(57, 20000)
-    )
-    assert _bad(cases) == []
+def test_phase57_shards_cover_every_case_once(which: str) -> None:
+    ids = [c["id"] for c in _phase57_cases(which)]
+    assert len(ids) == 20000
+    ks = [k for w, k in param_values(test_engine_exact_phase57_sets, "part") if w == which]
+    assert_partition(ids, [shard(ids, k, PHASE57_SHARDS[which]) for k in ks])
 
 
 # --- engine vs the brute-force oracle (small) --------------------------------------

@@ -19,6 +19,7 @@ dependencies = [
 dev = [
     "pytest",
     "pytest-asyncio",
+    "pytest-xdist>=3.9.0",
     "ruff",
 ]
 
@@ -32,6 +33,8 @@ packages = ["app", "feasibility", "sim", "eval"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+# Parallel by default; `-n 0` runs serially (needed for -s output, quicker for one file).
+addopts = "-n auto --dist worksteal"
 markers = ["slow: offline oracle sweeps (DSA_INVARIANT_SEEDS seeds)"]
 
 [tool.ruff]

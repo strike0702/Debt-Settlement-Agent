@@ -8,7 +8,9 @@ every env var ``Settings`` would read (declared fields, derived from
 ``Settings.model_fields``, plus ``*_KEY`` / ``*_KEY_<n>`` pool vars).
 
 Live tests (``@pytest.mark.live`` or anything under ``tests/live/``) are exempt:
-they need the real keys and opt in with ``DSA_LIVE=1``.
+they need the real keys and opt in with ``DSA_LIVE=1``, which also turns the default
+``-n auto`` into a serial run: providers rate-limit per key, and the reports they
+print are lost in an xdist worker.
 """
 
 from __future__ import annotations
@@ -28,6 +30,12 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line(
         "markers", "live: real provider calls; needs DSA_LIVE=1 and keys (skipped otherwise)"
     )
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_auto_num_workers(config: pytest.Config) -> int | None:
+    """Workers for ``-n auto``: none under ``DSA_LIVE=1``, else xdist's own count."""
+    return 0 if os.environ.get("DSA_LIVE") == "1" else None
 
 
 def settings_env_vars() -> set[str]:

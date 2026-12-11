@@ -21,6 +21,7 @@ from feasibility.search import Search
 from feasibility.simulate import simulate
 from tests.engine import gen_cases
 from tests.engine.golden.build_golden import GOLDEN, expand
+from tests.engine.sharding import assert_partition, param_values, shard
 
 RECORDS = [json.loads(line) for line in GOLDEN.read_text().splitlines() if line]
 
@@ -50,38 +51,67 @@ def _window_index(cadence: list[date], d: date) -> int:
     return sum(1 for t in cadence if t <= d)
 
 
-@pytest.mark.parametrize("record", RECORDS, ids=lambda r: r["id"])
-def test_prefix_cap_identity(record: dict) -> None:
-    checked = 0
+def _vectors(record: dict) -> list[tuple[dict, tuple[int, ...]]]:
+    """Every (case, vector) pair the identity is checked on for one corpus record."""
+    out = []
     for case in expand(record):
         problem, S = _problem(case)
-        if problem.k_max == 0:
-            continue
+        if problem.k_max:
+            out += [(case, vec) for vec in family_vectors(Search(problem, S))]
+    return out
+
+
+# Two records hold half of all vectors; they run in shards, the rest whole.
+SHARDS = {"r55_0317": 10, "r55_0158": 3}
+PARAMS = [(r, k, SHARDS.get(r["id"], 1)) for r in RECORDS for k in range(SHARDS.get(r["id"], 1))]
+
+
+def _param_id(param: tuple[dict, int, int]) -> str:
+    record, k, n = param
+    return record["id"] if n == 1 else f"{record['id']}-{k}of{n}"
+
+
+@pytest.mark.parametrize("param", PARAMS, ids=_param_id)
+def test_prefix_cap_identity(param: tuple[dict, int, int]) -> None:
+    record, shard_k, n = param
+    last: dict | None = None
+    for case, vec in shard(_vectors(record), shard_k, n):
+        if case is not last:
+            problem, _ = _problem(case)
+            last = case
         cadence = problem.cadence
         bf = problem.rules.bank_fee_cents
-        for vec in family_vectors(Search(problem, S)):
-            full = simulate(problem.client, list(zip(cadence, vec)), cadence, bf)
-            fast = problem.simulate_vector(vec)
-            assert fast == full, (case["id"], vec)
-            prefix = [0]
-            for p in vec:
-                prefix.append(prefix[-1] + p)
-            for d, bal in full.balances.items():
-                j = min(_window_index(cadence, d), len(vec))
-                assert bal == problem.base.balances[d] - prefix[j] - bf * j
-            for j in range(1, problem.M + 1):
-                jk = min(j, len(vec))
-                assert full.w[j] == problem.base_w[j] - prefix[jk] - bf * jk
-            assert full.pre_min == problem.pre_min
-            checked += 1
-    total_checked[record["id"]] = checked
-
-
-total_checked: dict[str, int] = {}
+        full = simulate(problem.client, list(zip(cadence, vec)), cadence, bf)
+        fast = problem.simulate_vector(vec)
+        assert fast == full, (case["id"], vec)
+        prefix = [0]
+        for p in vec:
+            prefix.append(prefix[-1] + p)
+        for d, bal in full.balances.items():
+            j = min(_window_index(cadence, d), len(vec))
+            assert bal == problem.base.balances[d] - prefix[j] - bf * j
+        for j in range(1, problem.M + 1):
+            jk = min(j, len(vec))
+            assert full.w[j] == problem.base_w[j] - prefix[jk] - bf * jk
+        assert full.pre_min == problem.pre_min
 
 
 def test_prefix_cap_covered_many_candidates() -> None:
-    """Guard against a silently empty sweep (runs after the parametrized cases)."""
-    if len(total_checked) < len(RECORDS):
-        pytest.skip("run the full module to count coverage")
-    assert sum(total_checked.values()) > 10_000
+    """Guard against a silently empty sweep, on any worker and in any order.
+
+    Counts the pairs the parametrized test iterates over, instead of reading a tally
+    that test leaves behind (xdist spreads its cases over several processes).
+    """
+    assert sum(len(_vectors(r)) for r in RECORDS) > 10_000
+
+
+def test_prefix_cap_shards_cover_every_vector_once() -> None:
+    params = param_values(test_prefix_cap_identity, "param")
+    assert {r["id"] for r, _, _ in params} == {r["id"] for r in RECORDS}
+    for record in RECORDS:
+        mine = [(k, n) for r, k, n in params if r["id"] == record["id"]]
+        if record["id"] not in SHARDS:
+            assert mine == [(0, 1)]
+            continue
+        ids = [str(i) for i in range(len(_vectors(record)))]
+        assert_partition(ids, [shard(ids, k, n) for k, n in mine])

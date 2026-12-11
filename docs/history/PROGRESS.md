@@ -79,6 +79,7 @@ Each phase appends its handoff here. Keep entries short: facts later phases need
 | 71b | Policy reads NLU acts directly (dispatch by meaning, grid test), flat schema removed, sim emits acts, rule-revision cue, tier ends across turns | done |
 | 71c | Live-call fixes: last JSON object wins, WRAP never reopens (change → hand-off), tier clarify answer completes the tier | done |
 | 73 | Repeat requests re-say the last move (`repeat_request` act, cue, policy, scripts), natural schedule read-out | done |
+| 76 | Parallel test suite by default (pytest-xdist), long oracle sweeps sharded, one oracle enumeration per case for all four modes | done (speed targets missed narrowly, see handoff) |
 
 ## Environment facts
 - Engine timing (measured before phase 0): a 100-point settlement scan takes 17–261 ms per case.
@@ -2651,3 +2652,27 @@ Fixed: icon in the reader badge and end-of-call rules `aria-hidden`; outcome tex
 - **Open issues.** (1) `cues.repair_wants_to_end` reads e10 ("Thanks for holding, I'm back with the numbers.") as closing the call, with and without Jev. (2) `extract_tokens` reads the "one" in "on this one" as a number, so a gated "sixty percent on this one" falls back.
 - **Paid calls.** Jev 959 calls, 2.0M tokens, $0.085; Haiku about $0.18; **about $0.27** of the $1.50 cap.
 - **Checks:** `uv run ruff check .` clean; full suite (xdist) 3378 passed / 3 skipped / 24 xfailed; fast suite (`-m "not slow"`, `.env` aside) 3365 passed / 3 skipped / 24 xfailed (the third skip is `test_prefix_cap`'s coverage count, which xdist splits; its module passes alone); oracle eval thresholds PASS, `summary.json` identical to main's except latency.
+
+### Phase 76 (fast, parallel test suite) (2026-12-12)
+
+- **Done.** Plain `uv run pytest -q` (and CI, through `addopts`) runs `-n auto --dist worksteal`; `-n 0` is serial. `DSA_LIVE=1` makes `-n auto` serial (provider rate limits, printed reports). `-s` output needs `-n 0`.
+- **Wall time** (10 cores: 4 performance + 6 efficiency; one core was taken by a browser tab for the whole session, and speed drifted by up to 2x, so compare the back-to-back rows):
+
+  | Suite | Before | After |
+  |---|---|---|
+  | Full, `-n auto`, back to back | 117 s, 129 s | 52 s, 44 s |
+  | Full, `-n auto`, other runs | 105 s | 39, 55, 53, 47, 46, 46 s |
+  | Full, serial | 181 s (160 s in the phase prompt) | 198 s on a slowed machine; no clean run |
+  | Fast, `-n auto`, back to back | 28 s | 24 s |
+  | Fast, `-n auto`, `.env` aside | not measured | 26 s, 24 s |
+  | Fast, serial | 48 s | 57 s (slowed machine) |
+
+- **Targets** (full < 45 s, fast < 20 s): **not reliably met.** Full is 39-55 s, typically 46 s; fast 24-26 s (an earlier run, before the final version, took 15 s). The bound is now total CPU (about 300-390 CPU-seconds across 10 workers, 7.5-8.5 cores busy), not any single test.
+- **10 slowest after** (third parallel run, slowed): ranked oracle shards 10 / 7 / 6 (13.5, 11.3, 10.1 s), `phase57_sets` adversarial shards 2 / 4 / 0 / 6 / 7 / 3 (12.3, 10.4, 10.3, 10.3, 10.3, 8.7 s), `oracle_small_phase55_sets` 7.7 s.
+- **Shards** (`tests/engine/sharding.py`: `shard`, `merge_counts`, `run_dir`, `param_values`, `assert_partition`). Ranked sweep 1,500 cases x 4 modes in 16; Phase 57 sets 20,000 random in 3 and 20,000 adversarial in 8; `prefix_cap` r55_0317 in 10 and r55_0158 in 3; the 100-scenario reason-code eval in 4. Each has a test that its shards hold every case exactly once.
+- **Whole-sweep bounds** (feasible > 400, gap < 5%) do not hold shard by shard, so the last ranked shard to finish sums the counts and asserts the original bounds. Totals unchanged: 463 feasible per mode, gaps 0 / 0 / 3 / 12. The reason-code test asserts `len(seen) > 10` per shard (stricter).
+- **Oracle.** `oracle.solve_ranked_modes(..., modes)` ranks several modes in one enumeration; `solve_ranked` calls it. One-off check against the old `solve_ranked`: 1,500 cases x 4 modes, 0 differences.
+- **xdist fixes.** `test_prefix_cap_covered_many_candidates` read a module-level tally and silently skipped when its module was split over workers; it now counts the vectors itself. `test_shipped_providers_price_the_judge_model` wrote `llm_cache.db` in the repo root; it now runs without the cache. An audit-hook scan of the fast suite found no other shared file except an idempotent `mkdir eval/results`.
+- **Deviations.** The ranked sweep's test ids are per shard, no longer per mode (the mode is in the assertion message).
+- **Open issue.** One unidentified test failed once in a parallel run of the *old* code on the loaded machine, and did not recur in 3 more runs. No failure in any parallel run of the final code. Suspects: unit tests with upper wall-clock bounds.
+- **Checks:** ruff clean; full suite 3397 passed / 2 skipped / 24 xfailed, parallel 3x in a row and serial once; fast suite (`.env` aside, parallel) 3358 passed / 2 skipped / 24 xfailed; `ENGINE_ORACLE_FULL=1` ranked sweep green (102 s); oracle eval thresholds PASS. Fewer tests than mid-phase counts only because the four modes share a shard.

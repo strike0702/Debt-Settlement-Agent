@@ -33,8 +33,8 @@ objectives, explain tests; until Phase 61 also the gap report); never by ``app/`
 from __future__ import annotations
 
 from calendar import monthrange
-from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from feasibility.engine import ScheduleRow
@@ -448,27 +448,47 @@ def solve_ranked(
     fee_policy: str = "front_loaded",
 ) -> RankedResult:
     """Rank every feasible legal vector (no objective pruning) and return the best."""
-    if objective not in ("fee_first", "client_first"):
-        raise ValueError(objective)
-    if fee_policy not in ("front_loaded", "proportional"):
-        raise ValueError(fee_policy)
+    mode = (objective, fee_policy)
+    return solve_ranked_modes(client, rules, first_payment_date, S, F, [mode])[mode]
+
+
+def solve_ranked_modes(
+    client: Client,
+    rules: CreditorRules,
+    first_payment_date: date,
+    S: int,
+    F: int,
+    modes: Sequence[tuple[str, str]],
+) -> dict[tuple[str, str], RankedResult]:
+    """``solve_ranked`` for several (objective, fee policy) modes in one enumeration.
+
+    The legal vectors and their ledger replay do not depend on the mode; only the fee
+    placement and the ranking key do.
+    """
+    for objective, fee_policy in modes:
+        if objective not in ("fee_first", "client_first"):
+            raise ValueError(objective)
+        if fee_policy not in ("front_loaded", "proportional"):
+            raise ValueError(fee_policy)
     inst = Instance(client, rules, first_payment_date, S, F)
-    best_key: tuple | None = None
-    best: tuple[int, ...] | None = None
-    best_phi: tuple[int, ...] | None = None
-    best_cushion: int | None = None
-    n = 0
+    best = {mode: RankedResult(False, None, None, None, None, 0) for mode in modes}
+    count = dict.fromkeys(modes, 0)
+    policies = {fee_policy for _, fee_policy in modes}
     for vec in inst.vectors():
         bal = inst.replay(vec)
-        phi = inst.phi(bal, vec if fee_policy == "proportional" else None)
-        if phi is None:
-            continue
-        n += 1
+        phis = {p: inst.phi(bal, vec if p == "proportional" else None) for p in policies}
         cushion = min(inst.windows(bal)) - F
-        if objective == "fee_first":
-            key: tuple = (phi, -len(vec))
-        else:
-            key = (cushion, -vec[-1], phi, -len(vec))
-        if best_key is None or key > best_key:
-            best_key, best, best_phi, best_cushion = key, vec, phi, cushion
-    return RankedResult(best_key is not None, best_key, best, best_phi, best_cushion, n)
+        for mode in modes:
+            objective, fee_policy = mode
+            phi = phis[fee_policy]
+            if phi is None:
+                continue
+            count[mode] += 1
+            if objective == "fee_first":
+                key: tuple = (phi, -len(vec))
+            else:
+                key = (cushion, -vec[-1], phi, -len(vec))
+            so_far = best[mode].key
+            if so_far is None or key > so_far:
+                best[mode] = RankedResult(True, key, vec, phi, cushion, 0)
+    return {mode: replace(best[mode], n_feasible=count[mode]) for mode in modes}

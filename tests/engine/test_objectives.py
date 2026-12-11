@@ -15,7 +15,9 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from itertools import accumulate
+from pathlib import Path
 from random import Random
 
 import pytest
@@ -36,6 +38,7 @@ from feasibility.problem import Problem, build_problem
 from feasibility.search import INF, Search
 from tests.engine import gen_cases, oracle, reference
 from tests.engine.golden.build_golden import SCENARIOS, scenario_case
+from tests.engine.sharding import assert_partition, merge_counts, param_values, run_dir, shard
 
 
 def _problem(case: dict, fee_policy: str = "front_loaded") -> tuple[Problem, int]:
@@ -67,44 +70,63 @@ EXACT_PREFIX = {
 }
 
 
-def _oracle_sweep(seed: int, n: int, objective: str, policy: str) -> dict[str, int]:
-    """Counts of agreements and gaps; ``bad`` must stay 0, ``phi_gap`` only under proportional."""
-    out = {"feasible": 0, "bad": 0, "phi_gap": 0}
-    for case in gen_cases.random_cases(seed, n, small=True, prefix="g"):
-        problem, bp = _problem(case, policy)
-        S, F = problem.offer_total(bp), problem.program_fee_cents
+Mode = tuple[str, str]  # (objective, fee policy)
+
+
+def _oracle_sweep(cases: Sequence[dict], modes: Sequence[Mode]) -> dict[Mode, dict[str, int]]:
+    """Agreements and gaps per mode; ``bad`` must stay 0, ``phi_gap`` only under proportional.
+
+    The oracle enumerates each case once for all ``modes``; the engine runs once per mode.
+    """
+    out = {mode: {"feasible": 0, "bad": 0, "phi_gap": 0} for mode in modes}
+    for case in cases:
+        problems = {mode: _problem(case, mode[1]) for mode in modes}
+        instances = {(p.offer_total(bp), p.program_fee_cents) for p, bp in problems.values()}
+        assert len(instances) == 1  # S and F do not depend on the mode
+        S, F = instances.pop()
+        problem, _ = problems[modes[0]]
         try:
-            o = oracle.solve_ranked(
-                problem.client, problem.rules, problem.first_payment_date, S, F, objective, policy
+            ranked = oracle.solve_ranked_modes(
+                problem.client, problem.rules, problem.first_payment_date, S, F, modes
             )
         except oracle.OracleTooBig:
             continue
-        res = evaluate(problem, bp, objective)
-        if res.feasible != o.feasible:
-            out["bad"] += 1
-            continue
-        if not o.feasible:
-            continue
-        out["feasible"] += 1
-        vec = _payments(res)
-        inst = oracle.Instance(problem.client, problem.rules, problem.first_payment_date, S, F)
-        bal = inst.replay(vec)
-        phi = inst.phi(bal, vec if policy == PROPORTIONAL else None)
-        assert phi is not None
-        cushion = min(inst.windows(bal)) - F
-        if objective == FEE_FIRST:
-            key: tuple = (phi,)
-            want: tuple = o.key[:1]
-        else:
-            key = (cushion, -vec[-1], phi, -len(vec))
-            want = o.key
-        exact = EXACT_PREFIX[(objective, policy)]  # docs/ENGINE.md exactness table
-        if key[:exact] != want[:exact]:
-            out["bad"] += 1
-        elif key != want:
-            assert key < want, (case["id"], key, want)  # never claims better than all-legal
-            out["phi_gap"] += 1
+        for mode in modes:
+            _compare(case, *problems[mode], S, F, mode, ranked[mode], out[mode])
     return out
+
+
+def _compare(
+    case: dict, problem: Problem, bp: int, S: int, F: int, mode: Mode,
+    o: oracle.RankedResult, out: dict[str, int],
+) -> None:
+    """Compare the engine with the oracle on one case in one mode; count into ``out``."""
+    objective, policy = mode
+    res = evaluate(problem, bp, objective)
+    if res.feasible != o.feasible:
+        out["bad"] += 1
+        return
+    if not o.feasible:
+        return
+    out["feasible"] += 1
+    vec = _payments(res)
+    inst = oracle.Instance(problem.client, problem.rules, problem.first_payment_date, S, F)
+    bal = inst.replay(vec)
+    phi = inst.phi(bal, vec if policy == PROPORTIONAL else None)
+    assert phi is not None
+    cushion = min(inst.windows(bal)) - F
+    if objective == FEE_FIRST:
+        key: tuple = (phi,)
+        want: tuple = o.key[:1]
+    else:
+        key = (cushion, -vec[-1], phi, -len(vec))
+        want = o.key
+    exact = EXACT_PREFIX[mode]  # docs/ENGINE.md exactness table
+    if key[:exact] != want[:exact]:
+        out["bad"] += 1
+    elif key != want:
+        assert key < want, (case["id"], key, want)  # never claims better than all-legal
+        out["phi_gap"] += 1
 
 
 @pytest.mark.parametrize(
@@ -117,40 +139,67 @@ def _oracle_sweep(seed: int, n: int, objective: str, policy: str) -> dict[str, i
     ],
 )
 def test_engine_matches_ranked_oracle_small_fast(objective: str, policy: str) -> None:
-    got = _oracle_sweep(3, 400, objective, policy)
+    cases = gen_cases.random_cases(3, 400, small=True, prefix="g")
+    got = _oracle_sweep(cases, [(objective, policy)])[objective, policy]
     assert got["bad"] == 0 and got["feasible"] > 100
     if policy == "front_loaded":
         assert got["phi_gap"] == 0
 
 
+LARGE_SHARDS = 16
+
+
+def _large_cases(full: bool) -> list[dict]:
+    """Seed 2 × 1,500, or the Phase 59 evidence sets (seed 1 × 5,000 + seed 2 × 10,000)."""
+    sets = ((1, 5000), (2, 10000)) if full else ((2, 1500),)
+    return [
+        case for seed, n in sets for case in gen_cases.random_cases(seed, n, small=True, prefix="g")
+    ]
+
+
 @pytest.mark.slow
-@pytest.mark.parametrize(
-    ("objective", "policy"),
-    [
-        (CLIENT_FIRST, "front_loaded"),
-        (FEE_FIRST, "front_loaded"),
-        (CLIENT_FIRST, PROPORTIONAL),
-        (FEE_FIRST, PROPORTIONAL),
-    ],
-)
-def test_engine_matches_ranked_oracle_small_large_sets(objective: str, policy: str) -> None:
-    """Seed 2 × 1,500 per mode by default (about 30 s each).
+@pytest.mark.parametrize("k", range(LARGE_SHARDS))
+def test_engine_matches_ranked_oracle_small_large_sets(
+    k: int, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    """Seed 2 × 1,500 in every mode by default, in ``LARGE_SHARDS`` shards.
 
     ``ENGINE_ORACLE_FULL=1`` runs the Phase 59 evidence sets instead: seed 1 × 5,000 and
-    seed 2 × 10,000 per mode (about 18 minutes for the four modes; PROGRESS Phase 59).
+    seed 2 × 10,000 per mode (PROGRESS Phase 59). The last shard to finish checks the
+    bounds on the whole set.
     """
     full = os.environ.get("ENGINE_ORACLE_FULL") == "1"
-    sets = ((1, 5000), (2, 10000)) if full else ((2, 1500),)
-    total = {"feasible": 0, "bad": 0, "phi_gap": 0}
-    for seed, n in sets:
-        for key, v in _oracle_sweep(seed, n, objective, policy).items():
-            total[key] += v
-    print(objective, policy, total)  # pytest -s shows the counts
-    assert total["bad"] == 0 and total["feasible"] > (4000 if full else 400)
-    if policy == "front_loaded":
-        assert total["phi_gap"] == 0
-    else:  # the measured gap (PROGRESS Phase 59): a few percent of feasible cases
-        assert total["phi_gap"] < total["feasible"] * 0.05
+    sweep = _oracle_sweep(shard(_large_cases(full), k, LARGE_SHARDS), list(EXACT_PREFIX))
+    root = run_dir(tmp_path_factory)
+    for (objective, policy), got in sweep.items():
+        mode = f"{objective}-{policy}"
+        assert got["bad"] == 0, mode
+        if policy == "front_loaded":
+            assert got["phi_gap"] == 0, mode
+        total = merge_counts(root, f"ranked-{mode}", k, LARGE_SHARDS, got)
+        if total is None:
+            continue
+        print(mode, total)  # pytest -n 0 -s shows the counts
+        assert total["bad"] == 0 and total["feasible"] > (4000 if full else 400), mode
+        if policy == "front_loaded":
+            assert total["phi_gap"] == 0, mode
+        else:  # the measured gap (PROGRESS Phase 59): a few percent of feasible cases
+            assert total["phi_gap"] < total["feasible"] * 0.05, mode
+
+
+@pytest.mark.parametrize(("full", "count"), [(False, 1500), (True, 15000)])
+def test_large_set_shards_cover_every_case_once(full: bool, count: int) -> None:
+    ids = [c["id"] for c in _large_cases(full)]
+    assert len(ids) == count
+    ks = param_values(test_engine_matches_ranked_oracle_small_large_sets, "k")
+    assert_partition(ids, [shard(ids, k, LARGE_SHARDS) for k in ks])
+
+
+def test_merge_counts_totals_once_every_shard_reported(tmp_path: Path) -> None:
+    assert merge_counts(tmp_path, "s", 2, 3, {"a": 1, "b": 0}) is None
+    assert merge_counts(tmp_path, "s", 0, 3, {"a": 10, "b": 0}) is None
+    assert merge_counts(tmp_path, "other", 1, 3, {"a": 7, "b": 7}) is None
+    assert merge_counts(tmp_path, "s", 1, 3, {"a": 100, "b": 0}) == {"a": 111, "b": 0}
 
 
 # --- the capped dominating family, brute force ------------------------------------

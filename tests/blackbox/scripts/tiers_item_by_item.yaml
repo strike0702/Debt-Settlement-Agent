@@ -1,0 +1,19 @@
+# RULES_PLAN Phase 68: tiers over several turns with one read-back.
+name: tiers_item_by_item
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, flexible schedule."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "flexible", "quote": "flexible schedule"}]}
+    expect: {"intent": "ASK", "reason": "optional_sweep"}
+  - rep: "I need to define two payment tiers."
+    oracle: {acts: [{"type": "announce_rules", "field": "min_payment_tiers", "count": 2, "quote": "I need to define two payment tiers"}]}
+    expect: {"intent": "ASK", "reason": "min_payment_tiers", "facts": {"tier_count": 2}}
+  - rep: "Payments one to two must be at least $100."
+    oracle: {acts: [{"type": "rule_item", "list": "tiers", "from_payment": 1, "min_cents": 10000, "quote": "Payments one to two must be at least $100", "to_payment": 2}]}
+    expect: {"intent": "ASK", "reason": "min_payment_tiers"}
+  - rep: "And payments three to eight at least $200."
+    oracle: {acts: [{"type": "rule_item", "list": "tiers", "from_payment": 3, "min_cents": 20000, "quote": "payments three to eight at least $200", "to_payment": 8}]}
+    expect: {"intent": "READ_BACK", "reason": "min_payment_tiers", "facts": {"readback_value_tier_a_from": 1, "readback_value_tier_a_to": 2, "readback_value_tier_a_min": 10000, "readback_value_tier_b_from": 3, "readback_value_tier_b_min": 20000}}
+  - rep: "Correct."
+    oracle: {acts: [{"type": "readback_reply", "response": "confirm", "quote": "Correct."}]}
+    expect: {"intent": "ASK_SETTLEMENT"}

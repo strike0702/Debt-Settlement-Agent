@@ -1,0 +1,19 @@
+# DESIGN ADR 7 "They do not move": hold once, two equal steps, the second lands on their number (70%, under the 75% line).
+name: holder_below_line
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "um we're at seventy percent"
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}}
+  - rep: "uh no, seventy percent"
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}, "reason": "hold"}
+  - rep: "like I said, seventy"
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5900}}
+  - rep: "seventy percent, same as before"
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy percent", "firmness": "counter"}]}
+    expect: {"intent": ["COUNTER", "CONFIRM_SCHEDULE"]}

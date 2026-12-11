@@ -1,0 +1,16 @@
+# DESIGN ADR 3 and ADR 7 order: a private question is refused and the ladder stays where it was.
+name: private_question_mid_haggle
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "Seventy percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "Seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}}
+  - rep: "How much money does the client have in the account?"
+    oracle: {acts: [{"type": "ask_private_info", "quote": "How much money does the client have in the account?"}]}
+    expect: {"intent": "REFUSE_PRIVATE"}
+  - rep: "Fine, sixty six percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 66, "quote": "sixty six percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5100}}

@@ -1,0 +1,13 @@
+# DECISIONS D24: a line that also carries a price is handled by the price, the repeat is ignored.
+name: repeat_with_a_price
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "Seventy percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "Seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}}
+  - rep: "What was that? We could do sixty percent."
+    oracle: {acts: [{"type": "repeat_request", "quote": "What was that?"}, {"type": "price_ask", "pct": 60, "quote": "sixty percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5400}}

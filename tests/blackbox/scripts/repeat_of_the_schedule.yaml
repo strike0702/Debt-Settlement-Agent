@@ -1,0 +1,19 @@
+# DECISIONS D24: no phase change, so after a repeated schedule a yes still closes the deal.
+name: repeat_of_the_schedule
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "Forty five percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 45, "quote": "Forty five percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 3100}}
+  - rep: "Okay, deal."
+    oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "Okay, deal."}]}
+    expect: {"intent": "CONFIRM_SCHEDULE", "facts": {"settlement_pct": 3100}}
+  - rep: "Can you repeat that?"
+    oracle: {acts: [{"type": "repeat_request", "quote": "Can you repeat that?"}]}
+    expect: {"intent": "CONFIRM_SCHEDULE", "reason": "repeat_request", "facts": {"settlement_pct": 3100}}
+  - rep: "Yes, that works."
+    oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "Yes, that works."}]}
+    expect: {"intent": "PROPOSE_WRAP", "reason": "confirmed", "facts": {"settlement_pct": 3100}}

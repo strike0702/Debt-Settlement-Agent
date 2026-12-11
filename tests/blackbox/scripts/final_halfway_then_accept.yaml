@@ -1,0 +1,16 @@
+# DESIGN ADR 7 "They say it is final": at or below the line, one last offer halfway (42 and 60 -> 51), accept on the repeat.
+name: final_halfway_then_accept
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "We'd want sixty percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 60, "quote": "sixty percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4200}}
+  - rep: "Sixty percent is final."
+    oracle: {acts: [{"type": "price_ask", "pct": 60, "quote": "Sixty percent", "firmness": "final"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5100}, "reason": "final_counter"}
+  - rep: "Sixty percent, I can't do less."
+    oracle: {acts: [{"type": "price_ask", "pct": 60, "quote": "Sixty percent", "firmness": "final"}]}
+    expect: {"intent": "CONFIRM_SCHEDULE", "facts": {"settlement_pct": 6000}}

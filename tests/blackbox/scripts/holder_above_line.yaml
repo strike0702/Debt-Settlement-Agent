@@ -1,0 +1,22 @@
+# DESIGN ADR 7: the steps go to the accept line (75%), never to the 90% ask; then a person takes over.
+name: holder_above_line
+scenario: easy_deal
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 8, "quote": "eight payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 10000, "quote": "$100"}, {"type": "state_rule", "field": "payment_structure", "value": "even", "quote": "even payments"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "We need ninety percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 90, "quote": "ninety percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5200}}
+  - rep: "Ninety percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 90, "quote": "Ninety percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5200}, "reason": "hold"}
+  - rep: "No, ninety."
+    oracle: {acts: [{"type": "price_ask", "pct": 90, "quote": "ninety", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 6300}}
+  - rep: "Still ninety percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 90, "quote": "ninety percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 7500}}
+  - rep: "Ninety. I told you."
+    oracle: {acts: [{"type": "price_ask", "pct": 90, "quote": "Ninety", "firmness": "counter"}]}
+    expect: {"intent": "ESCALATE"}

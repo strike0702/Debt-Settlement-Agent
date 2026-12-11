@@ -1,0 +1,13 @@
+# Max is 77% ($540 of $700), so the line is 57.75%. A final 58% is above it: a person takes over at once (ADR 7).
+name: balloon_just_above_line
+scenario: balloon_structure
+turns:
+  - rep: "Up to six payments, at least $20 each, with a balloon payment at the end."
+    oracle: {acts: [{"type": "state_rule", "field": "max_payments", "value": 6, "quote": "six payments"}, {"type": "state_rule", "field": "min_payment_cents", "value": 2000, "quote": "$20"}, {"type": "state_rule", "field": "payment_structure", "value": "balloon", "quote": "balloon payment at the end"}]}
+    expect: {"intent": "ASK_SETTLEMENT"}
+  - rep: "Seventy percent."
+    oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "Seventy percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 4000}}
+  - rep: "Fifty eight percent, final."
+    oracle: {acts: [{"type": "price_ask", "pct": 58, "quote": "Fifty eight percent", "firmness": "final"}]}
+    expect: {"intent": "ESCALATE", "reason": "above_accept_line"}

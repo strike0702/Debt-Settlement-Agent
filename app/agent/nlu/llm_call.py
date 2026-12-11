@@ -6,8 +6,9 @@ read-back, a short pick between the two values of an open clarify, a bare
 answer to the field we just asked); else one JSON ``nlu`` call through
 ``app.llm.client`` with the acts prompt and the PUBLIC ``CallContext`` (no
 retry: an invalid reply keeps its valid acts, else is one ``unclear`` act),
-then ``acts.verify_acts``. ``nlu_first_stage=jev`` (eval only, off by default)
-puts ``decision_stage`` before that call. Oracle acts go through the same ``verify_acts``.
+then ``acts.verify_acts``. ``nlu_first_stage`` (eval only, off by default) puts
+``decision_stage`` (``jev``) or ``semantic_stage`` (``semantic_jev``) before that
+call. Oracle acts go through the same ``verify_acts``.
 Dollar amounts are resolved later by the orchestrator
 (``amounts.resolve_amounts``), once the balance is known. Does not update
 belief.
@@ -138,7 +139,7 @@ async def analyze(
 
     ctx = context or CallContext()
     acts = None
-    if cfg.nlu_first_stage == "jev":
+    if cfg.nlu_first_stage != "off":
         acts = await _first_stage(
             llm, utterance, last_agent_line, ctx, ref=ref, audit=audit, call_id=call_id
         )
@@ -178,7 +179,7 @@ async def _first_stage(
     """The decision model's act for this line, or None to ask the ``nlu`` model (eval only)."""
     stage = getattr(llm, "first_stage", None)
     if stage is None:
-        raise ValueError("nlu_first_stage=jev is eval only: the client has no first_stage")
+        raise ValueError("nlu_first_stage is eval only: the client has no first_stage")
     result = await stage.read(utterance, last_agent_line, ctx, ref=ref)
     if audit is not None and call_id is not None:
         audit.append(call_id, "nlu", "decision_gate", {"reason": result.reason})

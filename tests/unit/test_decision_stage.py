@@ -29,6 +29,7 @@ from app.agent.nlu.decision_stage import (
     build_request,
     gate,
 )
+from app.agent.nlu.semantic_stage import OPTIONS, build_choice_request
 from app.agent.numbers import extract_tokens
 from app.autoplay import new_autoplay_call, run_autoplay
 from app.config import Settings
@@ -173,8 +174,13 @@ async def test_request_never_carries_private_values(
 
     def spy(belief, neg):  # noqa: ANN001, ANN202
         ctx = build_call_context(belief, neg)
-        state = build_request("", orch.session.last_agent_line(), ctx)["state"]
+        last = orch.session.last_agent_line()
+        state = build_request("", last, ctx)["state"]
         sent.append(json.dumps(state, separators=(",", ":")))
+        # Phase 75b: the whole single-question body, with every act listed.
+        sent.append(
+            json.dumps(build_choice_request("", last, ctx, list(OPTIONS)), separators=(",", ":"))
+        )
         if orch.session.last_max_bp is not None:
             maxes.add(orch.session.last_max_bp)
         return ctx

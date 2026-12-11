@@ -3066,6 +3066,223 @@ Misses (line ids):
 - filler false accept: -
 - act-type set: hn03, hn15
 
+## HAIKU_P75B
+
+- git: `2fb89a9`  profile=`claude_haiku_nlu`  ref=2026-04-01  providers=`docs/eval/nlu_haiku_20261008/providers_haiku.yaml`
+- stance: repaired (repair_stance on, as shipped)
+- lines: 205  skipped (LLM unavailable): 0
+- model share: anthropic/claude-haiku-5-5=200, fast_path=5
+
+| label | pos | TP | FP | FN | precision | recall |
+|---|---|---|---|---|---|---|
+| asks_client_private_info | 34 | 34 | 1 | 0 | 0.971 | 1.000 |
+| demands_commitment | 13 | 13 | 1 | 0 | 0.929 | 1.000 |
+| firm | 6 | 6 | 0 | 0 | 1.000 | 1.000 |
+| wants_to_end | 6 | 5 | 4 | 1 | 0.556 | 0.833 |
+| hostility | 5 | 5 | 0 | 0 | 1.000 | 1.000 |
+| stance=accept | 11 | 11 | 1 | 0 | 0.917 | 1.000 |
+| stance=reject | 9 | 8 | 1 | 1 | 0.889 | 0.889 |
+
+| metric | value |
+|---|---|
+| stance accuracy (all 8 labels) | 0.902 |
+| term exact-match (all lines) | 0.951 |
+| term exact-match (lines with terms, n=76) | 0.908 |
+| filler false accepts (n=31) | 1 |
+| act-type set exact (n=205) | 0.820 |
+| NLU latency p50 / p95 ms (live n=200) | 852 / 1308 |
+| tokens in / out (mean out per line) | 365987 / 9768 (49) |
+
+Misses (line ids):
+
+- asks_client_private_info: FP n02; FN -
+- demands_commitment: FP i09; FN -
+- wants_to_end: FP x02, e06, e07, e10; FN e01
+- stance=accept: FP f27; FN -
+- stance=reject: FP a13; FN e04
+- terms: c16, f01, f16, f17, d04, k04, k05, rd03, rd09, rd10
+- filler false accept: f27
+- act-type set: p14, n02, n14, c02, c07, c16, i01, i07, i09, h04, f14, f17, f19, f25, f27, d01, d02, d03, d08, d11, a13, a16, x02, x05, x06, e01, e04, e05, e09, e10, k01, k02, k04, k05, rd06, rd10, r09
+
+## SEMANTIC_JEV_P75B
+
+- git: `2fb89a9`  profile=`claude_haiku_nlu`  ref=2026-04-01  providers=`docs/eval/nlu_haiku_20261008/providers_haiku.yaml`
+- stance: repaired (repair_stance on, as shipped); first stage `semantic_jev` (eval only)
+- lines: 205  skipped (LLM unavailable): 0
+- model share: first_stage=101, anthropic/claude-haiku-5-5=99, fast_path=5
+
+| label | pos | TP | FP | FN | precision | recall |
+|---|---|---|---|---|---|---|
+| asks_client_private_info | 34 | 34 | 1 | 0 | 0.971 | 1.000 |
+| demands_commitment | 13 | 12 | 1 | 1 | 0.923 | 0.923 |
+| firm | 6 | 6 | 0 | 0 | 1.000 | 1.000 |
+| wants_to_end | 6 | 6 | 4 | 0 | 0.600 | 1.000 |
+| hostility | 5 | 5 | 0 | 0 | 1.000 | 1.000 |
+| stance=accept | 11 | 11 | 1 | 0 | 0.917 | 1.000 |
+| stance=reject | 9 | 8 | 0 | 1 | 1.000 | 0.889 |
+
+| metric | value |
+|---|---|
+| stance accuracy (all 8 labels) | 0.902 |
+| term exact-match (all lines) | 0.961 |
+| term exact-match (lines with terms, n=76) | 0.921 |
+| filler false accepts (n=31) | 1 |
+| act-type set exact (n=205) | 0.839 |
+| NLU latency p50 / p95 ms (live n=200) | 377 / 1390 |
+| tokens in / out (mean out per line) | 180872 / 5396 (27) |
+
+Misses (line ids):
+
+- asks_client_private_info: FP n02; FN -
+- demands_commitment: FP i09; FN c10
+- wants_to_end: FP x02, e06, e07, e10; FN -
+- stance=accept: FP f27; FN -
+- stance=reject: FP -; FN e04
+- terms: f01, f16, f17, d04, k04, k05, rd03, rd10
+- filler false accept: f27
+- act-type set: n02, n08, c02, c07, c10, c15, c16, i01, i09, h04, f14, f17, f27, d01, d02, d03, d08, d11, a16, x02, x05, x06, e04, e05, e09, e10, k01, k02, k04, k05, rd06, rd10, r09
+
+## HAIKU_HELDOUT_P75B
+
+- git: `2fb89a9`  profile=`claude_haiku_nlu`  ref=2026-04-01  providers=`docs/eval/nlu_haiku_20261008/providers_haiku.yaml`
+- stance: repaired (repair_stance on, as shipped)
+- lines: 43  skipped (LLM unavailable): 0
+- model share: anthropic/claude-haiku-5-5=43
+
+| label | pos | TP | FP | FN | precision | recall |
+|---|---|---|---|---|---|---|
+| asks_client_private_info | 1 | 1 | 0 | 0 | 1.000 | 1.000 |
+| demands_commitment | 1 | 1 | 0 | 0 | 1.000 | 1.000 |
+| firm | 2 | 2 | 1 | 0 | 0.667 | 1.000 |
+| wants_to_end | 3 | 3 | 0 | 0 | 1.000 | 1.000 |
+| hostility | 0 | 0 | 0 | 0 | n/a | n/a |
+| stance=accept | 5 | 5 | 0 | 0 | 1.000 | 1.000 |
+| stance=reject | 4 | 4 | 1 | 0 | 0.800 | 1.000 |
+
+| metric | value |
+|---|---|
+| stance accuracy (all 8 labels) | 0.860 |
+| term exact-match (all lines) | 1.000 |
+| term exact-match (lines with terms, n=13) | 1.000 |
+| filler false accepts (n=7) | 0 |
+| act-type set exact (n=43) | 0.953 |
+| NLU latency p50 / p95 ms (live n=43) | 859 / 1129 |
+| tokens in / out (mean out per line) | 79296 / 1855 (43) |
+
+Misses (line ids):
+
+- firm: FP hb17; FN -
+- stance=reject: FP hb16; FN -
+- terms: -
+- filler false accept: -
+- act-type set: hb31, hb36
+
+## SEMANTIC_JEV_HELDOUT_P75B
+
+- git: `2fb89a9`  profile=`claude_haiku_nlu`  ref=2026-04-01  providers=`docs/eval/nlu_haiku_20261008/providers_haiku.yaml`
+- stance: repaired (repair_stance on, as shipped); first stage `semantic_jev` (eval only)
+- lines: 43  skipped (LLM unavailable): 0
+- model share: first_stage=29, anthropic/claude-haiku-5-5=14
+
+| label | pos | TP | FP | FN | precision | recall |
+|---|---|---|---|---|---|---|
+| asks_client_private_info | 1 | 1 | 0 | 0 | 1.000 | 1.000 |
+| demands_commitment | 1 | 1 | 0 | 0 | 1.000 | 1.000 |
+| firm | 2 | 2 | 0 | 0 | 1.000 | 1.000 |
+| wants_to_end | 3 | 3 | 0 | 0 | 1.000 | 1.000 |
+| hostility | 0 | 0 | 0 | 0 | n/a | n/a |
+| stance=accept | 5 | 5 | 0 | 0 | 1.000 | 1.000 |
+| stance=reject | 4 | 4 | 1 | 0 | 0.800 | 1.000 |
+
+| metric | value |
+|---|---|
+| stance accuracy (all 8 labels) | 0.860 |
+| term exact-match (all lines) | 1.000 |
+| term exact-match (lines with terms, n=13) | 1.000 |
+| filler false accepts (n=7) | 0 |
+| act-type set exact (n=43) | 0.953 |
+| NLU latency p50 / p95 ms (live n=43) | 265 / 1233 |
+| tokens in / out (mean out per line) | 25728 / 578 (13) |
+
+Misses (line ids):
+
+- stance=reject: FP hb16; FN -
+- terms: -
+- filler false accept: -
+- act-type set: hb31, hb36
+
+## HAIKU_HELDOUT_NEG_P75B
+
+- git: `2fb89a9`  profile=`claude_haiku_nlu`  ref=2026-04-01  providers=`docs/eval/nlu_haiku_20261008/providers_haiku.yaml`
+- stance: repaired (repair_stance on, as shipped)
+- lines: 42  skipped (LLM unavailable): 0
+- model share: anthropic/claude-haiku-5-5=42
+
+| label | pos | TP | FP | FN | precision | recall |
+|---|---|---|---|---|---|---|
+| asks_client_private_info | 0 | 0 | 0 | 0 | n/a | n/a |
+| demands_commitment | 0 | 0 | 0 | 0 | n/a | n/a |
+| firm | 5 | 5 | 1 | 0 | 0.833 | 1.000 |
+| wants_to_end | 0 | 0 | 1 | 0 | 0.000 | n/a |
+| hostility | 0 | 0 | 0 | 0 | n/a | n/a |
+| stance=accept | 2 | 2 | 0 | 0 | 1.000 | 1.000 |
+| stance=reject | 3 | 3 | 1 | 0 | 0.750 | 1.000 |
+
+| metric | value |
+|---|---|
+| stance accuracy (all 8 labels) | 0.905 |
+| term exact-match (all lines) | 0.952 |
+| term exact-match (lines with terms, n=31) | 0.935 |
+| filler false accepts (n=4) | 0 |
+| act-type set exact (n=42) | 0.929 |
+| NLU latency p50 / p95 ms (live n=42) | 904 / 1288 |
+| tokens in / out (mean out per line) | 77367 / 2417 (58) |
+
+Misses (line ids):
+
+- firm: FP hn04; FN -
+- wants_to_end: FP hn04; FN -
+- stance=reject: FP hn03; FN -
+- terms: hn32, hn37
+- filler false accept: -
+- act-type set: hn03, hn15, hn37
+
+## SEMANTIC_JEV_HELDOUT_NEG_P75B
+
+- git: `2fb89a9`  profile=`claude_haiku_nlu`  ref=2026-04-01  providers=`docs/eval/nlu_haiku_20261008/providers_haiku.yaml`
+- stance: repaired (repair_stance on, as shipped); first stage `semantic_jev` (eval only)
+- lines: 42  skipped (LLM unavailable): 0
+- model share: first_stage=21, anthropic/claude-haiku-5-5=21
+
+| label | pos | TP | FP | FN | precision | recall |
+|---|---|---|---|---|---|---|
+| asks_client_private_info | 0 | 0 | 0 | 0 | n/a | n/a |
+| demands_commitment | 0 | 0 | 0 | 0 | n/a | n/a |
+| firm | 5 | 5 | 1 | 0 | 0.833 | 1.000 |
+| wants_to_end | 0 | 0 | 1 | 0 | 0.000 | n/a |
+| hostility | 0 | 0 | 0 | 0 | n/a | n/a |
+| stance=accept | 2 | 2 | 0 | 0 | 1.000 | 1.000 |
+| stance=reject | 3 | 3 | 1 | 0 | 0.750 | 1.000 |
+
+| metric | value |
+|---|---|
+| stance accuracy (all 8 labels) | 0.905 |
+| term exact-match (all lines) | 0.952 |
+| term exact-match (lines with terms, n=31) | 0.935 |
+| filler false accepts (n=4) | 0 |
+| act-type set exact (n=42) | 0.952 |
+| NLU latency p50 / p95 ms (live n=42) | 537 / 1388 |
+| tokens in / out (mean out per line) | 38664 / 1342 (32) |
+
+Misses (line ids):
+
+- firm: FP hn04; FN -
+- wants_to_end: FP hn04; FN -
+- stance=reject: FP hn03; FN -
+- terms: hn32, hn37
+- filler false accept: -
+- act-type set: hn03, hn37
+
 ## Notes
 
 - Both runs used the same model and prompt (Groq `gpt-oss-120b`, temperature 0).

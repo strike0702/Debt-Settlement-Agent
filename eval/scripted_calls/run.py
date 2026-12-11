@@ -5,7 +5,7 @@
 time and the acts the model returned. ``main`` runs every script (or one) with
 ``--nlu oracle | acts`` and writes ``<out>/scripted_<nlu>.json`` plus a
 short table on stdout. Live runs record prompt / completion tokens per call
-through the client's ``on_call`` hook. ``--first-stage jev`` asks a decision
+through the client's ``on_call`` hook. ``--first-stage jev | semantic_jev`` asks a decision
 model before the ``nlu`` model (``eval.first_stage``). Eval only.
 """
 
@@ -201,9 +201,9 @@ async def _run_all(args: argparse.Namespace) -> list[ScriptResult]:
     llm = stage = None
     if args.nlu != "oracle":
         llm = make_client(settings, on_call=metas.append, providers_path=args.providers)
-        if args.first_stage == "jev":
-            settings = settings.model_copy(update={"nlu_first_stage": "jev"})
-            stage = make_stage(settings, metas.append)
+        if args.first_stage != "off":
+            settings = settings.model_copy(update={"nlu_first_stage": args.first_stage})
+            stage = make_stage(settings, metas.append, kind=args.first_stage)
             llm = FirstStageClient(llm, StageRecorder(stage))
     results = []
     try:
@@ -227,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--providers", type=Path, default=None)
     ap.add_argument("--profile", default="demo")
     ap.add_argument("--script", default=None)
-    ap.add_argument("--first-stage", choices=("off", "jev"), default="off")
+    ap.add_argument("--first-stage", choices=("off", "jev", "semantic_jev"), default="off")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args(argv)
     if args.nlu != "oracle" and args.providers is None:

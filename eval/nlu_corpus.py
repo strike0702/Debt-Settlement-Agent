@@ -67,9 +67,10 @@ CLI: ``python -m eval.nlu_corpus --label BEFORE [--profile demo] [--corpus PATH]
 [--providers PATH] [--no-repair-stance] [--from-records PATH [--rescore-guards]]
 [--rules-only] [--amount-view] [--allow-mixed-models] [--with-context]``. ``--rules-only`` and
 ``--amount-view`` make no LLM call: see ``rules_only_records`` and
-``amount_view``. ``--first-stage jev`` (Phase 75) asks a decision model before the
-``nlu`` model (``eval.first_stage``): each record keeps its answers and gate reason,
-``usage.latency_ms`` is both calls together, and ``usage.jev_*`` is its own share.
+``amount_view``. ``--first-stage jev | semantic_jev`` (Phases 75, 75b) asks a decision
+model before the ``nlu`` model (``eval.first_stage``): each record keeps its answers and
+gate reason, ``usage.latency_ms`` is both calls together, ``usage.jev_*`` is its own
+share, and ``wall_ms`` times all of ``analyze``.
 """
 
 from __future__ import annotations
@@ -83,6 +84,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import time
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -216,6 +218,7 @@ def line_call_context(line: dict[str, Any]) -> CallContext:
     ctx = dict(_ALIAS_CONTEXT.get(line.get("agent", "default"), {}))
     if line.get("pending"):
         ctx |= {"awaiting": "readback", "awaiting_field": line["pending"]}
+    ctx |= line.get("call_state", {})  # a state no alias has (a closing call, an open list)
     return CallContext(**ctx)
 
 
@@ -805,7 +808,7 @@ async def run_corpus(
     else:
         llm.on_call = hook
     recorder = _NluReplyRecorder(llm)
-    stage = make_stage(settings, hook) if first_stage == "jev" else None
+    stage = make_stage(settings, hook, kind=first_stage) if first_stage != "off" else None
     stage_rec = StageRecorder(stage) if stage is not None else None
     if stage_rec is not None:
         recorder.first_stage = stage_rec  # where ``analyze`` looks for it
@@ -843,6 +846,7 @@ async def run_corpus(
             },
         }
         recorder.context[tid] = context
+        started = time.perf_counter()
         try:
             with llm_call_scope(f"corpus:{line['id']}"):
                 out = await analyze(
@@ -855,6 +859,7 @@ async def run_corpus(
             kind = "" if isinstance(e, LLMUnavailable) else f"{type(e).__name__}: "
             rec["error"] = (kind + str(e))[:200]
             return rec
+        wall_ms = round((time.perf_counter() - started) * 1000, 1)
         reply = recorder.last.pop(tid, None)
         staged = stage_rec.take() if stage_rec is not None else None
         # The verified acts' trace label is the one scored (no flat-reply replay).
@@ -878,6 +883,7 @@ async def run_corpus(
         rec["expected"]["acts"] = act_set(line.get("acts", []))
         rec["predicted"]["acts"] = act_set(out.model_acts)
         rec["usage"] = line_usage.get(line["id"])
+        rec["wall_ms"] = wall_ms  # all of ``analyze``: local work and every call
         rec["has_terms"] = has_terms(out)
         rec["stance_rule"] = rule
         rec["stance_source"] = source
@@ -994,7 +1000,7 @@ def main(argv: list[str] | None = None) -> int:
         "--with-context", action="store_true",
         help="add each line's `context` turns to the NLU prompt (eval only; not shipped)",
     )
-    ap.add_argument("--first-stage", choices=("off", "jev"), default="off",
+    ap.add_argument("--first-stage", choices=("off", "jev", "semantic_jev"), default="off",
                     help="ask a decision model first (paid, eval only; needs TYPESAFE_API_KEY)")
     ap.add_argument("--no-cache", action="store_true",
                     help="every call live (latency comparison)")

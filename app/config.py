@@ -118,9 +118,10 @@ class Settings(BaseSettings):
     # NLG context). Independent of ``nlg_h3``; when both are on, H3 renders.
     nlg_ack: bool = True
     nlu_mode: str = "llm"
-    # Eval only (Phase 75): ``jev`` asks a decision model first and falls back to
-    # the ``nlu`` model. Needs a client carrying ``first_stage``; no profile sets it.
-    nlu_first_stage: Literal["off", "jev"] = "off"
+    # Eval only (Phases 75, 75b): ask a decision model first and fall back to the ``nlu``
+    # model. ``semantic_jev`` first narrows the question to a few acts with a local
+    # embedding model. Needs a client carrying ``first_stage``; no profile sets it.
+    nlu_first_stage: Literal["off", "jev", "semantic_jev"] = "off"
     # Per-request LLM timeouts (s). A timeout fails over to the next route target.
     llm_timeout_nlu_s: float = 6.0
     llm_timeout_nlg_s: float = 4.0

@@ -9,8 +9,9 @@ present, and code (not Jev) supplies the only number in the line. Rules, rule
 lists and lines with no act always go to the ``nlu`` model, as does any error.
 
 ``llm_call.analyze`` calls this only when ``Settings.nlu_first_stage`` is
-``jev``, and verifies a gated act exactly like a model act. The API is not a
-chat model, so it does not go through ``app.llm.client``; it uses the same
+``jev``, and verifies a gated act exactly like a model act. ``semantic_stage``
+(Phase 75b) reuses the HTTP call, budget, detail questions and request shape.
+The API is not a chat model, so it does not go through ``app.llm.client``; it uses the same
 ``DailyBudget`` and ``on_call`` audit hook (event ``decision_call``). API facts
 and the A/B result: ``docs/eval/jev_20261212/``.
 """
@@ -249,12 +250,15 @@ class GateResult:
 
     acts: ActList | None
     reason: str
-    answers: Answers | None = None
+    answers: Any = None  # the stage's parsed answers (``Answers`` or ``ChoiceAnswers``)
     usage: dict[str, int] = field(default_factory=dict)
+    trace: dict[str, Any] = field(default_factory=dict)  # eval records only
 
 
-def build_request(utterance: str, last_agent_line: str, context: CallContext) -> dict[str, Any]:
-    """The JSON body for one rep line: the line, our last line and the PUBLIC call context."""
+def request_body(
+    utterance: str, last_agent_line: str, context: CallContext, questions: dict[str, Any]
+) -> dict[str, Any]:
+    """A request about one rep line: the line, our last line and the PUBLIC call context."""
     return {
         "model": MODEL,
         "state": {
@@ -262,8 +266,14 @@ def build_request(utterance: str, last_agent_line: str, context: CallContext) ->
             "rep_line": utterance,
             "call_state": json.loads(context.prompt_json()),
         },
-        "questions": {**ACT_QUESTIONS, **DETAIL_QUESTIONS},
+        "questions": questions,
     }
+
+
+def build_request(utterance: str, last_agent_line: str, context: CallContext) -> dict[str, Any]:
+    """The Phase 75 body: every act type and every detail, for one rep line."""
+    questions = {**ACT_QUESTIONS, **DETAIL_QUESTIONS}
+    return request_body(utterance, last_agent_line, context, questions)
 
 
 def _price_fields(tokens: list[NumberToken]) -> dict[str, Any] | None:
@@ -370,22 +380,33 @@ class DecisionStage:
     ) -> GateResult:
         """Ask Jev about one line and gate its answers; never raises on an API problem."""
         body = build_request(utterance, last_agent_line, context)
+        answers, usage, failed = await self._ask(body, Answers.parse)
+        if answers is None:
+            return GateResult(None, failed)
+        result = gate(answers, utterance, context, self.thresholds, ref=ref)
+        result.usage = usage
+        return result
+
+    async def _ask[T](
+        self, body: dict[str, Any], parse: Callable[[Mapping[str, Any]], T]
+    ) -> tuple[T | None, dict[str, int], str]:
+        """One budgeted, audited call: ``(parsed reply, usage, "")`` or ``(None, {}, reason)``."""
         # About 4 characters a token; held before the call, settled to real usage after.
         estimate = len(json.dumps(body)) // 4
         hold = self.budget.reserve(PRICE.cost_micros(estimate, 0))
         if hold is None:
             await self._emit(error="budget exhausted", latency_ms=0)
-            return GateResult(None, "budget_exhausted")
+            return None, {}, "budget_exhausted"
         start = time.perf_counter()
         tokens = estimate
         error: str | None = None
-        answers: Answers | None = None
+        answers: T | None = None
         try:
             resp = await self._http.post(API_URL, json=body)
             resp.raise_for_status()
             data = resp.json()
             tokens = int(data["usage"]["input_tokens"])
-            answers = Answers.parse(data)
+            answers = parse(data)
         except httpx.HTTPStatusError as e:
             error, tokens = f"http {e.response.status_code}", 0
         except httpx.HTTPError as e:  # may have been billed: keep the estimate
@@ -396,10 +417,8 @@ class DecisionStage:
         self.budget.settle(hold, PRICE, tokens, 0)
         await self._emit(error=error, latency_ms=latency_ms, prompt_tokens=tokens)
         if answers is None:
-            return GateResult(None, "decision_error")
-        result = gate(answers, utterance, context, self.thresholds, ref=ref)
-        result.usage = {"latency_ms": round(latency_ms), "prompt": tokens}
-        return result
+            return None, {}, "decision_error"
+        return answers, {"latency_ms": round(latency_ms), "prompt": tokens}, ""
 
     async def _emit(self, **meta: Any) -> None:
         if self.on_call is None:

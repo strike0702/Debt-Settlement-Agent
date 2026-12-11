@@ -20,7 +20,8 @@ belief: the orchestrator does that via ``BeliefState.observe``.
 Modules: ``models`` (result types), ``quotes`` (quote / value primitives),
 ``parse`` (tier shape), ``fast_paths``, ``cues``, ``verify``, ``amounts``,
 ``context`` (PUBLIC call state), ``acts`` (parse and verify acts),
-``llm_call``, ``decision_stage`` (eval-only first stage, off by default).
+``llm_call``; ``decision_stage``, ``semantic`` and ``semantic_stage`` (eval-only
+first stages, off by default).
 This package re-exports every public name (``__all__``), so
 ``from app.agent.nlu import X`` works for all of them.
 """

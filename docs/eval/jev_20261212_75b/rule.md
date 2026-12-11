@@ -27,3 +27,14 @@ Even on a pass, nothing is enabled on any profile; the user decides.
 - One run per arm. The examples, the wording and the thresholds are tuned on the main corpus only,
   then committed before the held-out and scripted runs.
 - "Semantic only" is a report row and cannot be recommended in this phase.
+
+## Frozen after tuning on the main corpus, before the held-out and scripted runs
+
+- Examples: `config/nlu_exemplars.yaml`. Wording: `OPTIONS` in `app/agent/nlu/semantic_stage.py`.
+- `ChoiceThresholds`: k 4, clear 0.70, strict 0.90, fit 0.40, fit_strict 0.60, skip_margin 0.02,
+  min_price_bp 1000. "Semantic only" row: similarity 0.80, margin 0.08.
+- How `clear` was chosen: at every setting tried, Jev misread no more of the decided lines than Haiku
+  did on the same lines (Phase 75's Haiku run). 0.70 decides 101 of the 200 lines, with two misreads
+  Haiku does not make (c10, c15) against four only Haiku makes. 0.85 would have none of its own but
+  decides 91. 101 of 200 is just over half, so the main-corpus median (criterion d) sits on an edge:
+  a few lines either way decide it. The held-out set is the fairer test of d.

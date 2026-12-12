@@ -5,7 +5,8 @@ A ``Haggle`` is a per-scenario knob next to the persona: the persona decides
 haggle style decides how the rep answers a price counter. ``CreditorPolicy``
 reads it in ``_on_counter`` / ``_ask_settlement_reply``; ``sim.scenarios``
 assigns it in ``generate`` from its own RNG, so the main sampler's draws (and
-every scenario's client and rules) stay as they were.
+every scenario's client and rules) stay as they were. ``pick_haggle`` draws a
+style by weight; ``haggle_for`` draws the knobs of a given style.
 
 Styles:
 - ``easy`` (the original, simplest rep): accepts any counter at or above its floor,
@@ -19,6 +20,11 @@ Styles:
   not name a number at all, so the agent's repeated-question guard hands off;
   ``"counter"`` (other personas) names one, then answers every counter with no
   number and no stance, so the no-progress guard hands off.
+- ``bluffer``: answers the first counter by restating its number as a firm
+  "minimum" (firm in the ground-truth acts too), whatever the counter was.
+  The next counter gets a concession, and from there it is a holder. Never
+  drawn by weight, so existing scenario sets keep their draws: ask for it with
+  ``sim.scenarios.generate(n, seed, style="bluffer")``.
 
 Hidden limits never loosen: every style accepts only at or above the floor,
 so ``zopa`` / ``stratum`` labels stay valid. Does not import ``app.agent``.
@@ -30,7 +36,7 @@ from dataclasses import dataclass
 from random import Random
 from typing import Literal
 
-HaggleStyle = Literal["easy", "holder", "stepper", "staller"]
+HaggleStyle = Literal["easy", "holder", "stepper", "staller", "bluffer"]
 StallOn = Literal["ask", "counter"]
 
 # The easy rep's fixed concession per counter.
@@ -47,6 +53,11 @@ class Haggle:
     # Concession sizes in bp, used in order and cycled.
     steps_bp: tuple[int, ...] = (EASY_STEP_BP,)
     stall_on: StallOn | None = None
+
+    @property
+    def bluffs(self) -> bool:
+        """The first counter gets a firm "minimum" that is not the real floor."""
+        return self.style == "bluffer"
 
 
 EASY = Haggle()
@@ -74,9 +85,14 @@ def pick_haggle(rng: Random, *, stratum: str, persona: str) -> Haggle:
         if roll < acc:
             style = name
             break
-    if style == "holder":
+    return haggle_for(style, rng, persona=persona)
+
+
+def haggle_for(style: HaggleStyle, rng: Random, *, persona: str) -> Haggle:
+    """Draw the knobs of ``style`` from ``rng``."""
+    if style in ("holder", "bluffer"):
         return Haggle(
-            style="holder",
+            style=style,
             hold_turns=rng.choice((1, 2)),
             steps_bp=tuple(rng.choice((300, 400, 500, 700, 900)) for _ in range(3)),
         )

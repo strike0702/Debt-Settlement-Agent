@@ -487,6 +487,24 @@ as the fallback. The main-corpus median also rests on two lines. Nothing is enab
 `NLU_FIRST_STAGE` stays `off` ([report](../eval/jev_20261212_75b/summary.md)). Adoption is open: the
 user decides.
 
+## D30. Negotiation strategy picks, judged by an offline strategy eval (2026-12-12)
+
+**Question.** A live call where the rep said "minimum seventy five" made the agent hand off at once.
+Which ideas in [`strategy_ideas.md`](../strategy_ideas.md) do we build, and how do we know they help?
+
+**Decision (user).** Build #1+#12 (warn once, hand off on the repeat), #11 (label the last offer), #8
+(round numbers), #15 (strategy eval), #3 (trade terms when stuck), #5/#7 (shrinking steps, anchor), #9/#10
+(reasons) and #13 (conditional offers), in the order of [`plan.md`](../plan.md). **#2 is rejected: we never
+offer above the accept line** (75% of the client's max), because the client would pay more.
+#4 and #14 were not offered this round.
+
+**How changes are judged.** Phases 79 and 80 run `eval.strategy_report` against the Phase 78 baseline
+([report](../eval/strategy_20261212/summary.md)) under the adoption rule in `plan.md`, written before any
+run. A change that fails stays behind a config flag, with the result recorded as it is.
+
+**Evidence.** In the baseline, 115 of 200 bluffing reps (57.5%) end in an `above_accept_line` handoff.
+All 115 would have taken a number at or below the line.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

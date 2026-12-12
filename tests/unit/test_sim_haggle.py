@@ -12,7 +12,7 @@ from app.domain.facts import Fact
 from app.domain.negotiation import accept_line_bp
 from sim.creditor import _LINES, CreditorPolicy
 from sim.haggle import EASY, Haggle
-from sim.scenarios import Scenario, apply_haggle, generate_one
+from sim.scenarios import Scenario, apply_haggle, generate, generate_one
 from tests.seed7 import easy_slot, slot
 
 
@@ -60,6 +60,29 @@ async def test_holder_holds_then_steps_then_is_firm_at_floor() -> None:
     got2 = await _asks(rep2, [4000, 4000, 5000])
     # 70 → 61 → floor 60 (firm), then restated firmly.
     assert got2 == [("reject", 61.0, False), ("reject", 60.0, True), ("reject", 60.0, True)]
+
+
+async def test_bluffer_is_firm_first_then_concedes_to_its_floor() -> None:
+    rep = CreditorPolicy(_scenario(Haggle("bluffer", hold_turns=1, steps_bp=(700, 500))))
+    # The bluff comes even over a counter above the floor (60).
+    assert await _asks(rep, [6500, 4000, 4000, 4000, 4000, 5900, 6000]) == [
+        ("reject", 70.0, True),  # "minimum 70"
+        ("reject", 63.0, False),  # concedes at once
+        ("reject", 63.0, False),  # then a holder: hold, step
+        ("reject", 60.0, True),  # the real floor
+        ("reject", 60.0, True),
+        ("reject", 60.0, True),
+        ("accept", None, False),
+    ]
+
+
+def test_style_option_gives_only_that_style_with_valid_deals() -> None:
+    scs = generate(12, 7, style="bluffer")
+    assert scs == generate(12, 7, style="bluffer") and len({s.id for s in scs}) == 12
+    for sc in scs:
+        assert sc.true_max_bp is not None
+        assert sc.haggle.style == "bluffer" and sc.zopa and not sc.should_escalate
+        assert sc.floor_bp <= accept_line_bp(sc.true_max_bp) and sc.opening_ask_bp > sc.floor_bp
 
 
 async def test_haggler_accepts_only_at_or_above_floor() -> None:

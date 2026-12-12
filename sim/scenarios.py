@@ -18,6 +18,12 @@ deal moves its floor to 80–92% of min(opening ask, accept line), i.e.
 between the agent's first counter (70% of that) and the line; a holder /
 stepper no-fix call opens 10–25 points above its floor. Labels are
 recomputed and must not change stratum (``apply_haggle``).
+
+``generate(n, seed, style=...)`` is the opt-in set for ``eval.strategy_report``:
+``n`` calls of one haggle style, all in the deal stratum (a deal is possible)
+and none pressuring (those hand off before any price talk). It is the only way
+to get a ``bluffer``; without ``style`` nothing changes. A bluffer opens 10-25
+points above its floor, so its false "minimum" is often above the accept line.
 """
 
 from __future__ import annotations
@@ -38,7 +44,7 @@ from feasibility.models import (
     add_months,
     end_of_month,
 )
-from sim.haggle import EASY, Haggle, pick_haggle
+from sim.haggle import EASY, Haggle, HaggleStyle, haggle_for, pick_haggle
 from sim.personas import PERSONAS, PersonaName
 
 Stratum = Literal["deal", "rescue", "no_fix"]
@@ -462,8 +468,39 @@ def generate_one(persona: PersonaName, stratum: Stratum, seed: int) -> Scenario:
     )
 
 
-def generate(n: int, seed: int) -> list[Scenario]:
+_STYLE_PERSONAS: tuple[PersonaName, ...] = ("flexible", "contradictory")
+_STYLE_MAX_TRIES = 50
+
+
+def _generate_style(n: int, seed: int, style: HaggleStyle) -> list[Scenario]:
+    """``n`` deal-stratum calls of one haggle style (``generate`` with ``style``).
+
+    Slot ``i`` draws from its own RNG, the same for every style, so the styles
+    negotiate over the same clients except where a slot needed a redraw
+    (``apply_haggle`` could not fit the style to it).
+    """
+    out: list[Scenario] = []
+    for i in range(n):
+        rng = Random(f"style:{seed}:{i}")
+        persona = _STYLE_PERSONAS[i % len(_STYLE_PERSONAS)]
+        for _ in range(_STYLE_MAX_TRIES):
+            sc = generate_one(persona, "deal", seed=rng.randint(0, 2**31 - 1))
+            sid = f"s{seed:04d}_{style}_{i:03d}_{persona}"
+            sc = replace(sc, id=sid, call=replace(sc.call, id=sid))
+            sc = apply_haggle(sc, seed=seed, index=i, style=style)
+            if sc.haggle.style == style:
+                out.append(sc)
+                break
+        else:
+            raise RuntimeError(f"no deal scenario fits style={style!r} seed={seed} slot={i}")
+    return out
+
+
+def generate(n: int, seed: int, *, style: HaggleStyle | None = None) -> list[Scenario]:
     """Build ``n`` scenarios deterministically for ``seed``, strata balanced.
+
+    With ``style``: ``n`` possible deals, all with that haggle style (module
+    docstring).
 
     Allocation: fill strata in order; personas cycle. Each slot uses an
     independent sub-seed from the master RNG so earlier strata cannot starve
@@ -471,6 +508,8 @@ def generate(n: int, seed: int) -> list[Scenario]:
     """
     if n <= 0:
         return []
+    if style is not None:
+        return _generate_style(n, seed, style)
     rng = Random(seed)
     targets = balanced_quota(n)
 
@@ -526,8 +565,16 @@ _HAGGLE_FLOOR_HI_BP = 9200
 _HAGGLE_MIN_ROOM_BP = 600
 
 
-def apply_haggle(sc: Scenario, *, seed: int, index: int) -> Scenario:
+# How far above its floor a haggler opens when the ask is reshaped from the floor.
+_HAGGLE_OPEN_ROOM_BP = (1000, 1500, 2000, 2500)
+
+
+def apply_haggle(
+    sc: Scenario, *, seed: int, index: int, style: HaggleStyle | None = None
+) -> Scenario:
     """Give ``generate(…, seed)[index]`` its haggle style, reshaping floor / ask to fit.
+
+    ``style`` forces one (its knobs are still drawn); default: drawn by weight.
 
     Deterministic per (seed, index) and independent of the main sampler. Falls
     back to ``EASY`` (scenario unchanged) when the style cannot apply: an
@@ -535,7 +582,11 @@ def apply_haggle(sc: Scenario, *, seed: int, index: int) -> Scenario:
     would change the stratum.
     """
     rng = Random(f"haggle:{seed}:{index}")
-    haggle = pick_haggle(rng, stratum=sc.stratum, persona=sc.persona)
+    haggle = (
+        pick_haggle(rng, stratum=sc.stratum, persona=sc.persona)
+        if style is None
+        else haggle_for(style, rng, persona=sc.persona)
+    )
     if haggle.style == "easy" or sc.true_max_bp is None:
         return sc
     if haggle.style == "staller":
@@ -550,10 +601,12 @@ def apply_haggle(sc: Scenario, *, seed: int, index: int) -> Scenario:
         if not band:
             return sc
         floor = rng.choice(band)
-        if opening - floor < _HAGGLE_MIN_ROOM_BP:
+        if haggle.bluffs:
+            opening = min(8500, floor + rng.choice(_HAGGLE_OPEN_ROOM_BP))
+        elif opening - floor < _HAGGLE_MIN_ROOM_BP:
             opening = min(8500, floor + 2 * _HAGGLE_MIN_ROOM_BP)
     else:
-        opening = min(8500, floor + rng.choice((1000, 1500, 2000, 2500)))
+        opening = min(8500, floor + rng.choice(_HAGGLE_OPEN_ROOM_BP))
     if opening <= floor:
         return sc
     true_max, feasible, zopa, rescue_ok, should_esc, stratum = _classify(

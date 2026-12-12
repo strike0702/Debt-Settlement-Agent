@@ -40,6 +40,7 @@ from app.agent.nlu.context import CallContext
 from app.agent.nlu.cues import (
     _INJECTION_RE,
     _REVISION_RE,
+    filler_accept,
     repair_acts,
     repair_stance,
     repair_wants_to_end,
@@ -329,7 +330,8 @@ def verify_acts(
 ) -> VerifiedAnalysis:
     """Model or oracle acts → ``VerifiedAnalysis``: checked content plus repaired acts.
 
-    1. Acts whose quote is not in the line are dropped (model acts only).
+    1. Acts whose quote is not in the line, and an accept that rests only on a
+       filler ("yeah") in a long line, are dropped (model acts only).
     2. Rules and price go through ``verify.post_verify`` (quote / number /
        range checks); tier ``rule_item``s are re-read from the rep's words
        and must be contiguous within the line.
@@ -369,6 +371,17 @@ def verify_acts(
             _log("nlu_act_rejected_quote", {"type": act.type, "quote": act.quote})
             dropped.append(
                 DroppedTerm(field=act.type, reason="act_rejected_quote", quote=act.quote)
+            )
+            continue
+        if (
+            not oracle
+            and isinstance(act, RespondToOfferAct)
+            and act.response == "accept"
+            and filler_accept(act.quote, utterance)
+        ):
+            _log("nlu_act_rejected_filler", {"type": act.type, "quote": act.quote})
+            dropped.append(
+                DroppedTerm(field=act.type, reason="act_rejected_filler", quote=act.quote)
             )
             continue
         kept.append(act)
@@ -453,6 +466,20 @@ def verify_acts(
         collecting=ctx.collecting is not None,
         model_ended=any(isinstance(a, EndCallAct) for a in kept),
     )
+    if (
+        readback_field is not None
+        and not has_terms
+        and any(a.type == "respond_to_offer" and a.response == "accept" for a in repaired)
+        and not any(a.type == "readback_reply" for a in repaired)
+    ):
+        # "Yes, that works for us." to a read-back: the yes is about the value we
+        # read back. Without the reply the same read-back is asked until hand-off.
+        repaired.append(
+            ReadbackReplyAct(
+                type="readback_reply", response="confirm", quote=utterance.strip()[:300]
+            )
+        )
+        _log("nlu_accept_answers_readback", {"field": readback_field})
     if levels is not None:
         # A count of payment levels is the level limit itself, read by code.
         terms.append(

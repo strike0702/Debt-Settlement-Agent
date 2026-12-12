@@ -40,6 +40,7 @@ def apply_effects(session: CallSession, effects: list[Effect]) -> None:
             turn = data.get("turn")
             if turn is not None and int(turn) not in session.neg.counter_turns:
                 session.neg.counter_turns.append(int(turn))
+            session.neg.countered_since_confirm = True
         elif kind == "note_question":
             key = str(data["key"])
             session.neg.question_counts[key] = session.neg.question_counts.get(key, 0) + 1
@@ -64,6 +65,7 @@ def apply_effects(session: CallSession, effects: list[Effect]) -> None:
             else:
                 session.neg.last_confirm_key = (int(data["ask_bp"]),)
             session.neg.confirmed_bp = int(data["ask_bp"])
+            session.neg.countered_since_confirm = False
         elif kind == "note_confirm_accepted":
             session.neg.accepted_confirm_key = tuple(data["key"])
         elif kind == "inc_confirm_reject":

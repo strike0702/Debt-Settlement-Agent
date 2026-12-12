@@ -54,6 +54,9 @@ class NegotiationState:
     last_confirm_key: tuple[Any, ...] | None = None
     # Bp we last proposed in CONFIRM_SCHEDULE (may differ from ask_bp after counters).
     confirmed_bp: int | None = None
+    # A COUNTER was spoken after that CONFIRM: our last price is the counter again,
+    # not ``confirmed_bp``. False while the agreed price stands (``agreed_bp``).
+    countered_since_confirm: bool = False
     # Confirm key the rep accepted while a READ_BACK preempted the wrap.
     accepted_confirm_key: tuple[Any, ...] | None = None
     confirm_rejects: int = 0
@@ -112,6 +115,11 @@ class NegotiationState:
     # orchestrator when speech is heard, not through effects.
     last_move: Action | None = None
     repeat_streak: int = 0
+
+    @property
+    def agreed_bp(self) -> int | None:
+        """The CONFIRMed price while it still stands (no COUNTER spoken after it)."""
+        return None if self.countered_since_confirm else self.confirmed_bp
 
 
 def spoken_move(action: Action) -> Action:

@@ -122,14 +122,12 @@ def test_token_spans_point_at_the_text():
         assert text[t.start : t.end] == t.raw, f"{t}"
 
 
-@pytest.mark.xfail(strict=True, reason="BB-1: 45.5% said aloud is read as 5%")
 def test_spoken_decimal_percent_is_not_another_percent():
     # D14: the reader guards against misread amounts. 45.5% said aloud must never read as 5%.
     got = pairs("forty five point five percent")
     assert ("pct", 500) not in got, f"45.5% read as 5%: {got}"
 
 
-@pytest.mark.xfail(strict=True, reason="BB-1: 42.5% said aloud is read as 1%")
 def test_spoken_half_percent_is_not_one_percent():
     # D14 as above: "forty-two and a half percent" must not read as 1%
     got = pairs("forty-two and a half percent")

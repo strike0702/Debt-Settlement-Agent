@@ -5,9 +5,11 @@ below comes from calling the public functions or scripted calls through `run_bb.
 
 ## Findings
 
-Each has a strict `xfail` test that will fail the suite once the behaviour is fixed (remove the mark then).
+Each open finding has a strict `xfail` test that will fail the suite once the behaviour is fixed (remove the mark then).
 
 ### BB-5. A filler "yeah" inside a long refusal is kept as an acceptance (High)
+
+**Fixed** (2026-12-12): the implementation was updated; the xfail mark is removed.
 
 - **Spec:** README, "The model's reading is untrusted input": a short "yeah" only counts as acceptance when it is
   most of the line.
@@ -20,6 +22,8 @@ Each has a strict `xfail` test that will fail the suite once the behaviour is fi
 
 ### BB-1. Spoken decimal percentages are read as a different percentage (Med)
 
+**Fixed** (2026-12-12): the implementation was updated; the xfail mark is removed.
+
 - **Spec:** DECISIONS D14: every amount is confirmed against the rep's own words, to guard against misread numbers.
   ADR 6: `post_verify` never lets a wrong number through.
 - **What happens:** `extract_tokens("forty five point five percent")` gives count 45 and **5%**;
@@ -31,6 +35,8 @@ Each has a strict `xfail` test that will fail the suite once the behaviour is fi
   `test_nlu_verify.py::test_misread_decimal_percent_is_not_confirmed`
 
 ### BB-4. "One more time, please?" is not taken as a repeat request (Med)
+
+**Fixed** (2026-12-12): the implementation was updated; the xfail mark is removed.
 
 - **Spec:** DECISIONS D24: a `repeat_request` says the last move again. It was added because the agent asked a rep
   who had not heard it to "say it another way".

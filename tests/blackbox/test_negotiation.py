@@ -174,7 +174,6 @@ def test_repeat_phrases_resay_the_offer(line):
     )
 
 
-@pytest.mark.xfail(strict=True, reason="BB-4: one more time is not taken as a repeat request")
 def test_one_more_time_is_a_repeat_request():
     # D24 was decided because the agent asked a rep who had not heard it to say it another way
     move = play("easy_deal", RULES, ask(70), repeat("One more time, please?"))[-1]

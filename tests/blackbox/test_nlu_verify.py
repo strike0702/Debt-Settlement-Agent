@@ -52,7 +52,6 @@ def test_quote_that_is_not_in_the_line_drops_the_act():
     assert turn.ask_pct is None, f"{turn}"
 
 
-@pytest.mark.xfail(strict=True, reason="BB-1: a 5% reading of 45.5% is confirmed")
 def test_misread_decimal_percent_is_not_confirmed():
     # ADR 6 as above: the rep said 45.5%, so a model reading of 5% must not be verified
     turn = read(
@@ -154,7 +153,6 @@ def test_short_yeah_accepts_when_it_is_the_line():
     ).accepts
 
 
-@pytest.mark.xfail(strict=True, reason="BB-5: a filler yeah in a long refusal is kept as an accept")
 def test_short_yeah_in_a_long_line_is_not_acceptance():
     # README: a short "yeah" only counts as acceptance when it is most of the line
     line = "Yeah, I hear you, but my manager wants to see a lot more than that on this account."

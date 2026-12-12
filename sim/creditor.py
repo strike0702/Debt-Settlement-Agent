@@ -21,7 +21,8 @@ rejected; anything inside the truth is accepted and becomes an agreed term
 never loosen, so scenario labels (zopa / stratum) stay valid.
 
 Price counters follow the scenario's haggle style (``sim.haggle``: easy,
-holder, stepper, staller). Every style accepts only at or above the floor.
+holder, stepper, staller, bluffer). Every style accepts only at or above the
+floor.
 
 Lines: each template has a few plain variants (``_LINES``), picked
 by ``Random(f"lines:{scenario.id}")`` so a scenario always speaks the same
@@ -194,6 +195,11 @@ _LINES: dict[str, tuple[str, ...]] = {
         "That's too low. We're still at {p}.",
         "We can't move on that yet. Still {p}.",
     ),
+    "bluff": (
+        "That's too low. {p} is our minimum.",
+        "We can't do that. The minimum is {p}.",
+        "Minimum {p}.",
+    ),
     "stall_ask": (
         "I'd have to check with my supervisor before I give you a number.",
         "I don't have a figure for you yet.",
@@ -323,6 +329,8 @@ class CreditorPolicy:
     _holds_left: int = field(default=0, init=False)
     _step_i: int = field(default=0, init=False)
     _firm: bool = field(default=False, init=False)
+    # Bluffer: the false "minimum" is still to come.
+    _bluff_left: bool = field(default=False, init=False)
     _lines: Random = field(init=False)
     # LLM rewrites tried, and drafts spoken instead by reason (eval reporting).
     rewrite_attempts: int = field(default=0, init=False)
@@ -336,7 +344,9 @@ class CreditorPolicy:
             bank_fee_cents=self.scenario.call.bank_fee_cents,
         )
         self.current_ask_bp = self.scenario.opening_ask_bp
-        self._holds_left = self.scenario.haggle.hold_turns
+        self._bluff_left = self.scenario.haggle.bluffs
+        # A bluffer concedes right after its bluff; its holds start after that step.
+        self._holds_left = 0 if self._bluff_left else self.scenario.haggle.hold_turns
         self._lines = Random(f"lines:{self.scenario.id}")
 
     @property
@@ -683,7 +693,7 @@ class CreditorPolicy:
         return None
 
     def _price_reply(self, key: str, *, firm: bool = False) -> CreditorReply:
-        """Reject our counter, stating the current ask (``key``: concede / hold / floor)."""
+        """Reject our counter, stating the current ask (``key``: concede / hold / floor / bluff)."""
         spoken = render_pct(self.current_ask_bp)
         text = self._say(key, p=spoken)
         return CreditorReply(
@@ -709,6 +719,10 @@ class CreditorPolicy:
             # Staller: no number, no stance, never accepts (loop guard territory).
             text = self._say("stall_counter")
             return CreditorReply(text=text, analysis=_acts(StallAct(type="stall", quote=text)))
+        if self._bluff_left:
+            # Bluffer: a firm "minimum" first, even over a counter it could take.
+            self._bluff_left = False
+            return self._price_reply("bluff", firm=True)
         if bp >= floor:
             text = self._say("accept_counter", p=render_pct(bp))
             return CreditorReply(text=text, analysis=_acts(_respond("accept", text)))

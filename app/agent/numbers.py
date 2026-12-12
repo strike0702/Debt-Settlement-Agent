@@ -201,8 +201,24 @@ class NumberToken:
 
 
 # "hold on one second", "give me a sec": durations of a pause, never figures.
+# "One more time" asks for a repeat; its "one" is not a figure either.
 _TIME_PHRASE_RE = re.compile(
-    r"\b(?:one|a|just a|half a)\s+(?:second|sec|moment|minute|min)\b", re.IGNORECASE
+    r"\b(?:(?:one|a|just a|half a)\s+(?:second|sec|moment|minute|min)"
+    r"|one\s+(?:more|last)\s+time)\b",
+    re.IGNORECASE,
+)
+
+# Spoken decimal percent: "forty five point five percent", "42 and a half percent".
+# One figure: read before any pass can claim its tail as "5%" or "1%".
+_CARDINAL = "(?:" + "|".join([*_ONES, *_TENS, *_SCALES]) + ")"
+_DECIMAL_WORD = "(?:oh|" + "|".join([*_ONES, *_TENS]) + ")"
+_FRACTION_HUNDREDTHS = {"half": 50, "quarter": 25, "quarters": 75}
+_SPOKEN_PCT_RE = re.compile(
+    rf"\b(?P<whole>\d+|(?:a\s+)?{_CARDINAL}(?:[\s-]+(?:and\s+)?{_CARDINAL})*)[\s-]+"
+    rf"(?:point[\s-]+(?P<dec>\d+|{_DECIMAL_WORD}(?:[\s-]+{_DECIMAL_WORD})*)"
+    r"|and[\s-]+(?:(?:a|one)[\s-]+(?P<one>half|quarter)|three[\s-]+(?P<three>quarters)))"
+    r"\s*(?:percent\b|%)",
+    re.IGNORECASE,
 )
 
 
@@ -315,6 +331,26 @@ def _parse_pct_raw(raw: str) -> int:
     return int(Decimal(s) * 100)
 
 
+def _parse_spoken_pct(m: re.Match[str]) -> int | None:
+    """Basis points of a ``_SPOKEN_PCT_RE`` match, or None when its whole part is no number."""
+    whole_raw = m.group("whole")
+    whole = int(whole_raw) if whole_raw.isdigit() else words_to_number(whole_raw)
+    if whole is None:
+        return None
+    if m.group("dec") is None:
+        return whole * 100 + _FRACTION_HUNDREDTHS[(m.group("one") or m.group("three")).lower()]
+    digits = ""
+    words = re.split(r"[\s-]+", m.group("dec").lower())
+    for k, word in enumerate(words):
+        if word in _TENS:
+            # "point twenty five" is .25, "point twenty" is .20.
+            tens = str(_TENS[word])
+            digits += tens[0] if 1 <= _ONES.get("".join(words[k + 1 : k + 2]), 0) <= 9 else tens
+        else:
+            digits += "0" if word == "oh" else str(_ONES.get(word, word))
+    return whole * 100 + int(digits.ljust(2, "0")[:2])
+
+
 def _parse_abbrev(raw: str) -> tuple[TokenKind, int]:
     """``2.5k`` / ``10K`` / ``1.2m`` → money cents (k=thousand, m=million dollars)."""
     from decimal import Decimal
@@ -374,7 +410,11 @@ def extract_tokens(text: str, *, ref: date | None = None) -> list[NumberToken]:
         kind, value = _parse_abbrev(m.group(0))
         add(kind, value, m.group(0), m.start(), m.end())
 
-    # 2. Percentages
+    # 2. Percentages; a spoken decimal first, so its tail is never read alone.
+    for m in _SPOKEN_PCT_RE.finditer(text):
+        bp = _parse_spoken_pct(m)
+        if bp is not None:
+            add("pct", bp, m.group(0), m.start(), m.end())
     for m in _PCT_RE.finditer(text):
         add("pct", _parse_pct_raw(m.group(0)), m.group(0), m.start(), m.end())
 

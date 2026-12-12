@@ -45,6 +45,8 @@ list in one move). Conflicts, written once:
   drops the ``end_call``; ``_read_rule_replies`` keeps the rule after the sweep);
 - an accept that restates a different number is that number, not a yes
   (CONFIRM wraps only on an accept with no new price);
+- a yes to a read-back answers the read-back, not the price: terms revised
+  after a CONFIRM are confirmed again at the agreed price (``_keep_agreed_price``);
 - two prices in one line: the later one (a self-correction);
 - ``unclear`` with any other surviving act is dropped by the NLU;
 - a repeat request beside a content or safety act is ignored: that act decides.
@@ -838,10 +840,16 @@ def _propose_wrap(t: _Turn) -> Action:
     )
 
 
+def _answers_readback(t: _Turn) -> bool:
+    """This line answers our read-back, so a yes in it is about the term, not the price."""
+    return t.turn.readback is not None and t.ctx.awaiting == "readback"
+
+
 def _decide_confirm(t: _Turn) -> Action | None:
     """CONFIRM-phase accept of the unchanged schedule on the table → PROPOSE_WRAP.
 
-    Not a wrap: a read-back reply, a restated different % (a correction), a
+    Not a wrap: a read-back reply (even one that also reads as an accept: that
+    yes was about the term), a restated different % (a correction), a
     yes to a pending term alt, or a fingerprint that changed since CONFIRM.
     Exception: a confirmed READ_BACK after an accept it preempted
     (``accepted_confirm_key``) wraps if the fingerprint is unchanged, else
@@ -873,7 +881,7 @@ def _decide_confirm(t: _Turn) -> Action | None:
                 required=_confirm_required(t.confirm_facts),
                 reason="terms_revised",
             )
-    if not tu.accepts or t.accepted_term_alt:
+    if not tu.accepts or t.accepted_term_alt or _answers_readback(t):
         return None
     if tu.ask_pct is not None and ask_pct_to_bp(tu.ask_pct) != neg.confirmed_bp:
         return None
@@ -915,6 +923,9 @@ def _decide_negotiate(t: _Turn) -> Action:
                 spoken_reason="This needs client approval for extra funds before we continue.",
             )
         return _handoff(t.effects, "infeasible")
+    agreed = _keep_agreed_price(t, afford)
+    if agreed is not None:
+        return agreed
     # A further non-price alt that can raise the ceiling beats a price counter.
     if ask_bp > afford.max_bp:
         alt = _term_alt_action(t)
@@ -952,9 +963,41 @@ def _term_alt_action(t: _Turn) -> Action | None:
 _REP_STATED = frozenset({TermStatus.KNOWN, TermStatus.TENTATIVE, TermStatus.CONTRADICTED})
 
 
+def _keep_agreed_price(t: _Turn, afford: Affordability) -> Action | None:
+    """Terms revised after a CONFIRM: confirm the new schedule at the agreed price.
+
+    The price was settled, so a term change does not reopen it, even when the
+    rep's older ask was higher (they took our counter). Falls through on a new
+    price, a reject, or an agreed price the revised terms can no longer fund.
+    """
+    tu, agreed = t.turn, t.neg.agreed_bp
+    if agreed is None or t.neg.last_confirm_key is None:
+        return None
+    if tu.ask_pct is not None or tu.rejects:
+        return None
+    if _confirm_key(t.belief, agreed) == t.neg.last_confirm_key:
+        return None
+    assert afford.max_bp is not None
+    if (
+        agreed > accept_line_bp(afford.max_bp, t.cfg.accept_line_pct_of_max_bp)
+        or agreed not in afford.feasible_bps
+    ):
+        return None
+    return _confirm_action(
+        ask_bp=agreed,
+        belief=t.belief,
+        confirm_facts=t.confirm_facts,
+        effects=t.effects,
+        required=_confirm_required(t.confirm_facts),
+        reason="terms_revised",
+    )
+
+
 def _confirm_accepted_counter(t: _Turn, ask_bp: int, afford: Affordability) -> Action | None:
     """Rep accepted one of our offers: confirm it, if still feasible and at or below the line.
 
+    The offer is the last price we spoke: the agreed price while it stands, else
+    the last counter (never an older counter below an agreed price).
     A restated % counts only when it is a number we offered; any other number
     is the rep's own ask and goes through the ladder (never accepted first:
     otherwise "OK, 100% of the balance" would read as accepting our offer). A yes to a term alt is
@@ -978,8 +1021,9 @@ def _confirm_accepted_counter(t: _Turn, ask_bp: int, afford: Affordability) -> A
         if stated in legal:
             bp = stated
     if bp is None and neg.counters_offered and not t.accepted_term_alt:
-        if neg.counters_offered[-1] in legal:
-            bp = neg.counters_offered[-1]
+        last = neg.agreed_bp if neg.agreed_bp is not None else neg.counters_offered[-1]
+        if last in legal:
+            bp = last
     if bp is None or (t.accepted_term_alt and bp < ask_bp):
         return None
     return _confirm_action(
@@ -1025,7 +1069,7 @@ def _reconfirm_on_table(t: _Turn, ask_bp: int, afford: Affordability) -> Action 
         return None
     if tu.rejects:
         return _stall_after_confirm(t)
-    if tu.accepts:
+    if tu.accepts and not _answers_readback(t):
         return _propose_wrap(t)
     soft = t.effects + [Effect(kind="inc_confirm_reject")]
     if neg.confirm_rejects + 1 >= t.cfg.max_counters:

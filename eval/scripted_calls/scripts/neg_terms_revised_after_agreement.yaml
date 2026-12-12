@@ -1,0 +1,27 @@
+# Phase 78b: a firm 65% is agreed, then the rep hedges a new first payment date and
+# says yes to its read-back. That yes is about the date: the agent must confirm the new
+# schedule at 65%, not at its own last counter (55%).
+name: neg_terms_revised_after_agreement
+scenario: haggling_rep
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{type: "state_rule", field: "max_payments", value: 8, quote: "eight payments"}, {type: "state_rule", field: "min_payment_cents", value: 10000, quote: "$100"}, {type: "state_rule", field: "payment_structure", value: "even", quote: "even payments"}]}
+    expect: {intent: ASK_SETTLEMENT}
+  - rep: "We need sixty five percent."
+    oracle: {acts: [{type: "price_ask", pct: 65, quote: "sixty five percent", firmness: "counter"}]}
+    expect: {intent: COUNTER, facts: {counter_pct: 4500}}
+  - rep: "Sixty five percent is our final number."
+    oracle: {acts: [{type: "price_ask", pct: 65, quote: "Sixty five percent", firmness: "final"}]}
+    expect: {intent: COUNTER, reason: final_counter, facts: {counter_pct: 5500}}
+  - rep: "Sixty five percent, I can't go lower."
+    oracle: {acts: [{type: "price_ask", pct: 65, quote: "Sixty five percent", firmness: "final"}]}
+    expect: {intent: CONFIRM_SCHEDULE, reason: rep_firm, facts: {settlement_pct: 6500}}
+  - rep: "I think the first payment would have to be December 15."
+    oracle: {acts: [{type: "state_rule", field: "first_payment_date", value: "2026-12-15", quote: "December 15", hedged: true}]}
+    expect: {intent: READ_BACK, reason: first_payment_date}
+  - rep: "Yes, that works for us."
+    oracle: {acts: [{type: "readback_reply", response: "confirm", quote: "Yes"}, {type: "respond_to_offer", response: "accept", quote: "that works for us"}]}
+    expect: {intent: CONFIRM_SCHEDULE, reason: terms_revised, facts: {settlement_pct: 6500, first_payment_date: "2026-12-15"}}
+  - rep: "Yes, agreed."
+    oracle: {acts: [{type: "respond_to_offer", response: "accept", quote: "agreed"}]}
+    expect: {intent: PROPOSE_WRAP, facts: {settlement_pct: 6500}}

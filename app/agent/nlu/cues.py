@@ -254,14 +254,39 @@ _DEMANDS_COMMITMENT_RE = re.compile(
 )
 
 
+def _ack_counts(utterance: str) -> tuple[int, int]:
+    """``(acknowledgement words, content words)`` in the line."""
+    words = normalize_for_quote(utterance.replace("all right", "alright")).split()
+    acks = sum(w in _ACK_WORDS for w in words)
+    content = sum(w not in _ACK_WORDS and w not in _ACK_NEUTRAL for w in words)
+    return acks, content
+
+
 def _ack_dominant(utterance: str) -> bool:
     """True when acknowledgement words outnumber content words and no number appears."""
     if extract_tokens(utterance):
         return False
-    words = normalize_for_quote(utterance.replace("all right", "alright")).split()
-    acks = sum(w in _ACK_WORDS for w in words)
-    content = sum(w not in _ACK_WORDS and w not in _ACK_NEUTRAL for w in words)
+    acks, content = _ack_counts(utterance)
     return acks > 0 and acks > content
+
+
+# Content words from which a line is long enough for a filler to be mere politeness
+# ("Yeah, I hear you, but ..."); "Sure, go ahead." and "Okay, let's do it." stay accepts.
+_LONG_LINE_CONTENT_WORDS = 4
+
+
+def filler_accept(quote: str, utterance: str) -> bool:
+    """True when an accept rests only on a filler ("yeah") in a long line about something else.
+
+    The quote is the model's whole evidence. A filler is evidence only when it is
+    most of the line; a real accept phrase elsewhere in the line is found by
+    ``repair_acts`` on its own.
+    """
+    words = normalize_for_quote(quote.replace("all right", "alright")).split()
+    if not words or any(w not in _ACK_WORDS for w in words):
+        return False
+    acks, content = _ack_counts(utterance)
+    return content >= _LONG_LINE_CONTENT_WORDS and acks <= content
 
 
 # Negators that cancel an accept phrase later in the same clause ("I'm not sure
@@ -728,6 +753,7 @@ _REPEAT_LINE_RE = re.compile(
     r"|i (?:didn'?t|did not) (?:catch|hear|get) (?:that|you|what you said)"
     r"|i missed that"
     r"|you (?:cut|broke) (?:out|up)"
+    r"|one (?:more|last) time|once (?:more|again)"
     r")(?:\W+please)?\W*$",
     re.IGNORECASE,
 )
@@ -742,6 +768,10 @@ _REPEAT_CONTENT_ACTS = frozenset(
 )  # fmt: skip
 # Filler the repeat cue replaces (cue rules read "what did you say?" as a question).
 _REPEAT_REPLACES = _REPEAT_CONTENT_ACTS - {"end_call", "ask_private_info", "demand_commitment"}
+
+
+# "Say that last one again": a pronoun, not a figure the rep gave.
+_PRONOUN_ONE_RE = re.compile(r"\b(?:that|this|the|last|which) one\b", re.IGNORECASE)
 
 
 def repeat_cue(utterance: str) -> bool:
@@ -775,7 +805,7 @@ def _repair_repeat(
         rest = [a for a in rest if a.type != "question"]
     if any(a.type in _REPEAT_CONTENT_ACTS for a in rest):
         return rest
-    if extract_tokens(utterance):
+    if extract_tokens(_PRONOUN_ONE_RE.sub(" ", utterance)):
         return [*rest, UnclearAct(type="unclear", quote=quote)]
     return [*rest, repeat]
 

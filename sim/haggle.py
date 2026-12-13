@@ -25,6 +25,9 @@ Styles:
   The next counter gets a concession, and from there it is a holder. Never
   drawn by weight, so existing scenario sets keep their draws: ask for it with
   ``sim.scenarios.generate(n, seed, style="bluffer")``.
+- ``honest_firm``: names its true floor as a firm number from its first price
+  reply and restates it on every counter below it. Never moves. Not drawn by
+  weight either (``sim.scenarios.generate_coverage``).
 
 Hidden limits never loosen: every style accepts only at or above the floor,
 so ``zopa`` / ``stratum`` labels stay valid. Does not import ``app.agent``.
@@ -36,7 +39,7 @@ from dataclasses import dataclass
 from random import Random
 from typing import Literal
 
-HaggleStyle = Literal["easy", "holder", "stepper", "staller", "bluffer"]
+HaggleStyle = Literal["easy", "holder", "stepper", "staller", "bluffer", "honest_firm"]
 StallOn = Literal["ask", "counter"]
 
 # The easy rep's fixed concession per counter.
@@ -58,6 +61,11 @@ class Haggle:
     def bluffs(self) -> bool:
         """The first counter gets a firm "minimum" that is not the real floor."""
         return self.style == "bluffer"
+
+    @property
+    def firm_from_start(self) -> bool:
+        """The first number named is the real floor, said as final."""
+        return self.style == "honest_firm"
 
 
 EASY = Haggle()
@@ -107,4 +115,6 @@ def haggle_for(style: HaggleStyle, rng: Random, *, persona: str) -> Haggle:
         rng.random()
         stall_on: StallOn = "ask" if persona == "contradictory" else "counter"
         return Haggle(style="staller", stall_on=stall_on, steps_bp=())
+    if style == "honest_firm":
+        return Haggle(style="honest_firm")
     return EASY

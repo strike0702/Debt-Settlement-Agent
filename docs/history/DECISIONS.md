@@ -505,6 +505,18 @@ run. A change that fails stays behind a config flag, with the result recorded as
 **Evidence.** In the baseline, 115 of 200 bluffing reps (57.5%) end in an `above_accept_line` handoff.
 All 115 would have taken a number at or below the line.
 
+**Amended (user, 2026-12-13, before any Phase 79 run).**
+- *Matched calls.* "No paying more" is judged only on calls that settle in both runs, matched one to one:
+  the average agreed % may rise by at most 1 point, and by at most 2 in any cell. Calls that newly settle
+  count toward the settle rate only. Why: saved deals close near 62-65%, so saving all 115 bluffers at 65%
+  would move the pooled average by +1.36 points while no call pays more.
+- *Coverage set.* The eval must cover all types of cases, so Phase 78c crosses client budget, rep opening,
+  rep floor and haggle style (132 possible cells × 5 calls, plus 30 safety calls). Its
+  [baseline](../eval/strategy_20261213_coverage/summary.md) replaces Phase 78's as the reference. Why: in
+  the 78 set 179 of 200 clients could afford 100%, and only bluffers opened above the line.
+- *What it shows.* 71 of 390 possible deals are missed: 60 bluffers that opened above the line, and 11
+  holders / steppers that opened 10+ points above it and ran into the 6-counter limit. Safety violations: 0.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

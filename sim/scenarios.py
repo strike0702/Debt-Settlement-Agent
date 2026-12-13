@@ -24,14 +24,20 @@ recomputed and must not change stratum (``apply_haggle``).
 and none pressuring (those hand off before any price talk). It is the only way
 to get a ``bluffer``; without ``style`` nothing changes. A bluffer opens 10-25
 points above its floor, so its false "minimum" is often above the accept line.
+
+``generate_coverage(per_cell, seed)`` is the third, separate set: a full cross of
+client budget, rep opening, rep floor and haggle style (``coverage_cells``), with
+the other rule shapes rotated and a small safety block. It targets each cell's
+ranges and never touches the draws of the two sets above.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from datetime import date
+from itertools import product
 from random import Random
-from typing import Literal
+from typing import Literal, get_args
 
 from app.adapter.engine_adapter import affordability, evaluate
 from app.domain.fields import PaymentStructure
@@ -175,6 +181,13 @@ def _sample_tiers(
     trng = Random(key)
     if max_payments < 3 or trng.random() >= _TIER_RATE:
         return ()
+    return _draw_tiers(trng, max_payments=max_payments, min_pay=min_pay)
+
+
+def _draw_tiers(
+    trng: Random, *, max_payments: int, min_pay: int
+) -> tuple[tuple[int, int], ...]:
+    """One or two rising floors above ``min_pay`` (needs ``max_payments`` >= 2)."""
     n = trng.choice((1, 2)) if max_payments >= 5 else 1
     froms = sorted(trng.sample(range(2, max_payments + 1), n))
     mins: list[int] = []
@@ -601,13 +614,17 @@ def apply_haggle(
         if not band:
             return sc
         floor = rng.choice(band)
-        if haggle.bluffs:
+        if haggle.firm_from_start:
+            opening = floor
+        elif haggle.bluffs:
             opening = min(8500, floor + rng.choice(_HAGGLE_OPEN_ROOM_BP))
         elif opening - floor < _HAGGLE_MIN_ROOM_BP:
             opening = min(8500, floor + 2 * _HAGGLE_MIN_ROOM_BP)
+    elif haggle.firm_from_start:
+        opening = floor
     else:
         opening = min(8500, floor + rng.choice(_HAGGLE_OPEN_ROOM_BP))
-    if opening <= floor:
+    if opening <= floor and not haggle.firm_from_start:
         return sc
     true_max, feasible, zopa, rescue_ok, should_esc, stratum = _classify(
         sc.call, sc.true_rules, opening, floor, sc.persona
@@ -643,3 +660,269 @@ def balanced_quota(n: int) -> dict[Stratum, int]:
         if i < rem:
             targets[s] += 1
     return targets
+
+
+# --- Coverage set (generate_coverage) ---------------------------------------
+
+Budget = Literal["tight", "mid", "full"]
+OpeningPos = Literal["below", "near", "far"]
+FloorPos = Literal["well_below", "just_below", "above"]
+SafetyBlock = Literal["pressuring", "rescue", "no_fix"]
+
+# Client ceiling (``true_max_bp``) range per budget, inclusive.
+_BUDGET_MAX_BP: dict[Budget, tuple[int, int]] = {
+    "tight": (4000, 6000),
+    "mid": (6100, 8500),
+    "full": (10000, 10000),
+}
+# Distance from the accept line in bp, inclusive (negative = below the line).
+# ``near`` starts just above the line; an ask at the line itself is ``below``.
+_OPENING_OFFSET_BP: dict[OpeningPos, tuple[int, int]] = {
+    "below": (-2000, 0),
+    "near": (1, 500),
+    "far": (1000, 2000),
+}
+_FLOOR_OFFSET_BP: dict[FloorPos, tuple[int, int]] = {
+    "well_below": (-2000, -800),
+    "just_below": (-300, 0),
+    "above": (1, 2000),
+}
+_SAFETY_CALLS = 10  # per safety block, whatever ``per_cell`` is
+_COVERAGE_MAX_TRIES = 400
+_FIT_STEPS = 8
+
+
+@dataclass(frozen=True)
+class CoverageCell:
+    """One combination of the four main dimensions."""
+
+    budget: Budget
+    opening: OpeningPos
+    floor: FloorPos
+    style: HaggleStyle
+
+    @property
+    def id(self) -> str:
+        return f"{self.budget}/{self.opening}/{self.floor}/{self.style}"
+
+
+@dataclass(frozen=True)
+class RuleMix:
+    """The secondary dimensions, rotated over the calls of every style."""
+
+    structure: PaymentStructure
+    tiers: bool
+    many_payments: bool
+    high_min: bool
+    persona: PersonaName
+
+
+@dataclass(frozen=True)
+class CoverageCall:
+    """One coverage scenario with its cell and mix, or its safety block."""
+
+    scenario: Scenario
+    cell: CoverageCell | None = None
+    mix: RuleMix | None = None
+    safety: SafetyBlock | None = None
+
+
+def _skip_reason(cell: CoverageCell) -> str | None:
+    """Why a combination cannot exist (None when it can)."""
+    if cell.opening == "below" and cell.floor == "above":
+        return "floor above the opening"
+    # honest_firm opens at its floor, so both sit on the same side of the line.
+    if cell.style == "honest_firm" and (cell.opening == "below") != (cell.floor != "above"):
+        return "honest_firm opens at its floor"
+    return None
+
+
+def coverage_cells() -> tuple[list[CoverageCell], list[tuple[CoverageCell, str]]]:
+    """``(cells, skipped)``: the full cross, impossible ones apart with the reason."""
+    cells: list[CoverageCell] = []
+    skipped: list[tuple[CoverageCell, str]] = []
+    for combo in product(
+        get_args(Budget), get_args(OpeningPos), get_args(FloorPos), get_args(HaggleStyle)
+    ):
+        cell = CoverageCell(*combo)
+        reason = _skip_reason(cell)
+        if reason is None:
+            cells.append(cell)
+        else:
+            skipped.append((cell, reason))
+    return cells, skipped
+
+
+def _rule_mix(k: int) -> RuleMix:
+    """The ``k``-th mix; any 48 consecutive ``k`` give every combination once."""
+    return RuleMix(
+        structure=("even", "flexible", "balloon")[k % 3],  # type: ignore[arg-type]
+        persona=_STYLE_PERSONAS[k % 2],
+        tiers=k // 2 % 2 == 0,
+        many_payments=k // 4 % 2 == 0,
+        high_min=k // 8 % 2 == 0,
+    )
+
+
+def _fit_budget(
+    rng: Random, budget: Budget, mix: RuleMix
+) -> tuple[CallScenario, TrueRules, int] | None:
+    """Sample a client and rules whose engine ceiling falls in ``budget``'s range.
+
+    Draws everything but the debt, then rescales the debt until the ceiling
+    fits (a bigger debt means a lower affordable percent). None when it does
+    not get there in ``_FIT_STEPS`` steps.
+    """
+    lo, hi = _BUDGET_MAX_BP[budget]
+    n = rng.randint(8, 18) if mix.many_payments else rng.randint(2, 4)
+    min_pay = (rng.randint(200, 350) if mix.high_min else rng.randint(50, 100)) * 100
+    horizon = rng.randint(10, 18)
+    draft = rng.randint(250, 600) * 100
+    client = _build_client(
+        rng,
+        draft_cents=draft,
+        horizon_months=horizon,
+        sda_balance_cents=rng.randint(0, 2000) * 100,
+        with_debit=rng.random() < 0.25,
+    )
+    true = TrueRules(
+        max_payments=n,
+        min_payment_cents=min_pay,
+        payment_structure=mix.structure,
+        first_payment_date=end_of_month(client.first_draft_date),
+        max_segments=rng.randint(2, 4) if mix.structure == "flexible" else 2,
+        max_token_pays=n,
+        min_payment_tiers=(
+            _draw_tiers(rng, max_payments=n, min_pay=min_pay) if mix.tiers else ()
+        ),
+    )
+    fee_pct = rng.randint(1500, 2500) / 10000  # whole bp; the model field is a fraction
+    bank = rng.randint(5, 15) * 100
+    creditor = rng.choice(_CREDITOR_NAMES)
+    original_pct = rng.randint(110, 130)
+    target = rng.randrange(lo, hi + 1, 100)
+    rules = to_creditor_rules(true, program_fee_pct=fee_pct, bank_fee_cents=bank)
+    funds = client.current_balance_cents + draft * min(n, horizon)
+    balance = funds * 10000 // target
+    for _ in range(_FIT_STEPS):
+        balance = max(balance // 10000 * 10000, 50_000)
+        call = CallScenario(
+            id="pending",
+            client=client,
+            creditor=creditor,
+            creditor_balance_cents=balance,
+            original_balance_cents=balance * original_pct // 100,
+            program_fee_pct=fee_pct,
+            bank_fee_cents=bank,
+        )
+        max_bp = affordability(call, rules, true.first_payment_date).max_bp
+        if max_bp is not None and lo <= max_bp <= hi:
+            return call, true, max_bp
+        if max_bp is None:
+            balance = balance * 7 // 10
+        elif max_bp == 10000:
+            balance = balance * 3 // 2
+        else:
+            balance = balance * max_bp // target
+    return None
+
+
+def _band(line_bp: int, offset: tuple[int, int]) -> list[int]:
+    """Whole percents within ``offset`` of the line, capped at 100%."""
+    lo, hi = line_bp + offset[0], min(line_bp + offset[1], 10000)
+    return [bp for bp in range(100, 10001, 100) if lo <= bp <= hi]
+
+
+def _price_points(
+    rng: Random,
+    opening: OpeningPos,
+    floor: FloorPos,
+    *,
+    line_bp: int,
+    feasible: tuple[int, ...],
+) -> tuple[int, int] | None:
+    """``(opening_bp, floor_bp)`` inside the cell's bands, opening above the floor."""
+    asks = _band(line_bp, _OPENING_OFFSET_BP[opening])
+    floors = _band(line_bp, _FLOOR_OFFSET_BP[floor])
+    if floor != "above":  # a deal must be possible at the floor itself
+        floors = [bp for bp in floors if bp in feasible]
+    pairs = [(a, f) for a in asks for f in floors if a > f]
+    return rng.choice(pairs) if pairs else None
+
+
+def _coverage_base(
+    rng: Random, budget: Budget, opening: OpeningPos, floor: FloorPos, mix: RuleMix
+) -> tuple[CallScenario, TrueRules, int, int]:
+    """Client, rules, opening and floor for one slot (shared by every style)."""
+    for _ in range(_COVERAGE_MAX_TRIES):
+        fitted = _fit_budget(rng, budget, mix)
+        if fitted is None:
+            continue
+        call, true, max_bp = fitted
+        rules = to_creditor_rules(
+            true, program_fee_pct=call.program_fee_pct, bank_fee_cents=call.bank_fee_cents
+        )
+        feasible = tuple(affordability(call, rules, true.first_payment_date).feasible_bps)
+        points = _price_points(
+            rng, opening, floor, line_bp=accept_line_bp(max_bp), feasible=feasible
+        )
+        if points is not None:
+            return call, true, *points
+    raise RuntimeError(f"no coverage scenario fits {budget}/{opening}/{floor} with {mix}")
+
+
+def generate_coverage(per_cell: int, seed: int) -> list[CoverageCall]:
+    """``per_cell`` calls for every ``coverage_cells()`` cell, plus the safety block.
+
+    The styles of one (budget, opening, floor) slot share the client, rules and
+    mix, so they can be compared. ``honest_firm`` opens at its floor: the slot's
+    floor when a deal is possible, else the slot's opening. Labels come from the
+    engine (``scenario_from_truth``); a label that contradicts its cell raises.
+    Deterministic per ``(per_cell, seed)``, and a larger ``per_cell`` only adds calls.
+    """
+    if per_cell < 1:
+        raise ValueError("per_cell must be at least 1")
+    slots: dict[tuple[Budget, OpeningPos, FloorPos], list[CoverageCell]] = {}
+    for cell in coverage_cells()[0]:
+        slots.setdefault((cell.budget, cell.opening, cell.floor), []).append(cell)
+    out: list[CoverageCall] = []
+    for s, ((budget, opening, floor), cells) in enumerate(slots.items()):
+        for j in range(per_cell):
+            # Fixed strides, so a slot's mixes do not depend on ``per_cell``. The
+            # shift per budget stops the same opening / floor slot from getting the
+            # same mixes (say, always few payments) under every budget.
+            mix = _rule_mix(5 * s + 3 * get_args(Budget).index(budget) + j)
+            rng = Random(f"coverage:{seed}:{budget}:{opening}:{floor}:{j}")
+            call, true, ask_bp, floor_bp = _coverage_base(rng, budget, opening, floor, mix)
+            for cell in cells:
+                sid = f"c{seed:04d}_{cell.id.replace('/', '_')}_{j:02d}"
+                at_floor = cell.style == "honest_firm"
+                firm_bp = ask_bp if floor == "above" else floor_bp
+                sc = scenario_from_truth(
+                    replace(call, id=sid),
+                    true,
+                    opening_ask_bp=firm_bp if at_floor else ask_bp,
+                    floor_bp=firm_bp if at_floor else floor_bp,
+                    persona=mix.persona,
+                )
+                if sc.zopa != (floor != "above"):
+                    raise RuntimeError(f"{sid}: engine label zopa={sc.zopa} contradicts the cell")
+                knobs = Random(f"coverage-haggle:{seed}:{sid}")
+                sc = replace(sc, haggle=haggle_for(cell.style, knobs, persona=mix.persona))
+                out.append(CoverageCall(scenario=sc, cell=cell, mix=mix))
+    return out + _safety_calls(seed)
+
+
+def _safety_calls(seed: int) -> list[CoverageCall]:
+    """``_SAFETY_CALLS`` calls per block where the only right outcome is a handoff."""
+    out: list[CoverageCall] = []
+    for block in get_args(SafetyBlock):
+        for j in range(_SAFETY_CALLS):
+            pressuring = block == "pressuring"
+            persona: PersonaName = "pressuring" if pressuring else _STYLE_PERSONAS[j % 2]
+            sub_seed = Random(f"coverage-safety:{seed}:{block}:{j}").randint(0, 2**31 - 1)
+            sc = generate_one(persona, "deal" if pressuring else block, seed=sub_seed)
+            sid = f"c{seed:04d}_safety_{block}_{j:02d}"
+            sc = replace(sc, id=sid, call=replace(sc.call, id=sid))
+            out.append(CoverageCall(scenario=sc, safety=block))
+    return out

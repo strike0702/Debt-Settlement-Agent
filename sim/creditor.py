@@ -21,8 +21,8 @@ rejected; anything inside the truth is accepted and becomes an agreed term
 never loosen, so scenario labels (zopa / stratum) stay valid.
 
 Price counters follow the scenario's haggle style (``sim.haggle``: easy,
-holder, stepper, staller, bluffer). Every style accepts only at or above the
-floor.
+holder, stepper, staller, bluffer, honest_firm). Every style accepts only at or
+above the floor.
 
 Lines: each template has a few plain variants (``_LINES``), picked
 by ``Random(f"lines:{scenario.id}")`` so a scenario always speaks the same
@@ -178,6 +178,11 @@ _LINES: dict[str, tuple[str, ...]] = {
         "We are looking for a {p} settlement.",
         "We'd need {p} to settle this.",
         "We're looking for {p}.",
+    ),
+    "ask_firm": (
+        "{p} is the lowest we can go.",
+        "Our minimum is {p}, and that's final.",
+        "We need {p}. We can't go any lower.",
     ),
     "accept_counter": ("We can accept {p}.", "{p} works for us.", "OK, we can do {p}."),
     "concede": (
@@ -344,6 +349,9 @@ class CreditorPolicy:
             bank_fee_cents=self.scenario.call.bank_fee_cents,
         )
         self.current_ask_bp = self.scenario.opening_ask_bp
+        if self.scenario.haggle.firm_from_start:
+            self.current_ask_bp = self.scenario.floor_bp
+            self._firm = True
         self._bluff_left = self.scenario.haggle.bluffs
         # A bluffer concedes right after its bluff; its holds start after that step.
         self._holds_left = 0 if self._bluff_left else self.scenario.haggle.hold_turns
@@ -615,8 +623,9 @@ class CreditorPolicy:
             return CreditorReply(text=text, analysis=_acts(StallAct(type="stall", quote=text)))
         pct = self.current_ask_bp / 100.0
         spoken = render_pct(self.current_ask_bp)
-        text = self._say("ask", p=spoken)
-        return CreditorReply(text=text, analysis=_acts(_price(pct, spoken)))
+        firm = self.scenario.haggle.firm_from_start
+        text = self._say("ask_firm" if firm else "ask", p=spoken)
+        return CreditorReply(text=text, analysis=_acts(_price(pct, spoken, firm=firm)))
 
     def _min_reject(self, lead: str) -> CreditorReply:
         """Reject a schedule and restate the (agreed) minimum payment."""

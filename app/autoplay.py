@@ -84,7 +84,7 @@ def _first_payment_date(spec: str, call: CallScenario) -> date:
     return date.fromisoformat(spec)
 
 
-_HAGGLE_STYLES = ("easy", "holder", "stepper", "staller")
+_HAGGLE_STYLES = ("easy", "holder", "stepper", "staller", "bluffer", "honest_firm")
 _STALL_ON = ("ask", "counter")
 
 

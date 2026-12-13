@@ -325,43 +325,19 @@ def _build_settings(
     nlu: NluMode = "llm",
     base: Settings | None = None,
 ) -> Settings:
-    src = base or get_settings()
-    return Settings(
-        groq_api_key=src.groq_api_key,
-        mistral_api_key=src.mistral_api_key,
-        gemini_api_key=src.gemini_api_key,
-        openrouter_api_key=src.openrouter_api_key,
-        cerebras_api_key=src.cerebras_api_key,
-        # Copy the unsuffixed ANTHROPIC_API_KEY and the daily Claude cap too;
-        # without them budgeted Haiku NLU is skipped silently.
-        anthropic_api_key=src.anthropic_api_key,
-        claude_daily_budget_usd=src.claude_daily_budget_usd,
-        # Suffixed key pools (GROQ_API_KEY_2, ...) and an explicit base pool.
-        api_key_pool=src.api_key_pool,
-        llm_key_cooldown_s=src.llm_key_cooldown_s,
-        llm_profile=profile,
-        # Eval must not mix cache hits into call_share / latency.
-        llm_cache=False,
-        llm_cache_path=src.llm_cache_path,
-        nlg_mode=nlg,
-        nlg_bank_path=src.nlg_bank_path,
-        nlg_h3=src.nlg_h3,
-        nlu_mode=nlu,
-        llm_timeout_nlu_s=src.llm_timeout_nlu_s,
-        llm_timeout_nlg_s=src.llm_timeout_nlg_s,
-        llm_timeout_sim_s=src.llm_timeout_sim_s,
-        llm_timeout_agent_s=src.llm_timeout_agent_s,
-        db_path=src.db_path,
-        hostility_threshold=src.hostility_threshold,
-        max_turns=src.max_turns,
-        max_counters=src.max_counters,
-        anchor_ratio=src.anchor_ratio,
-        concession_factor=src.concession_factor,
-        firm_name=src.firm_name,
-        opening_disclosure=src.opening_disclosure,
-        accept_line_pct_of_max_bp=src.accept_line_pct_of_max_bp,
-        max_same_question=src.max_same_question,
-        max_no_progress_turns=src.max_no_progress_turns,
+    """``base`` (default: the process settings) with only the eval's own fields changed.
+
+    A copy, not a field-by-field rebuild, so a new setting can never silently
+    run at its default here.
+    """
+    return (base or get_settings()).model_copy(
+        update={
+            "llm_profile": profile,
+            # Eval must not mix cache hits into call_share / latency.
+            "llm_cache": False,
+            "nlg_mode": nlg,
+            "nlu_mode": nlu,
+        }
     )
 
 

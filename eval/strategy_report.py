@@ -59,6 +59,9 @@ _STRATEGY_SETTINGS = (
     "max_turns",
     "max_same_question",
     "max_no_progress_turns",
+    "warn_before_handoff",
+    "label_final_offer",
+    "round_counters",
 )
 
 

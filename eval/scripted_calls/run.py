@@ -112,6 +112,8 @@ async def run_script(
     if missing:
         res.skipped = missing
         return res
+    # Flags the script is about (``settings:`` in the YAML), over the run's own.
+    settings = settings.model_copy(update=script.get("settings") or {})
     ref = date.fromisoformat(str(script.get("ref", DEFAULT_REF)))
     call = load_scenario(resolve_scenario_dir(script["scenario"]), rebase_to=ref)
     if "known_rules" in script:  # operator-entered rules (Phase 69 panel), seeded KNOWN

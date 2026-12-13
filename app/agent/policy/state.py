@@ -34,6 +34,8 @@ from feasibility.engine import ScheduleRow
 REPEAT_REASON = "repeat_request"
 REPEAT_SHORT_REASON = "repeat_request_short"
 REPEAT_REASONS = frozenset({REPEAT_REASON, REPEAT_SHORT_REASON})
+# The one warning before an ``above_accept_line`` handoff (``warn_before_handoff``).
+WARN_REASON = "above_line_warning"
 
 
 @dataclass
@@ -82,6 +84,8 @@ class NegotiationState:
     hold_stage: int = 0
     final_counter_ask: int | None = None
     counter_turns: list[int] = field(default_factory=list)
+    # The warning for a firm ask above the accept line was given (once per call).
+    line_warned: bool = False
     # Loop guard: times each question was asked (``question_key``) and
     # rep turns in a row that added nothing (``rep_turn_progress``).
     question_counts: dict[str, int] = field(default_factory=dict)

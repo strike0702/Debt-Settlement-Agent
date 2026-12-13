@@ -14,6 +14,7 @@ original [build plan](../history/PLAN.md).
 
 | Folder | What it measures |
 |---|---|
+| [`strategy_20261213_p79/`](strategy_20261213_p79/summary.md) | Three price fixes (Phase 79), together and one by one, against the coverage baseline: warn before a handoff, label the last offer, round counters |
 | [`strategy_20261213_coverage/`](strategy_20261213_coverage/summary.md) | Price strategy on the coverage set (Phase 78c), the baseline for phases 79-80: client budget × rep opening × rep floor × haggle style, with missed deals, money left and safety violations |
 | [`strategy_20261212/`](strategy_20261212/summary.md) | Baseline of the price strategy per rep haggle style (Phase 78): settle rate, settled %, turns, handoff reasons |
 | [`policy_eval_20261009_50/`](policy_eval_20261009_50/summary.md) | Latest offline policy eval (100 seeded calls, no keys); the README's policy table |

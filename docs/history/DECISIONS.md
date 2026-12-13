@@ -517,6 +517,32 @@ All 115 would have taken a number at or below the line.
 - *What it shows.* 71 of 390 possible deals are missed: 60 bluffers that opened above the line, and 11
   holders / steppers that opened 10+ points above it and ran into the 6-counter limit. Safety violations: 0.
 
+## D31. Warn before a handoff, label the last offer, round counters: measured, defaults open (2026-12-13)
+
+**Question.** Do the three quick fixes of Phase 79 pass the adoption rule in [`plan.md`](../plan.md)?
+
+**Result** ([report](../eval/strategy_20261213_p79/summary.md), coverage set, 690 calls, seed 7).
+
+| Flag (default off) | Verdict | Why |
+|---|---|---|
+| all three on | fail | one cell pays 3.25 points more (limit 2); bluffers 30 → 76 of 90 |
+| `warn_before_handoff` | **pass** | bluffers 30 → 78 of 90; no settled call changes price; 0 safety violations |
+| `label_final_offer` | fail as written | wording only, so bluffers stay at 30; no number changes |
+| `round_counters` | fail | the same cell, +3.25 points; saves no deal |
+
+**Recommendation.** Turn on `warn_before_handoff`. Turn on `label_final_offer` with it, as a wording choice:
+the two together give the same 690 calls as the warning alone, but the eval cannot show that the label helps.
+Leave `round_counters` off.
+
+**Status.** Open: the user decides the defaults. Turning them on changes six existing tests, listed in the
+Phase 79 entry of [`PROGRESS.md`](PROGRESS.md).
+
+**Choices made before the run.**
+- *Rounding skips the top of our range.* With a limit of 68%, rounding the last step to 65% would lose a rep
+  whose floor is 67%, and "the best I can do" would not be true.
+- *An opening warning says "We can offer ...", not "We're still at ..."*, because no offer stands yet.
+- *The warning counts as a counter.* With all 6 used, a firm number above the line hands off as before.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

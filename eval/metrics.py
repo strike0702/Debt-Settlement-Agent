@@ -78,6 +78,7 @@ _BRANCH_BY_REASON: dict[tuple[str, str], str] = {
     ("COUNTER", "hold"): "hold",
     ("COUNTER", "step"): "equal_step",
     ("COUNTER", "final_counter"): "final_counter",
+    ("COUNTER", "above_line_warning"): "above_line_warning",
     ("CONFIRM_SCHEDULE", "rep_firm"): "accept_on_repeat",
     ("CONFIRM_SCHEDULE", "rep_held"): "accept_after_holds",
     ("CONFIRM_SCHEDULE", "counters_exhausted"): "counters_exhausted",
@@ -129,7 +130,8 @@ def ladder_branches(events: list[dict[str, Any]]) -> dict[str, int]:
             confirmed = True
         term_change = False
         if branch is not None:
-            out[branch] += 1
+            # ``above_line_warning`` (default-off setting) is a key only when it happened.
+            out[branch] = out.get(branch, 0) + 1
     return out
 
 

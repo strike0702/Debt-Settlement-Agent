@@ -19,6 +19,7 @@ from __future__ import annotations
 import string
 from datetime import date
 
+from app.agent.policy.state import WARN_REASON
 from app.domain.actions import Action, Intent
 from app.domain.fields import FIELDS_BY_NAME
 
@@ -345,6 +346,16 @@ REASON_SHORT: dict[str, str] = {
     "wants_to_end": "The rep wants to stop; a specialist follows up.",
 }
 
+# Codes only a default-off setting can emit (``warn_before_handoff``): (sentence,
+# short form). They move into the two tables above when the setting is adopted.
+_OPTIONAL_REASONS: dict[str, tuple[str, str]] = {
+    WARN_REASON: (
+        "The rep says they cannot go below a number above our limit, so we say once that it "
+        "is too high and repeat our offer of {counter_pct}. If they insist, we hand off.",
+        "Too high for us; one warning before we hand off.",
+    ),
+}
+
 # Intent-level fallback when a code is unknown (new code without an entry).
 _GENERIC = "Our code chose this move ({intent})."
 _MISSING_VALUE = "that value"
@@ -384,7 +395,10 @@ class _Fill(string.Formatter):
 
 def reason_short(intent: Intent | str, reason: str | None) -> str | None:
     """The few-word, number-free form of a reason (``None`` for an unknown code)."""
-    return REASON_SHORT.get(reason_key(intent, reason))
+    key = reason_key(intent, reason)
+    if key in _OPTIONAL_REASONS:
+        return _OPTIONAL_REASONS[key][1]
+    return REASON_SHORT.get(key)
 
 
 def _objects_to_rep_date(action: Action) -> bool:
@@ -403,7 +417,7 @@ def reason_text(action: Action, ref: date) -> str:
         key = "counter_no_total"
     if key == "alt_first_payment_date" and not _objects_to_rep_date(action):
         key = "alt_first_payment_date_assumed"
-    template = REASON_TEXT.get(key)
+    template = _OPTIONAL_REASONS[key][0] if key in _OPTIONAL_REASONS else REASON_TEXT.get(key)
     if template is None:
         return _GENERIC.format(intent=action.intent.value.replace("_", " ").lower())
     values: dict[str, str] = {

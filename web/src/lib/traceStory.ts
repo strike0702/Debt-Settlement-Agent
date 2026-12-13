@@ -10,7 +10,8 @@
  *
  * Price moves are named by their step on the ladder ("Held our
  * offer at 42%", "Made a final offer of 48%", "Accepted 50% when they
- * repeated it"), a handoff is "Handed off to a specialist", and the server's
+ * repeated it"), a firm number above our limit gets "Warned the offer is far
+ * from what we can agree, kept our offer at 42%", a handoff is "Handed off to a specialist", and the server's
  * `reader` / `notes` become "Read by Claude Haiku" and plain lines about acks,
  * corrections, held-back amounts and dropped questions. Each dropped term says
  * why it was dropped (`DroppedTerm.reason`). `cushionLine` says whether the plan
@@ -31,10 +32,16 @@ export type LadderMove =
   | "step"
   | "concede"
   | "final_offer"
+  | "best_offer"
+  | "warned"
+  | "warned_first_offer"
   | "accept_on_repeat"
   | "accept_after_hold"
   | "accept_out_of_counters"
   | "accept_our_offer";
+
+/** Opens a raise to the top of our range (`ladder._BEST_OFFER_TEMPLATE`); the reason code stays the step's. */
+const BEST_OFFER_OPENER = "This is the best I can do today.";
 
 /**
  * The ladder step of a COUNTER or CONFIRM_SCHEDULE move, or null. `earlier` is
@@ -45,6 +52,8 @@ export function ladderMove(t: TurnTraceEvent, earlier: readonly TurnTraceEvent[]
   const counters = before.filter((e) => e.decide.intent === "COUNTER" && e.counter_bp != null);
   const reason = t.decide.reason;
   if (t.decide.intent === "COUNTER") {
+    if (reason === "above_line_warning") return counters.length === 0 ? "warned_first_offer" : "warned";
+    if (t.nlg.template.startsWith(BEST_OFFER_OPENER)) return "best_offer";
     if (reason === "hold") return "hold";
     if (reason === "step") return "step";
     if (reason === "final_counter") return "final_offer";
@@ -73,6 +82,12 @@ function ladderTitle(move: LadderMove, bp: number): string {
       return `Raised our offer by half their drop, to ${p}`;
     case "final_offer":
       return `Made a final offer of ${p}`;
+    case "best_offer":
+      return `Made our best offer of ${p}`;
+    case "warned":
+      return `Warned the offer is far from what we can agree, kept our offer at ${p}`;
+    case "warned_first_offer":
+      return `Warned the offer is far from what we can agree, offered ${p}`;
     case "accept_on_repeat":
       return `Accepted ${p} when they repeated it`;
     case "accept_after_hold":

@@ -83,6 +83,7 @@ Each phase appends its handoff here. Keep entries short: facts later phases need
 | 78 | Offline negotiation strategy eval: `bluffer` sim rep, per-style report, baseline (D30) | done |
 | 78c | Coverage eval set (budget × opening × floor × style), `honest_firm` rep, matched-call compare, new baseline | done |
 | 79 | Warn before a handoff, label the last offer, round counters: three default-off flags, measured (D31) | done (all three together fail the rule; the warning alone passes; defaults are the user's call) |
+| 79b | Warning before a handoff and final offer label on by default (round counters off), trace titles, new strategy baseline (D31) | done (UI awaiting the user's browser review before merge) |
 
 ## Environment facts
 - Engine timing (measured before phase 0): a 100-point settlement scan takes 17–261 ms per case.
@@ -2744,3 +2745,13 @@ Fixed: icon in the reader badge and end-of-call rules `aria-hidden`; outcome tex
 - **Tests that change if `warn_before_handoff` is turned on** (`label_final_offer` changes none): `tests/unit/test_policy.py::test_negotiate_firm_above_line_hands_off_at_once`; `tests/blackbox/test_scripts.py::test_script[balloon_just_above_line]`; `tests/unit/test_scripted_calls.py::test_oracle_scripts_meet_their_moves` (script `neg_floor_above_limit`); `tests/unit/test_eval_agents.py::test_policy_agent_output_identical_to_pre_24a_runner` (golden call `s0007_075`); `tests/e2e/test_policy_invariants.py::test_policy_invariants_over_seeds` (only `hold` may repeat a counter); `tests/unit/test_reasons.py::test_every_reason_code_in_100_seed_oracle_eval_has_text[0-3]`, and with it the count in `test_rewrite_kept_every_key_and_placeholder`.
 - **Open issues.** (1) The web trace (`web/src/lib/traceStory.ts`) has no case for `above_line_warning`: the turn title would say "Raised our offer by half their drop". Fix before turning the warning on. (2) 12 bluffers and 10 holders / steppers that open 10+ points above the line are still lost to `max_counters`. (3) After a rounded first offer the next raise can be tiny (45% → 47% in the new script). (4) Whether a real rep reacts to the warning or the label is not measured.
 - **Checks:** `uv run ruff check .` clean; full suite 3714 passed / 2 skipped / 26 xfailed; fast suite (`-m "not slow"`, `.env` aside, then restored) 3674 passed / 2 skipped / 26 xfailed; oracle eval thresholds PASS with the flags off, all on, each alone, and warning + label.
+
+### Phase 79b (warning and final offer label on by default; trace titles) (2026-12-13) — D31
+
+- **Done.** User decision: `warn_before_handoff=True`, `label_final_offer=True`, `round_counters=False` (retested with Phase 80). Listed in `.env.example` and the settings table of `docs/DESIGN.md`.
+- **Reasons.** `above_line_warning` moved into `REASON_TEXT` / `REASON_SHORT`; `_OPTIONAL_REASONS` is gone.
+- **Trace.** `LadderMove` gains `warned` ("Warned the offer is far from what we can agree, kept our offer at 40%"), `warned_first_offer` (a warning on the opening number: "..., offered 40%") and `best_offer` ("Made our best offer of 68%"). The label has no reason code, so the last one is read from the start of the reply template (`BEST_OFFER_OPENER` in `traceStory.ts` must match `ladder._BEST_OFFER_TEMPLATE`).
+- **Baseline for Phase 80:** `docs/eval/strategy_20261213_p79b/`, identical to the Phase 79 "warning + label" run.
+- **Tests changed (approved by the user):** `test_policy.py::test_negotiate_firm_above_line_hands_off_at_once`, script `neg_floor_above_limit.yaml`, golden record `s0007_075` only, `test_policy_invariants.py`, the two pins in `test_reasons.py`.
+- **Open issues.** `tests/blackbox/test_scripts.py::test_script[balloon_just_above_line]` fails until the black-box session updates it (expected: a warning at 40%, then a firm repeat hands off). The other Phase 79 open issues stand, except the trace title.
+- **Checks:** ruff clean; full suite 3713 passed / 2 skipped / 26 xfailed and fast suite without `.env` 3673 passed / 2 skipped / 26 xfailed, both with only the black-box test above deselected; main oracle eval PASS; web CI chain green (182 tests); warning seen in a live text call read by Claude Haiku.

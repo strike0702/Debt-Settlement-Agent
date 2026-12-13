@@ -13,16 +13,16 @@ bp the engine can schedule.
   split the gap between our held offer and min(ask, line), the second landing on
   it; then accept if their ask is at or
   below the line (``rep_held``), else hand off (``above_accept_line``).
-- Rep firm: above the line → hand off now; else one final counter halfway
+- Rep firm: above the line → warn once, then hand off; else one final counter halfway
   between our last offer and their number, and accept when they repeat it
   (``rep_firm``).
 - ``max_counters`` spoken counters (holds included) caps the ladder: accept at
   or below the line (``counters_exhausted``), else hand off (``max_counters``).
 
-Three settings change this, each off by default (Phase 79, DECISIONS D31):
+Three settings shape this (Phase 79, DECISIONS D31); the first two are on by default:
 - ``warn_before_handoff``: the first firm ask above the line, opening number
   included, gets a warning plus our offer (``above_line_warning``, a hold that
-  counts toward ``max_counters``); the next one hands off.
+  counts toward ``max_counters``); the next one hands off. Off: hand off at once.
 - ``label_final_offer``: a raise to the top of our range (highest legal bp at
   or below the line) says it is the best we can do.
 - ``round_counters``: ``round_bp``, a multiple of 5% just below the computed bp.

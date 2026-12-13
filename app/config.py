@@ -142,11 +142,11 @@ class Settings(BaseSettings):
     # Accept only at or below this share of the client's ceiling
     # (bp of max_bp; 7500 = 75.00%), and never counter above it. Integer math.
     accept_line_pct_of_max_bp: int = Field(default=ACCEPT_LINE_PCT_OF_MAX_BP, ge=0, le=10000)
-    # Phase 79 price moves, each off until the user adopts it (DECISIONS D31).
+    # Phase 79 price moves (DECISIONS D31): the first two adopted, rounding still off.
     # First firm ask above the accept line: warn and restate our offer; hand off on the next.
-    warn_before_handoff: bool = False
+    warn_before_handoff: bool = True
     # Say "This is the best I can do today." when a raise reaches the top of our range.
-    label_final_offer: bool = False
+    label_final_offer: bool = True
     # Say a multiple of 5% when a legal one is at most 2 points below the computed counter.
     round_counters: bool = False
     # Loop guard: hand off instead of asking the same question this

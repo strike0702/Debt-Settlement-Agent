@@ -19,8 +19,16 @@ bp the engine can schedule.
 - ``max_counters`` spoken counters (holds included) caps the ladder: accept at
   or below the line (``counters_exhausted``), else hand off (``max_counters``).
 
-Called from the last step of ``cascade._decide_negotiate``; ``anchor_bp`` and
-``step_bp`` are the ladder arithmetic (integer bp).
+Three settings change this, each off by default (Phase 79, DECISIONS D31):
+- ``warn_before_handoff``: the first firm ask above the line, opening number
+  included, gets a warning plus our offer (``above_line_warning``, a hold that
+  counts toward ``max_counters``); the next one hands off.
+- ``label_final_offer``: a raise to the top of our range (highest legal bp at
+  or below the line) says it is the best we can do.
+- ``round_counters``: ``round_bp``, a multiple of 5% just below the computed bp.
+
+Called from the last step of ``cascade._decide_negotiate``; ``anchor_bp``,
+``step_bp`` and ``round_bp`` are the ladder arithmetic (integer bp).
 """
 
 from __future__ import annotations
@@ -30,7 +38,7 @@ from typing import Any
 
 from app.adapter.engine_adapter import Affordability
 from app.agent.policy.moves import _confirm_action, _handoff
-from app.agent.policy.state import _Turn
+from app.agent.policy.state import WARN_REASON, _Turn
 from app.domain.actions import Action, Effect, Intent, Phase
 from app.domain.facts import Fact
 from app.domain.negotiation import accept_line_bp
@@ -63,6 +71,22 @@ def step_bp(*, prev: int, raw: int, ceiling: int, legal: list[int]) -> int | Non
     return max(under) if under else min(room)
 
 
+_ROUND_TO_BP = 500
+_ROUND_MAX_BP = 200
+
+
+def round_bp(bp: int, *, prev: int, legal: list[int]) -> int:
+    """A multiple of 5% instead of ``bp``: legal, above ``prev``, at most 2 points below.
+
+    Never rounds up. The top of our range stays exact: rounding it would lose a
+    rep whose floor is just under the line, and it would not be our best offer.
+    """
+    low = bp - bp % _ROUND_TO_BP
+    if bp == legal[-1] or bp - low > _ROUND_MAX_BP or low <= prev or low not in legal:
+        return bp
+    return low
+
+
 # COUNTER templates for the price-ladder moves; ``{offer_total}`` is required
 # because ``Orchestrator._enrich_action`` makes it so for every COUNTER.
 _HOLD_TEMPLATE = (
@@ -72,6 +96,19 @@ _HOLD_TEMPLATE = (
 _FINAL_COUNTER_TEMPLATE = (
     "We can meet you partway at {counter_pct} of the balance, which is "
     "{offer_total}. Would that work?"
+)
+_BEST_OFFER_TEMPLATE = (
+    "This is the best I can do today. We can offer {counter_pct} of the balance, which is "
+    "{offer_total}. Would that work?"
+)
+# Says nothing about where the limit is. Opening: no offer is standing yet, so no "still".
+_WARN_TEMPLATE = (
+    "That's well beyond what I can agree to on this call. We're still at {counter_pct} of the "
+    "balance, which is {offer_total}. Is there any room to come down?"
+)
+_WARN_OPENING_TEMPLATE = (
+    "That's well beyond what I can agree to on this call. We can offer {counter_pct} of the "
+    "balance, which is {offer_total}. Is there any room to come down?"
 )
 
 
@@ -84,6 +121,7 @@ def _counter_action(
     turn: int | None = None,
     stage: int = 0,
     final_ask: int | None = None,
+    warned: bool = False,
     reason: str | None = None,
     template: str | None = None,
 ) -> Action:
@@ -117,6 +155,8 @@ def _counter_action(
         data["turn"] = turn
     if final_ask is not None:
         data["final_ask"] = final_ask
+    if warned:
+        data["warned"] = True
     return Action(
         intent=Intent.COUNTER,
         facts=facts,
@@ -144,9 +184,10 @@ _LAST_HOLD_STAGE = 3
 def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
     """The price ladder (module docstring); every accept is a CONFIRM at a feasible bp.
 
-    Order: ask within our offer → rep's first number → repeat after our final
-    counter → firm → ``max_counters`` cap → rep moved (concede half) → hold →
-    two equal steps to min(ask, line) → accept at or below the line, else hand off.
+    Order: ask within our offer → rep's first number → firm above the line
+    (``firm_above_line``) → repeat after our final counter → firm →
+    ``max_counters`` cap → rep moved (concede half) → hold → two equal steps to
+    min(ask, line) → accept at or below the line, else hand off.
     """
     neg, cfg, a = t.neg, t.cfg, t.turn
     assert afford.max_bp is not None
@@ -181,6 +222,33 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
             **kw,
         )
 
+    def new_counter(bp: int, stage: int, *, prev: int = 0, **kw: Any) -> Action:
+        """A counter above ``prev``, after the rounding and final-offer settings."""
+        if cfg.round_counters:
+            bp = round_bp(bp, prev=prev, legal=legal)
+        if cfg.label_final_offer and prev and bp == legal[-1]:
+            kw["template"] = _BEST_OFFER_TEMPLATE
+        return counter(bp, stage, **kw)
+
+    def firm_above_line(offer: int | None) -> Action:
+        """Warn once and restate ``offer`` when the setting is on, else hand off."""
+        if (
+            not cfg.warn_before_handoff
+            or neg.line_warned
+            or offer is None
+            or len(neg.counter_turns) >= cfg.max_counters
+        ):
+            return _handoff(t.effects, "above_accept_line")
+        opening = c_prev is None
+        return counter(
+            offer,
+            # The warning is a hold: a later plain repeat goes on to the steps.
+            0 if opening else max(1, neg.hold_stage),
+            warned=True,
+            reason=WARN_REASON,
+            template=_WARN_OPENING_TEMPLATE if opening else _WARN_TEMPLATE,
+        )
+
     prior = list(neg.counters_offered)
     if neg.confirmed_bp is not None:
         prior.append(neg.confirmed_bp)
@@ -201,40 +269,47 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
         # (the old counter can be a token percent the new terms made obsolete).
         fresh = anchor_bp(ask_bp=ask_bp, line_bp=line, legal=legal, anchor_ratio=cfg.anchor_ratio)
         if fresh is not None and fresh > c_prev:
-            return counter(fresh, 0)
+            return new_counter(fresh, 0, prev=c_prev)
     if c_prev is None:
         # The rep's first number is never accepted while a lower legal counter exists.
-        if a.firm and ask_bp > line:
-            return _handoff(t.effects, "above_accept_line")
         anchor = anchor_bp(
             ask_bp=ask_bp, line_bp=line, legal=legal, anchor_ratio=cfg.anchor_ratio
         )
+        if a.firm and ask_bp > line:
+            if anchor is not None and cfg.round_counters:
+                anchor = round_bp(anchor, prev=0, legal=legal)
+            return firm_above_line(anchor)
         if anchor is None:
             return settle("no_lower_counter", over_line_reason="no_legal_counter")
         if a.firm:
             final = step_bp(prev=anchor, raw=(anchor + ask_bp) // 2, ceiling=ask_bp, legal=legal)
-            return counter(
+            return new_counter(
                 final if final is not None else anchor,
                 0,
                 final_ask=ask_bp,
                 reason="final_counter",
                 template=_FINAL_COUNTER_TEMPLATE,
             )
-        return counter(anchor, 0)
+        return new_counter(anchor, 0)
 
+    if a.firm and ask_bp > line:
+        return firm_above_line(c_prev)
     # They repeated (or bettered) their number after our final counter: accept.
     if neg.final_counter_ask is not None and ask_bp <= neg.final_counter_ask:
         return settle("rep_firm")
     if a.firm:
-        if ask_bp > line:
-            return _handoff(t.effects, "above_accept_line")
         if len(neg.counter_turns) >= cfg.max_counters:
             return settle("counters_exhausted", over_line_reason="max_counters")
         final = step_bp(prev=c_prev, raw=(c_prev + ask_bp) // 2, ceiling=ask_bp, legal=legal)
         if final is None:
             return settle("rep_firm")
-        return counter(
-            final, 0, final_ask=ask_bp, reason="final_counter", template=_FINAL_COUNTER_TEMPLATE
+        return new_counter(
+            final,
+            0,
+            prev=c_prev,
+            final_ask=ask_bp,
+            reason="final_counter",
+            template=_FINAL_COUNTER_TEMPLATE,
         )
     if len(neg.counter_turns) >= cfg.max_counters:
         return settle("counters_exhausted", over_line_reason="max_counters")
@@ -250,7 +325,7 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
         if nxt is None or nxt > c_prev + give:
             # Half their move does not reach the next legal bp: restate our offer.
             return counter(c_prev, 0, reason="hold", template=_HOLD_TEMPLATE)
-        return counter(nxt, 0)
+        return new_counter(nxt, 0, prev=c_prev)
 
     stage = neg.hold_stage
     if stage == 0:
@@ -261,5 +336,5 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
         raw = c_prev + max(0, target - c_prev) // 2 if stage == 1 else target
         nxt = step_bp(prev=c_prev, raw=raw, ceiling=target + 1, legal=legal)
         if nxt is not None:
-            return counter(nxt, stage + 1, reason="step")
+            return new_counter(nxt, stage + 1, prev=c_prev, reason="step")
     return settle("rep_held")

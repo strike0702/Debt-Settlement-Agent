@@ -37,6 +37,8 @@ def apply_effects(session: CallSession, effects: list[Effect]) -> None:
                 session.neg.hold_stage = int(data["stage"])
             if "final_ask" in data:
                 session.neg.final_counter_ask = int(data["final_ask"])
+            if data.get("warned"):
+                session.neg.line_warned = True
             turn = data.get("turn")
             if turn is not None and int(turn) not in session.neg.counter_turns:
                 session.neg.counter_turns.append(int(turn))

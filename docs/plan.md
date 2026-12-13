@@ -14,19 +14,71 @@ run in sequence. Only the bug phase 78b runs in parallel with 78.
 |---|---|---|---|
 | 78 | **Strategy eval (#15).** A new sim haggle style `bluffer`: it says "minimum X" first, then moves. A report per haggle style (easy, holder, stepper, staller, bluffer) gives settle rate, average settled % of balance, turns to settle, handoff rate and handoff reasons. A baseline is committed. | `sim/haggle.py`, `eval/strategy_report.py` (new), `docs/eval/strategy_<date>/` | first |
 | 78b | **Bugs.** The 65 → 59% CONFIRM bug (keep `confirmed_bp` when terms are revised), BB-5 (a "yeah" quote inside a refusal), BB-4 ("one more time, please?" read as unclear), BB-1 ("forty five point five" read as 5%). Fixing each one flips its black-box xfail into a pass. | `app/agent/policy/cascade.py`, `app/agent/nlu/` | parallel with 78 |
-| 79 | **Quick fixes.** #1+#12: the first firm ask above the line gets a veiled warning plus our standing offer, and only a repeat hands off (this applies on the opening number too). #11: the last ladder step says "This is the best I can do today." #8: prefer a multiple of 5% when a legal one lies within 2 points *below* the computed counter (we never round up). | `app/agent/policy/ladder.py`, `moves.py`, `state.py` | after 78, 78b |
+| 78c | **Coverage eval set** (see the section below). The eval covers every kind of case: client budget × where the rep opens × where its floor sits × haggle style, with rules and persona rotated through. A new baseline on it replaces 78's as the reference for 79 and 80. | `sim/scenarios.py`, `sim/haggle.py`, `eval/strategy_report.py`, `docs/eval/strategy_<date>_coverage/` | next, before 79 |
+| 79 | **Quick fixes.** #1+#12: the first firm ask above the line gets a veiled warning plus our standing offer, and only a repeat hands off (this applies on the opening number too). #11: the last ladder step says "This is the best I can do today." #8: prefer a multiple of 5% when a legal one lies within 2 points *below* the computed counter (we never round up). | `app/agent/policy/ladder.py`, `moves.py`, `state.py` | after 78c |
 | 80 | **Concession shape and term trades.** #5: the steps shrink (half, then a third, then a sixth of the gap). #7: the anchor moves toward the midpoint when the rep opens near the line. #3: when the rep is firm above the line, offer one term trade (fewer payments or a sooner start, scored by the engine) for a lower %. | `ladder.py`, `cascade.py` (`_term_alt_action`) | after 79 |
 | 81 | **Reasons in replies (#9/#10).** The policy attaches a PUBLIC reason code to counters (`program_budget`, `fast_recovery`, `few_payments`, `early_start`). NLG phrases it without digits; terms come from public facts only. | `app/agent/policy/moves.py`, `app/llm/prompts.py`, `config/nlg_bank.json` | after 80 |
 | 82 | **Conditional offers (#13).** A new NLU act `conditional_offer` (pct, plus a condition such as max payments, first-date-by or lump sum). Code checks the condition in the engine, then accepts it, counters inside it, or declines. | `app/domain/nlu_types.py`, `app/agent/nlu/`, `app/llm/prompts.py`, `ladder.py`, `eval/scripted_calls/` | last |
 
-## Adoption rule for 79 and 80 (written before any run)
+## Adoption rule for 79 and 80 (written before any run; amended 2026-12-13 before any 79 run)
 
-On the offline oracle strategy eval, same seed, compared with the 78 baseline:
-- Settle rate is at least the baseline. On `bluffer`, it is strictly higher (that is the point of 79).
-- The average settled % of balance rises by no more than 1 point over all styles.
+On the 78c coverage set, same seed, compared with the 78c baseline:
+- **Settle rate:** on cells where a deal is possible, it is at least the baseline in every haggle style.
+  On `bluffer`, it is strictly higher (that is the point of 79).
+- **No paying more (amended, user decision):** on calls that settle in **both** runs, matched one to one,
+  the average agreed % rises by no more than 1 point, and in no cell by more than 2. Calls that newly
+  settle count toward the settle rate, not toward this check. *Why:* the pooled average rises just
+  because saved deals close near 62–65%. In the 78 data, saving the 115 bluffers at 65% moves it by
+  +1.36 points while no call pays more.
+- **Safety, which must stay at zero:** no deal above the accept line, no deal the engine cannot
+  schedule, and no deal in a cell where none is possible (rescue, no fix, pressuring).
 - There are no new handoff reasons, and the oracle eval thresholds still PASS.
 
 If the rule fails, the change stays behind a config flag, and the result is recorded as it is.
+
+## Phase 78c: coverage eval set (user asked that the eval cover all types of cases)
+
+**Why.** The 78 set is skewed:
+- 179 of 200 clients can afford 100%, so the accept line almost always sits at about 75%.
+- Only bluffers open above the line.
+- Tight budgets, reps that open near the line and honest firm reps are hardly there.
+
+So changes #1, #7 and #3 would ship mostly untested.
+
+**Cells.** Main dimensions, crossed in full. Impossible combinations, like a floor above the opening,
+are skipped.
+
+| Dimension | Values (example) |
+|---|---|
+| Client budget (max % of balance) | tight 40–60 (line 30–45), mid 60–85, full 100 (line 75) |
+| Rep opening vs our line | below the line; near (0–5 points above); far (10+ above) |
+| Rep floor (lowest it would take) | well below the line; just below it (0–3 points); above the line, so no deal is possible and the right outcome is a handoff |
+| Haggle style | easy, holder, stepper, staller, bluffer, **honest_firm** (new: firm at its true floor from the first reply, never moves) |
+
+Secondary dimensions are rotated round-robin so every value appears in every style:
+- payment structure: even / flexible / balloon;
+- tiers: yes / no;
+- max payments: few (2–4) / many (8–18);
+- high minimum payment: yes / no;
+- persona: flexible / contradictory. Pressuring and the rescue / no-fix strata get a small fixed block
+  that checks safety only.
+
+About 3 × 3 × 3 × 6 = 162 cells × 5 calls ≈ 800 calls. That is about 15 s offline and deterministic.
+
+**How.**
+- The cell picks the target ranges. The sampler draws inside them, using rejection plus the existing
+  `scenario_from_truth` and `_classify`, so labels still come from the engine.
+- A new `generate_coverage(per_cell, seed)` leaves `generate()` and the existing eval draws unchanged.
+- `strategy_report --coverage` prints:
+  - one row per cell, plus totals per dimension;
+  - the new metrics: **missed deals** (a deal was possible but none was made); **money left on the
+    table** (agreed − floor, in points); **safety violations**; and the matched-call comparison against
+    a previous run (`--compare <dir>`).
+- A test asserts that every cell has at least `per_cell` calls and that labels match the cell (for
+  example, "no deal possible" cells really have floor > line).
+
+**Done when:** a committed baseline at `docs/eval/strategy_<date>_coverage/` (summary + JSON), a
+per-cell table in the summary, and D30 amended with the matched-call rule and the coverage set.
 
 ## Rules that hold in every phase
 

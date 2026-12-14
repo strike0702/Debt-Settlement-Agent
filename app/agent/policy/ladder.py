@@ -19,15 +19,15 @@ bp the engine can schedule.
 - ``max_counters`` spoken counters (holds included) caps the ladder: accept at
   or below the line (``counters_exhausted``), else hand off (``max_counters``).
 
-Three settings shape this (Phase 79, DECISIONS D31); the first two are on by default:
+Two settings shape this (Phase 79, DECISIONS D31), both on by default:
 - ``warn_before_handoff``: the first firm ask above the line, opening number
   included, gets a warning plus our offer (``above_line_warning``, a hold that
   counts toward ``max_counters``); the next one hands off. Off: hand off at once.
 - ``label_final_offer``: a raise to the top of our range (highest legal bp at
   or below the line) says it is the best we can do.
-- ``round_counters``: ``round_bp``, a multiple of 5% just below the computed bp.
 
-Four more are off by default (Phase 80, DECISIONS D32):
+Four more (Phase 80, DECISIONS D32); ``shrinking_steps`` and ``warn_with_raise`` are on
+by default, the other two off:
 - ``shrinking_steps``: every raise is a share of the gap to min(ask, line), 1/2 then
   1/3 then 1/6 of it, so the third lands on it. It replaces both the half-move
   concession and the two equal steps. Holds: the first time the rep does not move we
@@ -41,7 +41,7 @@ Four more are off by default (Phase 80, DECISIONS D32):
   by ``app.agent.term_alts.find_term_trade``) before the handoff.
 
 Called from the last step of ``cascade._decide_negotiate``; ``anchor_bp``,
-``step_bp`` and ``round_bp`` are the ladder arithmetic (integer bp).
+``step_bp`` and ``shrink_bp`` are the ladder arithmetic (integer bp).
 """
 
 from __future__ import annotations
@@ -105,22 +105,6 @@ def shrink_bp(*, prev: int, target: int, raises: int, legal: list[int]) -> int |
     num, den = _SHRINK_SHARES[min(raises, len(_SHRINK_SHARES) - 1)]
     raw = prev + max(0, target - prev) * num // den
     return step_bp(prev=prev, raw=raw, ceiling=target + 1, legal=legal)
-
-
-_ROUND_TO_BP = 500
-_ROUND_MAX_BP = 200
-
-
-def round_bp(bp: int, *, prev: int, legal: list[int]) -> int:
-    """A multiple of 5% instead of ``bp``: legal, above ``prev``, at most 2 points below.
-
-    Never rounds up. The top of our range stays exact: rounding it would lose a
-    rep whose floor is just under the line, and it would not be our best offer.
-    """
-    low = bp - bp % _ROUND_TO_BP
-    if bp == legal[-1] or bp - low > _ROUND_MAX_BP or low <= prev or low not in legal:
-        return bp
-    return low
 
 
 # COUNTER templates for the price-ladder moves; ``{offer_total}`` is required
@@ -266,9 +250,7 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
         )
 
     def new_counter(bp: int, stage: int, *, prev: int = 0, **kw: Any) -> Action:
-        """A counter above ``prev``, after the rounding and final-offer settings."""
-        if cfg.round_counters:
-            bp = round_bp(bp, prev=prev, legal=legal)
+        """A counter above ``prev``, worded as our best when it is the top of our range."""
         if cfg.label_final_offer and prev and bp == legal[-1]:
             kw["template"] = _BEST_OFFER_TEMPLATE
         return counter(bp, stage, **kw)
@@ -305,8 +287,6 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
             raw = offer + (line - offer) // 4
             raised = step_bp(prev=offer, raw=raw, ceiling=line + 1, legal=legal)
             if raised is not None:
-                if cfg.round_counters:
-                    raised = round_bp(raised, prev=offer, legal=legal)
                 return counter(
                     raised,
                     max(1, neg.hold_stage),
@@ -349,8 +329,6 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
         # The rep's first number is never accepted while a lower legal counter exists.
         first = anchor()
         if a.firm and ask_bp > line:
-            if first is not None and cfg.round_counters:
-                first = round_bp(first, prev=0, legal=legal)
             return firm_above_line(first)
         if first is None:
             return settle("no_lower_counter", over_line_reason="no_legal_counter")

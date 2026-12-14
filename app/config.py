@@ -148,20 +148,18 @@ class Settings(BaseSettings):
     # Accept only at or below this share of the client's ceiling
     # (bp of max_bp; 7500 = 75.00%), and never counter above it. Integer math.
     accept_line_pct_of_max_bp: int = Field(default=ACCEPT_LINE_PCT_OF_MAX_BP, ge=0, le=10000)
-    # Phase 79 price moves (DECISIONS D31): the first two adopted, rounding still off.
+    # Phase 79 price moves (DECISIONS D31).
     # First firm ask above the accept line: warn and restate our offer; hand off on the next.
     warn_before_handoff: bool = True
     # Say "This is the best I can do today." when a raise reaches the top of our range.
     label_final_offer: bool = True
-    # Say a multiple of 5% when a legal one is at most 2 points below the computed counter.
-    round_counters: bool = False
-    # Phase 80 price moves (DECISIONS D32), each off until the user adopts it.
+    # Phase 80 price moves (DECISIONS D32): shrinking steps and the warning raise adopted.
     # Raises cover 1/2, 1/3, then 1/6 of the gap to min(ask, line); one hold per call.
-    shrinking_steps: bool = False
+    shrinking_steps: bool = True
     # First ask within 5 points of the accept line: open at 0.85 of min(ask, line), not 0.7.
     adaptive_anchor: bool = False
     # The above-line warning also raises our offer by a quarter of the gap to the line.
-    warn_with_raise: bool = False
+    warn_with_raise: bool = True
     # Firm again after the warning: one offer of fewer payments or a sooner start for a
     # price at or below the line, before the handoff.
     term_trade_when_firm: bool = False

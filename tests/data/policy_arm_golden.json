@@ -327,12 +327,12 @@
    "We can propose 30% of the balance, which is $1,164.",
    "Would that work?",
    "That's well beyond what I can agree to on this call.",
-   "We're still at 30% of the balance, which is $1,164.",
+   "I can move to 33% of the balance, which is $1,280.40.",
    "Is there any room to come down?",
    "I need to involve someone from our side.",
    "Your number is above what I can accept on this call, so a specialist will review it."
   ],
-  "agreed_bp": 3000,
+  "agreed_bp": 3300,
   "agreement_valid": null,
   "counters_spoken": 2,
   "escalated": true,
@@ -357,7 +357,7 @@
   "known_count": 4,
   "ladder_branches": {
    "above_accept_line": 1,
-   "above_line_warning": 1,
+   "above_line_warning_raise": 1,
    "accept_after_holds": 0,
    "accept_on_repeat": 0,
    "anchor": 1,

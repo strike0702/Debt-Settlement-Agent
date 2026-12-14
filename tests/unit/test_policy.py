@@ -1377,9 +1377,10 @@ def test_draft_agreement_pending_and_audited(tmp_path) -> None:
 def test_negotiate_firm_above_line_hands_off_at_once() -> None:
     """One warning for the first firm ask above the line, then the handoff."""
     b = _belief(max_payments=6, min_payment_cents=10000, payment_structure="even")
-    for counters in ([], [3100]):
+    # The warning raises a standing offer; on the opening number there is none to raise.
+    for counters, warning in (([], "above_line_warning"), ([3100], "above_line_warning_raise")):
         for warned, expected in (
-            (False, (Intent.COUNTER, "above_line_warning")),
+            (False, (Intent.COUNTER, warning)),
             (True, (Intent.ESCALATE, "above_accept_line")),
         ):
             neg = _neg(turn_idx=5, ask_bp=5000, counters_offered=counters, phase=Phase.NEGOTIATE)

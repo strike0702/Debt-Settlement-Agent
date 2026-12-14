@@ -84,6 +84,8 @@ Each phase appends its handoff here. Keep entries short: facts later phases need
 | 78c | Coverage eval set (budget × opening × floor × style), `honest_firm` rep, matched-call compare, new baseline | done |
 | 79 | Warn before a handoff, label the last offer, round counters: three default-off flags, measured (D31) | done (all three together fail the rule; the warning alone passes; defaults are the user's call) |
 | 79b | Warning before a handoff and final offer label on by default (round counters off), trace titles, new strategy baseline (D31) | done (UI awaiting the user's browser review before merge) |
+| 80 | Shrinking steps, adaptive anchor, warning raise, term trade: four flags, measured (D32) | done |
+| 80c | Warning raise and shrinking steps on by default, rounding removed, trace titles, new strategy baseline (D32) | blocked: 12 unit tests need the user's OK to change |
 
 ## Environment facts
 - Engine timing (measured before phase 0): a 100-point settlement scan takes 17–261 ms per case.
@@ -2786,3 +2788,14 @@ Fixed: icon in the reader badge and end-of-call rules `aria-hidden`; outcome tex
 - **Tests that change if a flag is turned on** (found by flipping each default). `warn_with_raise`: `test_policy.py::test_negotiate_firm_above_line_hands_off_at_once`, two in `test_phase79.py`, `test_scripts.py::test_script[balloon_just_above_line]`, `test_scripted_calls.py::test_oracle_scripts_meet_their_moves`, `test_eval_agents.py::test_policy_agent_output_identical_to_pre_24a_runner`. `term_trade_when_firm`: the same script and scripted-call tests. Both: the pins in `test_reasons.py` and `test_phase80.py::test_flags_are_off_by_default`.
 - **Open issues.** (1) The web trace has no titles for the new reasons: a warning with a raise and a shrinking step would read "Raised our offer by half their drop". Fix before turning either on. (2) No offline rep can accept a term trade, so its value is unmeasured. (3) If a read-back interrupts right after a yes to a trade, the agreed trade price is forgotten and the ladder goes on.
 - **Checks:** `uv run ruff check .` clean; full suite 3748 passed / 2 skipped / 26 xfailed; fast suite (`-m "not slow"`, `.env` aside, then restored) 3708 passed / 2 skipped / 26 xfailed; main oracle eval PASS with the flags off and in all six measured settings.
+
+### Phase 80c (warning raise and shrinking steps on by default; rounding removed; trace titles) (2026-12-15) — D32 — **blocked on test approval**
+
+- **Done.** `warn_with_raise=True`, `shrinking_steps=True` (user override of the adoption rule). `round_counters`, `ladder.round_bp` and their tests are gone. `adaptive_anchor` and `term_trade_when_firm` stay off. All four settings are in `.env.example` and the `docs/DESIGN.md` table; README and ADR 7 describe the new ladder.
+- **Reasons.** `above_line_warning_raise` and `shrinking_step` moved into `REASON_TEXT` / `REASON_SHORT`; only `term_trade` is left in `_OPTIONAL_REASONS`.
+- **Trace.** `LadderMove` gains `warned_raise` ("Warned the offer is far from what we can agree, raised ours to 54%") and `shrinking_step` ("Raised our offer to 61%"). Screenshot of a live text call read by Claude Haiku: `../dsa-orch-tools/p80c-shots/trace-warning-raise.png`.
+- **New reference for strategy phases:** `docs/eval/strategy_20261215_p80c/`: 390 of 390 settled, 0 `max_counters` losses, matched average +0.49 points, 7 cells over +2 (worst +4.00).
+- **Tests changed (approved):** `test_policy.py::test_negotiate_firm_above_line_hands_off_at_once`, `test_phase79.py` (`_OFF`; the two rounding tests removed), `test_phase80.py::test_flags_are_off_by_default`, the pins in `test_reasons.py`, golden record `s0007_075`, script `neg_floor_above_limit.yaml`.
+- **Open: tests that `shrinking_steps` changes and nobody approved.** Phase 80's list was checked only for the two passing flags. Left failing, not edited: `test_call_replay.py` (4), `test_policy.py` (2), `test_unheard_barge.py` (2), `test_curated_fixtures.py::test_haggling_rep_plays_the_whole_ladder` (2), `test_eval_agents.py` (golden record `s0007_001`), `test_scripted_calls.py` (seven scripts in `eval/scripted_calls/scripts/`). Black-box session: `test_negotiation.py::test_counter_cap_accepts_below_the_line` and eight `test_scripts.py` scripts. Details: `../dsa-orch-tools/p80c-final.md`.
+- **Open issues.** The trace sentence for the first offer still says we "move up by half as much" when they come down (`reasons.py` `counter`, `counter_no_total`), and `rep_held` speaks of "both steps"; both describe the old ladder.
+- **Checks:** ruff clean; full suite 3725 passed / 21 failed (the tests above) / 2 skipped / 26 xfailed; fast suite without `.env` 3685 passed / the same 21 failed; main oracle eval PASS; web CI chain green (183 tests).

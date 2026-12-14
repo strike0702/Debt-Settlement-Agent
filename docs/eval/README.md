@@ -16,6 +16,7 @@ original [build plan](../history/PLAN.md).
 |---|---|
 | [`strategy_20261213_p79b/`](strategy_20261213_p79b/summary.md) | Price strategy with the Phase 79 warning and final offer label on by default (Phase 79b): the reference for phase 80 |
 | [`strategy_20261214_p80/`](strategy_20261214_p80/summary.md) | Price strategy, Phase 80: shrinking steps, adaptive anchor, warning raise, term trade, each flag alone and combined |
+| [`strategy_20261215_p80c/`](strategy_20261215_p80c/summary.md) | Price strategy with shrinking steps and the warning raise on by default (Phase 80c): the reference for later strategy phases |
 | [`strategy_20261213_p79/`](strategy_20261213_p79/summary.md) | Three price fixes (Phase 79), together and one by one, against the coverage baseline: warn before a handoff, label the last offer, round counters |
 | [`strategy_20261213_coverage/`](strategy_20261213_coverage/summary.md) | Price strategy on the coverage set (Phase 78c), the baseline for phase 79: client budget × rep opening × rep floor × haggle style, with missed deals, money left and safety violations |
 | [`strategy_20261212/`](strategy_20261212/summary.md) | Baseline of the price strategy per rep haggle style (Phase 78): settle rate, settled %, turns, handoff reasons |

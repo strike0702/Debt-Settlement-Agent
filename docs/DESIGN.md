@@ -267,11 +267,14 @@ engine is unchanged. The tunable settings (in `.env`):
 |---|---|---|
 | `ACCEPT_LINE_PCT_OF_MAX_BP` | `7500` | The accept line: 75.00% of the client's maximum, rounded down. The agent never offers or accepts more. |
 | `ANCHOR_RATIO` | `0.7` | The first counteroffer is about 70% of the lower of the ask and the accept line. |
-| `CONCESSION_FACTOR` | `0.5` | When the representative comes down, the agent moves up by half as much. |
+| `CONCESSION_FACTOR` | `0.5` | When the representative comes down, the agent moves up by half as much. Used only with `SHRINKING_STEPS=false`. |
 | `MAX_COUNTERS` | `6` | At most six counteroffers in a call, including "we are staying at" repeats. |
 | `WARN_BEFORE_HANDOFF` | `true` | The first final number above the accept line gets one warning and our offer again; the next one is a hand-off. |
 | `LABEL_FINAL_OFFER` | `true` | A raise that reaches the top of our range says "This is the best I can do today." |
-| `ROUND_COUNTERS` | `false` | Offers a multiple of 5% when one can be scheduled at most 2 points below the computed counteroffer. |
+| `SHRINKING_STEPS` | `true` | Raises cover 1/2, then 1/3, then 1/6 of the gap to the lower of the ask and the accept line, with one hold per call. `false`: half the representative's move, or two equal steps when they hold. |
+| `WARN_WITH_RAISE` | `true` | The warning also raises our standing offer by a quarter of its gap to the accept line. |
+| `ADAPTIVE_ANCHOR` | `false` | A first ask within 5 points of the accept line gets a first counteroffer of about 85% of the lower number instead of 70%. |
+| `TERM_TRADE_WHEN_FIRM` | `false` | When the representative is firm again after the warning, offers fewer payments or a sooner start once, for a price at or below the accept line, before the hand-off. |
 | `MAX_SAME_QUESTION` | `2` | The agent hands off instead of asking the same question a third time. |
 | `MAX_NO_PROGRESS_TURNS` | `4` | The agent hands off after four replies in a row that add nothing new. |
 | `MAX_TURNS` | `24` | The hard limit on call length, also a hand-off. |
@@ -292,17 +295,21 @@ read back, missing rules, and only then price. The price rules:
   of their ask and the line. Only if no lower percentage can be scheduled may we
   accept it straight away. A "yes" that names a percentage we never offered is
   their ask, not an agreement.
-- *They come down.* We move up by half as much as they moved, and the pause
-  count below starts over.
-- *They do not move.* We hold once (repeat our offer and ask them to come down),
-  then take two equal steps that split the gap between our offer and the lower
-  of their number and the line; the second step lands on it. After that we
-  accept if their number is at or below the line; otherwise a person takes over.
-  (Phase 50; Phase 45 took two quarter-gap steps, which handed calls off well
+- *Raises.* Each raise covers a smaller part of the gap between our offer and the
+  lower of their number and the line: half, then a third, then a sixth, so the
+  third lands on it. We hold once per call (repeat our offer and ask them to come
+  down), the first time they do not move; a warning counts as that hold. When no
+  raise is left we accept if their number is at or below the line; otherwise a
+  person takes over. (Phase 80c, a user override of the adoption rule, see
+  [D32](history/DECISIONS.md).)
+- *Before Phase 80c* (`SHRINKING_STEPS=false`). When they came down, we moved up by
+  half as much and the hold count started over; when they did not, we held once,
+  then took two equal steps to the same target. (Phase 50; Phase 45 took two quarter-gap steps, which handed calls off well
   short of the line, e.g. 46 → 51 → 54% against a 66% line.)
 - *They say it is final.* Above the line: we warn once that it is
-  well beyond what we can agree to and repeat our offer; if they insist, a person
-  takes over (Phase 79; before that, at once). At or
+  well beyond what we can agree to and raise our offer by a quarter of its gap to
+  the line; if they insist, a person takes over (Phases 79 and 80c; before that,
+  at once). At or
   below the line: one last offer halfway between our last offer and their
   number, and if they repeat their number we accept it.
 - *Cap.* After `max_counters` (6; 4 before Phase 46a) spoken counteroffers, holds included, we

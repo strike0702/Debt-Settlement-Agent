@@ -565,14 +565,14 @@ it is the reference for Phase 80.
 - *An opening warning says "We can offer ...", not "We're still at ..."*, because no offer stands yet.
 - *The warning counts as a counter.* With all 6 used, a firm number above the line hands off as before.
 
-## D32. Concession shape, warning raise, term trade: measured, user to decide (2026-12-15)
+## D32. Concession shape, warning raise, term trade: measured and decided (2026-12-15)
 
 **Question.** Do the four price moves of Phase 80 pass the adoption rule in [`plan.md`](../plan.md)?
 
 **Result** ([report](../eval/strategy_20261214_p80/summary.md), coverage set, 690 calls, seed 7, against
 Phase 79b: 367 of 390 possible deals settled, 23 lost to `max_counters`).
 
-| Flag (all off by default) | Verdict | Settled | `max_counters` losses | Why |
+| Flag (all off when measured) | Verdict | Settled | `max_counters` losses | Why |
 |---|---|---|---|---|
 | `shrinking_steps` | fail | 390 | 0 | 6 cells pay more than 2 points extra (worst +3.40); average +0.46 |
 | `adaptive_anchor` | fail | 367 | 23 | 9 cells over the limit (worst +5.00); saves no deal |
@@ -589,7 +589,16 @@ take it: the simulated rep cannot value a better term, so the eval shows no harm
 change that ends the `max_counters` losses, so the trade-off is worth a look: 23 more deals for 0.46 points
 more on the average call that already settled.
 
-**User decision.** Pending.
+**User decision (2026-12-15).** Applied in Phase 80c.
+- `warn_with_raise`: **on** by default. It passed the rule.
+- `shrinking_steps`: **on** by default. This is a **user override of the adoption rule, made after seeing the
+  result**: it failed the per-cell limit (6 cells, worst +3.40; matched average +0.46), and is adopted because
+  it saves all 23 deals lost to the 6-counter limit.
+- `round_counters`: **removed**, flag and code. It failed twice, also with shrinking steps.
+- `adaptive_anchor`, `term_trade_when_firm`: stay **off**; the code is kept.
+
+**The two together** ([report](../eval/strategy_20261215_p80c/summary.md), informational): 390 of 390 settled,
+0 `max_counters` losses, matched average +0.49, 7 cells over +2 points (worst +4.00, full/near/well_below/bluffer).
 
 **Choices made before the runs.**
 - *The shares 1/2, 1/3, 1/6 are of the whole gap*, as in `plan.md`, so the third raise reaches the target. The

@@ -67,10 +67,17 @@ describe("ladder moves", () => {
     expect(turnTitle(tr(4, "COUNTER", "bp=5200", 5200), [warning])).toBe("Raised our offer by half their drop, to 52%");
   });
 
+  it("names a warning that raises our offer, and a shrinking step", () => {
+    const first = tr(2, "COUNTER", "bp=4900", 4900);
+    const warning = tr(3, "COUNTER", "above_line_warning_raise", 5400);
+    expect(turnTitle(warning, [first])).toBe("Warned the offer is far from what we can agree, raised ours to 54%");
+    expect(turnTitle(tr(4, "COUNTER", "shrinking_step", 6100), [first, warning])).toBe("Raised our offer to 61%");
+  });
+
   it("names the raise we call our best, whatever step led to it", () => {
     const template = "This is the best I can do today. We can offer {counter_pct} of the balance, which is {offer_total}. Would that work?";
     const first = tr(2, "COUNTER", "bp=4900", 4900);
-    for (const reason of ["step", "bp=6800"]) {
+    for (const reason of ["step", "shrinking_step", "bp=6800"]) {
       const best = tr(5, "COUNTER", reason, 6800, { nlg: { ...base.nlg, template } });
       expect(turnTitle(best, [first])).toBe("Made our best offer of 68%");
     }

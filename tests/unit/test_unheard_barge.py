@@ -137,7 +137,7 @@ async def test_unheard_hold_is_dropped_merged_and_re_decided_as_a_hold(tmp_path:
 async def test_barging_a_counter_with_nothing_heard_never_advances_the_ladder(
     tmp_path: Path,
 ) -> None:
-    """Invariant: anchor → hold → step → step, each barged unheard once first."""
+    """Invariant: anchor → hold → two raises, each barged unheard once first."""
     orch, _ = _orch(tmp_path)
     await _to_first_counter(orch)
     reasons: list[str] = []
@@ -154,7 +154,7 @@ async def test_barging_a_counter_with_nothing_heard_never_advances_the_ladder(
         assert again.action.reason == u.action.reason
         assert again.action.facts["counter_pct"].value == u.action.facts["counter_pct"].value
         reasons.append(str(u.action.reason))
-    assert reasons == ["hold", "step", "step"]
+    assert reasons == ["hold", "shrinking_step", "shrinking_step"]
 
 
 @pytest.mark.asyncio
@@ -169,7 +169,7 @@ async def test_a_heard_counter_still_keeps_its_bookkeeping(tmp_path: Path) -> No
     assert dropped == [[sid for sid, _ in hold.sentences[1:]]]
     # The rep heard it, so the next line is not merged into the barged one.
     u = await orch.on_creditor_text("Seventy percent.", oracle=_ASK)
-    assert u.action.reason == "step"
+    assert u.action.reason == "shrinking_step"
     assert _events(orch, "utterance")[-1]["payload"]["text"] == "Seventy percent."
 
 

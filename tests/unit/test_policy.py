@@ -60,6 +60,8 @@ _SETTINGS = Settings(
     concession_factor=0.5,
 
 )
+# The ladder before Phase 80c: half their move, or two equal steps when they hold.
+_OLD_STEPS = _SETTINGS.model_copy(update={"shrinking_steps": False})
 
 
 def test_ask_pct_to_bp() -> None:
@@ -1419,7 +1421,7 @@ def test_negotiate_hold_then_two_steps_then_accept_or_hand_off() -> None:
         _neg(ask_bp=4500, counters_offered=[3000], hold_stage=0, **base),
         acts_turn(stance="reject"),
         afford,
-        settings=_SETTINGS,
+        settings=_OLD_STEPS,
     )
     assert (hold.intent, hold.reason) == (Intent.COUNTER, "hold")
     assert hold.facts["counter_pct"].value == 3000
@@ -1429,7 +1431,7 @@ def test_negotiate_hold_then_two_steps_then_accept_or_hand_off() -> None:
         _neg(ask_bp=4500, counters_offered=[3000], hold_stage=1, **base),
         acts_turn(stance="reject"),
         afford,
-        settings=_SETTINGS,
+        settings=_OLD_STEPS,
     )
     # half of (min(4500, 4500) - 3000) = 750 → 3750 → snaps down to 3700
     assert (step1.reason, step1.facts["counter_pct"].value) == ("step", 3700)
@@ -1438,7 +1440,7 @@ def test_negotiate_hold_then_two_steps_then_accept_or_hand_off() -> None:
         _neg(ask_bp=4500, counters_offered=[3000, 3700], hold_stage=2, **base),
         acts_turn(stance="reject"),
         afford,
-        settings=_SETTINGS,
+        settings=_OLD_STEPS,
     )
     # the second step lands on min(ask, line) itself
     assert (step2.reason, step2.facts["counter_pct"].value) == ("step", 4500)
@@ -1447,7 +1449,7 @@ def test_negotiate_hold_then_two_steps_then_accept_or_hand_off() -> None:
         _neg(ask_bp=4500, counters_offered=[3000, 3700, 4500], hold_stage=3, **base),
         acts_turn(stance="reject"),
         afford,
-        settings=_SETTINGS,
+        settings=_OLD_STEPS,
     )
     # Our last step already offered their number, so it is taken as within our offer.
     assert (done.intent, done.reason) == (Intent.CONFIRM_SCHEDULE, "ask_within_offer")
@@ -1458,7 +1460,7 @@ def test_negotiate_hold_then_two_steps_then_accept_or_hand_off() -> None:
         _neg(ask_bp=4500, counters_offered=[3000], hold_stage=1, **base),
         acts_turn(stance="reject"),
         _afford(6000, [3000, 4500]),
-        settings=_SETTINGS,
+        settings=_OLD_STEPS,
     )
     assert held.intent == Intent.COUNTER and held.facts["counter_pct"].value == 4500
     above = decide(
@@ -1473,7 +1475,7 @@ def test_negotiate_hold_then_two_steps_then_accept_or_hand_off() -> None:
         ),
         acts_turn(stance="reject"),
         afford,
-        settings=_SETTINGS,
+        settings=_OLD_STEPS,
     )
     assert (above.intent, above.reason) == (Intent.ESCALATE, "above_accept_line")
 
@@ -1493,7 +1495,7 @@ def test_negotiate_rep_moves_we_concede_half_and_reset() -> None:
         ),
         acts_turn(stance="reject"),
         _afford(8000, list(range(100, 8100, 100))),  # line 6000
-        settings=_SETTINGS,
+        settings=_OLD_STEPS,
     )
     assert action.intent == Intent.COUNTER
     assert action.facts["counter_pct"].value == 3500

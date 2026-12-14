@@ -73,7 +73,7 @@ async def replay_manual_call(tmp_path: Path) -> list[tuple[str, str]]:
     orch = Orchestrator(
         session,
         llm=None,
-        settings=offline_settings(max_counters=6),
+        settings=offline_settings(max_counters=6, shrinking_steps=False),
         audit=AuditLog(tmp_path / "p50.db"),
         auto_ack=True,
     )
@@ -117,7 +117,7 @@ def _ladder(ask: int, afford: Any, *, stages: int = 4) -> list[tuple[str, int | 
     """Walk a rep who never moves from ``ask``; (reason, bp) per agent move."""
     b = _belief(max_payments=4, min_payment_cents=10000, payment_structure="balloon")
     neg = NegotiationState(ask_bp=ask, phase=Phase.NEGOTIATE, turn_idx=5)
-    settings = offline_settings(max_counters=6)
+    settings = offline_settings(max_counters=6, shrinking_steps=False)
     moves: list[tuple[str, int | None]] = []
     analysis = acts_turn(stance="offer", settlement_ask_pct=ask / 100)
     for _ in range(stages):

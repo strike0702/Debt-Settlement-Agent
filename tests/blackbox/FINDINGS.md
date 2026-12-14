@@ -62,6 +62,8 @@ Each open finding has a strict `xfail` test that will fail the suite once the be
 
 ### BB-6. The loop guard hands off before the third raise (Med)
 
+**Fixed** (2026-12-15): the implementation was updated; the xfail mark is removed.
+
 - **Input:** `easy_deal`, the rep answers 70% every time (our limit is 75%).
 - **Expected:** D32: the third raise reaches the lower of their ask and our limit, so our offer gets to 70%, a deal.
   The user confirmed (2026-12-15) that the raises come before any loop-guard hand-off.

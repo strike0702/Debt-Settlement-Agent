@@ -1,4 +1,5 @@
-# Max is 77% ($540 of $700), so the line is 57.75%. A final 58% is above it: a person takes over at once (ADR 7).
+# Max is 77% ($540 of $700), so the line is 57.75%. A final 58% is above it: the agent warns once
+# and keeps its 40% offer, then a second firm 58% brings in a person (D31, replaces ADR 7's handoff at once).
 name: balloon_just_above_line
 scenario: balloon_structure
 turns:
@@ -10,4 +11,7 @@ turns:
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 4000}}
   - rep: "Fifty eight percent, final."
     oracle: {acts: [{"type": "price_ask", "pct": 58, "quote": "Fifty eight percent", "firmness": "final"}]}
+    expect: {"intent": "COUNTER", "reason": "above_line_warning", "facts": {"counter_pct": 4000}}
+  - rep: "No. Fifty eight, that's final."
+    oracle: {acts: [{"type": "price_ask", "pct": 58, "quote": "Fifty eight", "firmness": "final"}]}
     expect: {"intent": "ESCALATE", "reason": "above_accept_line"}

@@ -600,6 +600,29 @@ more on the average call that already settled.
 - *A yes to a term trade agrees to the term and the price together*; a no without a lower ask hands off as
   `above_accept_line`.
 
+## D33. Keep the early turn when the words match, even after a resume (Phase 80b, 2026-12-15)
+
+**Question.** On the user's call of 2026-12-14, Flux called the turn over early, took it back, then committed
+it 1.2 to 1.4 s later on 3 of 6 turns. We threw the early reading away each time and paid about 1 s for a
+second Haiku read. One of the three had the same words. Can we keep that reading?
+
+**Decision.** Yes: the committed words decide, not the resume. The same words give the same turn, and nothing
+of an early turn is spoken or shown before the commit, so there is nothing to undo. One exception: if the rep
+barged in since the early turn started, it may have been rolled back, so the committed text runs again.
+
+**What counts as the same words.** Only case and the punctuation around a word may differ ("options" and
+"options?"). The old check dropped digits, so "65 percent" and "55 percent" looked the same; now they differ,
+and the check that merges added words uses the same rule.
+
+**Not done: a trailing plural** ("Even payment" and "Even payments."). One letter can change the terms: "we
+need the payment" is a lump sum, "the payments" is a plan. It was one turn in six on one call, so the gain is
+too small for that risk.
+
+**Evidence** ([report](../eval/voice_20261215_80b/summary.md)). On such turns the reply was ready 821 and
+1280 ms after the commit on main, and 4, 4 and 850 ms after it on the branch. The whole-call median did not
+improve (2087 against 2241 ms, one run each): Haiku's spread is larger than the gain. With the Jev first stage
+it was 1458 ms.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

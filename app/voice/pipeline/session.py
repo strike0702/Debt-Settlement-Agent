@@ -8,7 +8,8 @@ Aura-2 live, or as ``tts_cache_hit`` (sentence id only) when it plays from the
 number-free sentence cache (``tts_cache``; Phase 70). When the session ends,
 ``stt_session`` records the Flux seconds, the live characters, the cache hits
 and the session's estimated cost, which is added to ``VoiceBudget`` (live
-characters only: a hit costs nothing). Deepgram is
+characters only: a hit costs nothing). Each rep turn also gets one
+``turn_timing`` row (``timing``; Phase 80b). Deepgram is
 called directly by Pipecat's services here, not through ``app.llm.client``;
 NLU and NLG still go through it.
 
@@ -198,6 +199,7 @@ class VoiceSession:
             on_played=self.proc.played,
             on_started=self.proc.sentence_started,
             on_audio=self.proc.sentence_audio,
+            on_reply_audio=self.turns.timer.reply_audio,
         )
         gate = OutputGate(log=self.log)
         hear: list[Any] = []
@@ -207,8 +209,14 @@ class VoiceSession:
         self.proc.ack_after_s = s.voice_ack_delay_ms / 1000 if s.voice_ack else None
         if s.voice_vad_pause:
             self.proc.gate = gate
-            vad = SileroVADAnalyzer(params=vad_params(s))
-            hear.append(RepVad(vad, self.proc.on_rep_voice))
+            params = vad_params(s)
+
+            async def rep_voice(speaking: bool) -> None:
+                if not speaking:  # reported once the rep was quiet for stop_secs
+                    self.turns.timer.speech_end(ago_s=params.stop_secs)
+                await self.proc.on_rep_voice(speaking)
+
+            hear.append(RepVad(SileroVADAnalyzer(params=params), rep_voice))
         pipeline = Pipeline(
             [
                 transport.input(),
@@ -242,18 +250,22 @@ class VoiceSession:
     def _flux_events(self, stt: DeepgramFluxSTTService) -> None:
         async def start(_svc: object, transcript: str = "", *_: object) -> None:
             self.log("start_of_turn", text=transcript)
+            self.turns.timer.start_of_turn()
             self.proc.rep_resumed()
 
         async def end(_svc: object, transcript: str = "", *_: object) -> None:
             self.log("end_of_turn", text=transcript)
+            self.turns.timer.end_of_turn()
 
         async def eager(_svc: object, transcript: str = "", *_: object) -> None:
             self.log("eager_end_of_turn", text=transcript)
+            self.turns.timer.eager_eot()
             if not self.proc.agent_talking:
                 self.turns.on_eager(transcript)
 
         async def resumed(_svc: object, *_: object) -> None:
             self.log("turn_resumed")
+            self.turns.timer.resumed()
             self.proc.rep_resumed()
             self.turns.on_resumed()
 

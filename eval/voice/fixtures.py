@@ -4,7 +4,8 @@ Each ``RepLine`` of ``eval.voice.script`` becomes a 16 kHz mono 16-bit WAV
 spoken by Aura-2 (``REP_VOICE``). Lines with ``parts`` are joined by
 ``pause_ms`` of silence. Leading and trailing silence is trimmed
 (``LEAD_MS`` / ``TAIL_MS`` kept) so a clip's end is the end of speech: the harness measures
-latency from it. Existing files are kept unless ``--force``; generating
+latency from it. Existing files are kept unless ``--force`` (``picked`` clips
+always); generating
 costs Deepgram credit (logged by ``eval.voice.deepgram``).
 """
 
@@ -59,7 +60,7 @@ def wav_bytes(pcm: bytes, *, rate: int = deepgram.SAMPLE_RATE) -> bytes:
 def render_line(line: RepLine) -> bytes:
     """One line as WAV bytes (paid Aura-2 call per part)."""
     if not line.parts:
-        return wav_bytes(trim(deepgram.speak_pcm(line.text, note=line.id)))
+        return wav_bytes(trim(deepgram.speak_pcm(line.say or line.text, note=line.id)))
     gap = b"\x00\x00" * (deepgram.SAMPLE_RATE * line.pause_ms // 1000)
     pcm = gap.join(trim(deepgram.speak_pcm(p, note=line.id)) for p in line.parts)
     return wav_bytes(pcm)
@@ -71,7 +72,7 @@ def build(*, force: bool = False, out: Path = FIXTURES) -> list[Path]:
     written = []
     for line in all_lines():
         path = out / line.wav_name
-        if path.exists() and not force:
+        if path.exists() and (line.picked or not force):
             continue
         path.write_bytes(render_line(line))
         written.append(path)

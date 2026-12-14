@@ -176,7 +176,7 @@ class CallRun:
     server: list[dict[str, Any]] = field(default_factory=list)
     driver: list[dict[str, Any]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
-    audit: list[dict[str, Any]] = field(default_factory=list)  # NLU and LLM rows
+    audit: list[dict[str, Any]] = field(default_factory=list)  # NLU, LLM and voice rows
 
 
 class Session:
@@ -426,10 +426,10 @@ def offer_call_id(urls: list[str]) -> str:
 
 
 async def _audit_rows(http: httpx.AsyncClient, base: str, call_id: str) -> list[dict[str, Any]]:
-    """The call's NLU and LLM audit rows (which model read each line); [] when unknown."""
+    """The call's NLU, LLM and voice audit rows (who read a line, turn timing); [] if unknown."""
     got = await http.get(f"{base}/calls/{call_id}/events")
     rows = got.json() if got.status_code == 200 else []
-    return [r for r in rows if r["actor"] in ("nlu", "llm")]
+    return [r for r in rows if r["actor"] in ("nlu", "llm", "voice")]
 
 
 async def run_pipecat_ui(

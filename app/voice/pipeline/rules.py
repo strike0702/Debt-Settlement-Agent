@@ -32,6 +32,21 @@ def words(text: str) -> list[str]:
     return _WORD.findall(text.lower())
 
 
+def spoken_words(text: str) -> list[str]:
+    """``text`` split into words, ignoring only case and the punctuation around a word.
+
+    Unlike ``words`` it keeps digits, signs and anything inside a word, so "65%"
+    and "55%" (or "$1,200" and "$200") are never the same line.
+    """
+    tokens = text.lower().replace("\u2019", "'").split()
+    return [w for t in tokens if (w := t.lstrip("\"'").rstrip(".,?!;:\"'\u2026"))]
+
+
+def same_words(a: str, b: str) -> bool:
+    """True when two transcripts say the same words in the same order."""
+    return spoken_words(a) == spoken_words(b)
+
+
 def is_backchannel(text: str) -> bool:
     """True when every word of ``text`` is a backchannel (empty text is not one)."""
     ws = words(text)

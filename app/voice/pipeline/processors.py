@@ -631,6 +631,7 @@ class Tap(FrameProcessor):
         on_played: Callable[[str], None] | None = None,
         on_started: Callable[[str, str], None] | None = None,
         on_audio: Callable[[float], None] | None = None,
+        on_reply_audio: Callable[[], None] | None = None,
     ) -> None:
         super().__init__()
         self.where = where
@@ -638,6 +639,7 @@ class Tap(FrameProcessor):
         self.on_played = on_played
         self.on_started = on_started
         self.on_audio = on_audio
+        self.on_reply_audio = on_reply_audio
         self._first_byte = False
         self._reply_audio = False
         self._starting: SentenceStartFrame | None = None
@@ -671,6 +673,8 @@ class Tap(FrameProcessor):
         elif isinstance(frame, OutputAudioRawFrame) and self._reply_audio and self.where == "out":
             self._reply_audio = False
             self.log("reply_audio")
+            if self.on_reply_audio is not None:
+                self.on_reply_audio()
         elif isinstance(frame, SentenceEndFrame) and self.on_played is not None:
             self.on_played(frame.sid)
         elif isinstance(frame, BotStartedSpeakingFrame) and self.where == "out":

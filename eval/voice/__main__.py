@@ -100,6 +100,9 @@ def write(
             phantoms += [{"call": r.call, **e} for e in metrics.phantom_finals(call.lines, norm)]
             barges += [{"call": r.call, **e} for e in metrics.false_barges(call.lines, norm)]
     summary = metrics.summarize(rows, phantoms=len(phantoms), false_barge_count=len(barges))
+    audit = [row for r in runs for row in r.audit]
+    if any(r.target != "spike" for r in runs):
+        summary |= metrics.eager_counts(audit, [e for r in runs for e in r.server])
     notes = [f"{r.call}: {n}" for r in runs for n in r.notes]
     doc = {
         "target": target,
@@ -109,6 +112,7 @@ def write(
         "phantoms": phantoms,
         "false_barges": barges,
         "notes": notes,
+        "turn_timing": [{"call": r.call, **t} for r in runs for t in metrics.turn_timings(r.audit)],
     }
     (out / "turns.json").write_text(json.dumps(metrics.rows_as_dicts(rows), indent=1))
     (out / "summary.json").write_text(json.dumps(doc, indent=1))
@@ -150,6 +154,8 @@ def render_md(doc: dict[str, Any], rows: list[metrics.TurnRow]) -> str:
             f"{_fmt(r.barged)} | {_fmt(r.stop_ms)} | {r.num_hit}/{r.num_total} | {_fmt(r.wer)} | "
             f"{r.hyp[:70] or '–'} |"
         )
+    if doc["turn_timing"]:
+        lines += _timing_table(doc["turn_timing"])
     if doc["phantoms"]:
         lines += ["", "## Phantom rep lines", ""] + [
             f"- {p['call']}: {p['text']!r}" for p in doc["phantoms"]
@@ -159,6 +165,33 @@ def render_md(doc: dict[str, Any], rows: list[metrics.TurnRow]) -> str:
     if doc["notes"]:
         lines += ["", "## Driver notes", ""] + [f"- {n}" for n in doc["notes"]]
     return "\n".join(lines) + "\n"
+
+
+def _timing_table(rows: list[dict[str, Any]]) -> list[str]:
+    """The server's own ``turn_timing`` rows, every rep turn in order."""
+    cols = {
+        "speech end by": "speech_end_by",
+        "first eager": "eager_eot_ms",
+        "last eager": "last_eager_eot_ms",
+        "resumes": "resumes",
+        "end of turn": "eot_ms",
+        "NLU done": "nlu_done_ms",
+        "first audio": "first_audio_ms",
+    }
+    out = [
+        "",
+        "## Turn timing (server audit)",
+        "",
+        "Ms from the estimated end of the rep's speech, every rep turn in order.",
+        "",
+        f"| call | {' | '.join(cols)} | eager turn | why |",
+        "|" + "---|" * (len(cols) + 3),
+    ]
+    for r in rows:
+        fate = next((k for k in ("used", "merged", "withdrawn") if r[f"eager_{k}"]), "–")
+        cells = " | ".join(_fmt(r[k]) for k in cols.values())
+        out.append(f"| {r['call']} | {cells} | {fate} | {r['eager_reason']} |")
+    return out
 
 
 def main() -> None:

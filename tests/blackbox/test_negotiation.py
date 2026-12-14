@@ -92,6 +92,17 @@ def test_counter_cap_hands_off_above_the_line():
     assert [m[0] for m in moves] == ["COUNTER"] * 6 + ["ESCALATE"], f"{[m[:2] for m in moves]}"
 
 
+@pytest.mark.xfail(strict=True, reason="BB-6: the loop guard hands off before the third raise")
+@pytest.mark.parametrize("pct", [60, 70, 74])
+def test_repeated_price_below_the_line_gets_every_raise(pct):
+    # DECISIONS D32: the third raise reaches the lower of their ask and our line. A rep who only
+    # repeats a price below the line must be raised all the way to it before any loop-guard
+    # hand-off (user decision, 2026-12-15).
+    moves = until_end(play("easy_deal", RULES, *[ask(pct)] * 7)[1:])
+    figures = [m[2].get("counter_pct") or m[2].get("settlement_pct") for m in moves]
+    assert pct * 100 in figures, f"{pct}%: {[m[:2] for m in moves]} {figures}"
+
+
 def test_stalling_rep_is_handed_off():
     # ADR 7 "Loop guard": never the same question a third time, or four replies that add nothing
     stall = ("Let me check on that.", [{"type": "stall", "quote": "Let me check on that."}])

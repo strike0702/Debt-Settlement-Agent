@@ -60,6 +60,14 @@ Each open finding has a strict `xfail` test that will fail the suite once the be
 - **Limits:** a correct model reading with cents still passes verification.
 - **Test:** `test_numbers.py::test_spoken_dollars_and_cents_round_trip`
 
+### BB-6. The loop guard hands off before the third raise (Med)
+
+- **Input:** `easy_deal`, the rep answers 70% every time (our limit is 75%).
+- **Expected:** D32: the third raise reaches the lower of their ask and our limit, so our offer gets to 70%, a deal.
+  The user confirmed (2026-12-15) that the raises come before any loop-guard hand-off.
+- **Actual:** 49, 49 (hold), 59, 66, then `ESCALATE` with reason `no_progress` on the fifth 70%. The same at 74%.
+- **Test:** `test_negotiation.py::test_repeated_price_below_the_line_gets_every_raise` (60%, 70%, 74%).
+
 ## Spec gaps
 
 The spec does not settle these, so no test asserts them.
@@ -85,9 +93,7 @@ The spec does not settle these, so no test asserts them.
 9. **Size of the raise with a warning.** D32 turns `warn_with_raise` on but gives no size. The system raises by about
    half of the next step (40 → 44 and 52 → 57 before any raise, 63 → 66 after one). `balloon_just_above_line` pins 44
    from the observed run, not from the spec.
-10. **A rep who never moves, under the D32 steps.** At a steady 70%, below the limit, the agent says 49, 49 (hold), 59,
-    66, then hands off as `no_progress` on the fifth 70%, so the third raise (70%, a deal) is never made. ADR 7's loop
-    guard allows this, but D32 says the third raise reaches the target and that no possible deal was lost.
+10. **A rep who never moves, under the D32 steps.** Settled by the user on 2026-12-15: now finding BB-6.
 11. **"One hold per call", and a warning counts as it (D32).** A firm 85% as the *first* number gets the warning at 52%,
     and a plain 85% after it still gets a hold at 52%. Also, once our offer is at the limit, a rep coming down from 99%
     by one point a turn hears two holds at 75%. No test asserts either.

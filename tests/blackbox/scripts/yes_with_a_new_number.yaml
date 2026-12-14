@@ -10,4 +10,4 @@ turns:
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 3100}}
   - rep: "Okay, we can do forty one percent."
     oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "Okay"}, {"type": "price_ask", "pct": 41, "quote": "forty one percent", "firmness": "counter"}]}
-    expect: {"intent": "COUNTER", "facts": {"counter_pct": 3300}}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 3600}}

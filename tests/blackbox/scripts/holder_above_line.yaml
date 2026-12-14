@@ -1,4 +1,5 @@
-# DESIGN ADR 7: the steps go to the accept line (75%), never to the 90% ask; then a person takes over.
+# DESIGN ADR 7, DECISIONS D32: the raises (1/2, 1/3, 1/6 of the 23 points from 52) go to the accept line (75%), never to
+# the 90% ask; then a person takes over. The last point down, to 89%, keeps the no_progress loop guard out of the way.
 name: holder_above_line
 scenario: easy_deal
 turns:
@@ -16,7 +17,10 @@ turns:
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 6300}}
   - rep: "Still ninety percent."
     oracle: {acts: [{"type": "price_ask", "pct": 90, "quote": "ninety percent", "firmness": "counter"}]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 7100}}
+  - rep: "Eighty nine, then."
+    oracle: {acts: [{"type": "price_ask", "pct": 89, "quote": "Eighty nine", "firmness": "counter"}]}
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 7500}}
-  - rep: "Ninety. I told you."
-    oracle: {acts: [{"type": "price_ask", "pct": 90, "quote": "Ninety", "firmness": "counter"}]}
-    expect: {"intent": "ESCALATE"}
+  - rep: "Eighty nine. I told you."
+    oracle: {acts: [{"type": "price_ask", "pct": 89, "quote": "Eighty nine", "firmness": "counter"}]}
+    expect: {"intent": "ESCALATE", "reason": "above_accept_line"}

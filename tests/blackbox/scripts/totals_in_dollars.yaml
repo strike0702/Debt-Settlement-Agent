@@ -10,7 +10,7 @@ turns:
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}}
   - rep: "Okay, eight hundred dollars total."
     oracle: {acts: [{"type": "price_ask", "total_cents": 80000, "quote": "eight hundred dollars total", "firmness": "counter"}]}
-    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5200}}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5600}}
   - rep: "Yeah, that works for us."
     oracle: {acts: [{"type": "respond_to_offer", "response": "accept", "quote": "that works for us"}]}
-    expect: {"intent": "CONFIRM_SCHEDULE", "facts": {"settlement_pct": 5200}}
+    expect: {"intent": "CONFIRM_SCHEDULE", "facts": {"settlement_pct": 5600}}

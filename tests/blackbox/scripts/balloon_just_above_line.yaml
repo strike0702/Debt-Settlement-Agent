@@ -1,5 +1,6 @@
 # Max is 77% ($540 of $700), so the line is 57.75%. A final 58% is above it: the agent warns once
-# and keeps its 40% offer, then a second firm 58% brings in a person (D31, replaces ADR 7's handoff at once).
+# and raises its 40% offer a little, then a second firm 58% brings in a person (D31, D32). D32 does not give the size of
+# that raise: 44% is what the agent says, about 1/4 of the 17.75-point gap (FINDINGS.md, spec gap 9).
 name: balloon_just_above_line
 scenario: balloon_structure
 turns:
@@ -11,7 +12,7 @@ turns:
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 4000}}
   - rep: "Fifty eight percent, final."
     oracle: {acts: [{"type": "price_ask", "pct": 58, "quote": "Fifty eight percent", "firmness": "final"}]}
-    expect: {"intent": "COUNTER", "reason": "above_line_warning", "facts": {"counter_pct": 4000}}
+    expect: {"intent": "COUNTER", "reason": "above_line_warning_raise", "facts": {"counter_pct": 4400}}
   - rep: "No. Fifty eight, that's final."
     oracle: {acts: [{"type": "price_ask", "pct": 58, "quote": "Fifty eight", "firmness": "final"}]}
     expect: {"intent": "ESCALATE", "reason": "above_accept_line"}

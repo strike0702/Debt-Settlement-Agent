@@ -1,4 +1,5 @@
-# DESIGN ADR 7: when they come down we move half as much and the pause count starts over, so the next repeat is a hold.
+# DECISIONS D32 (replaces the ADR 7 rule in the name): one hold per call, so a concession does not bring a second hold.
+# From 49 to 66 the gap is 17: 1/2 of it gives 57, then 1/3 more gives 63.
 name: concession_restarts_the_hold
 scenario: easy_deal
 turns:
@@ -13,7 +14,7 @@ turns:
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 4900}, "reason": "hold"}
   - rep: "Alright, sixty six percent."
     oracle: {acts: [{"type": "price_ask", "pct": 66, "quote": "sixty six percent", "firmness": "counter"}]}
-    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5100}}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5700}, "reason": "shrinking_step"}
   - rep: "Sixty six percent."
     oracle: {acts: [{"type": "price_ask", "pct": 66, "quote": "Sixty six percent", "firmness": "counter"}]}
-    expect: {"intent": "COUNTER", "facts": {"counter_pct": 5100}, "reason": "hold"}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 6300}, "reason": "shrinking_step"}

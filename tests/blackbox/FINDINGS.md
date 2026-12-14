@@ -82,6 +82,15 @@ The spec does not settle these, so no test asserts them.
 7. **Repeated private questions or commitment demands.** The effects count them, but no limit or hand-off is stated.
 8. **"Final" at or below our own last offer.** ADR 7 describes one last halfway offer; the example scripts accept at
    once. The tests follow the examples.
+9. **Size of the raise with a warning.** D32 turns `warn_with_raise` on but gives no size. The system raises by about
+   half of the next step (40 → 44 and 52 → 57 before any raise, 63 → 66 after one). `balloon_just_above_line` pins 44
+   from the observed run, not from the spec.
+10. **A rep who never moves, under the D32 steps.** At a steady 70%, below the limit, the agent says 49, 49 (hold), 59,
+    66, then hands off as `no_progress` on the fifth 70%, so the third raise (70%, a deal) is never made. ADR 7's loop
+    guard allows this, but D32 says the third raise reaches the target and that no possible deal was lost.
+11. **"One hold per call", and a warning counts as it (D32).** A firm 85% as the *first* number gets the warning at 52%,
+    and a plain 85% after it still gets a hold at 52%. Also, once our offer is at the limit, a rep coming down from 99%
+    by one point a turn hears two holds at 75%. No test asserts either.
 
 Already listed as open in DECISIONS and not re-tested: haggling_rep reading back "no special payment tiers" after the
 deal is sent.

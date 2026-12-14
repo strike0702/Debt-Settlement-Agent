@@ -74,11 +74,14 @@ def test_lowest_possible_number_is_accepted_straight_away():
 
 
 def test_counter_cap_accepts_below_the_line():
-    # ADR 7 "Cap": after six counters, accept if their number is at or below the line
-    moves = until_end(play("easy_deal", RULES, *(ask(p) for p in range(74, 64, -1)))[1:])
-    offers = [m for m in moves if m[0] == "COUNTER"]
-    assert len(offers) == 6, f"{[m[:2] for m in moves]}"
-    assert moves[-1][0] == "CONFIRM_SCHEDULE" and moves[-1][2]["settlement_pct"] == 6800, (
+    # ADR 7 "Cap": after six counters, accept if their number is at or below the line. With the
+    # D32 raises a rep who only comes down meets our offer before the cap, so this one starts
+    # above the line and goes back up from 70% to 73% at the end, above our 70% offer.
+    asks = (ask(94), ask(89), ask(89), ask(80, "final"), ask(70), ask(70), ask(73))
+    moves = until_end(play("easy_deal", RULES, *asks)[1:])
+    offers = [m[2]["counter_pct"] for m in moves if m[0] == "COUNTER"]
+    assert len(offers) == 6 and offers[-1] < 7300, f"{[m[:2] for m in moves]}"
+    assert moves[-1][0] == "CONFIRM_SCHEDULE" and moves[-1][2]["settlement_pct"] == 7300, (
         f"{moves[-1]}"
     )
 

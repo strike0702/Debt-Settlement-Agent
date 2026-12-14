@@ -1,4 +1,4 @@
-# DESIGN ADR 7 "They do not move": hold once, two equal steps, the second lands on their number (70%, under the 75% line).
+# DESIGN ADR 7 "They do not move", DECISIONS D32: hold once, then raise by 1/2 and 1/3 of the 21 points from 49 to 70.
 name: holder_below_line
 scenario: easy_deal
 turns:
@@ -16,4 +16,4 @@ turns:
     expect: {"intent": "COUNTER", "facts": {"counter_pct": 5900}}
   - rep: "seventy percent, same as before"
     oracle: {acts: [{"type": "price_ask", "pct": 70, "quote": "seventy percent", "firmness": "counter"}]}
-    expect: {"intent": ["COUNTER", "CONFIRM_SCHEDULE"]}
+    expect: {"intent": "COUNTER", "facts": {"counter_pct": 6600}}

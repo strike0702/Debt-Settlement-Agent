@@ -53,6 +53,8 @@ class CallContext(BaseModel):
     known_rules: dict[str, dict[str, Any]] = Field(default_factory=dict)
     # Code only, never in the prompt: our last line asked which minimum a tier has.
     tier_clarify: bool = Field(default=False, exclude=True)
+    # Code only: the figures of our last move, so a yes that repeats one is not a new number.
+    heard_numbers: set[tuple[str, int | date]] = Field(default_factory=set, exclude=True)
 
     def prompt_json(self) -> str:
         """Compact JSON for the prompt: unset keys dropped, dates ISO."""
@@ -79,6 +81,17 @@ def _awaiting(neg: NegotiationState) -> tuple[Awaiting, str | None]:
     if neg.phase.value in _PRICE_PHASES and (neg.counters_offered or neg.confirmed_bp):
         return "price_response", None
     return "none", None
+
+
+def _heard_numbers(neg: NegotiationState) -> set[tuple[str, int | date]]:
+    """``(kind, value)`` of every figure in the last move the rep heard (PUBLIC facts)."""
+    out: set[tuple[str, int | date]] = set()
+    for fact in neg.last_move.facts.values() if neg.last_move is not None else ():
+        if isinstance(fact.value, (int, date)):
+            out.add((fact.kind, fact.value))
+            if fact.kind == "pct" and isinstance(fact.value, int) and fact.value % 100 == 0:
+                out.add(("count", fact.value // 100))  # "fifty nine works"
+    return out
 
 
 def build_call_context(belief: BeliefState, neg: NegotiationState) -> CallContext:
@@ -114,4 +127,5 @@ def build_call_context(belief: BeliefState, neg: NegotiationState) -> CallContex
         collecting=collecting,
         known_rules=rules,
         tier_clarify=neg.tier_pending is not None,
+        heard_numbers=_heard_numbers(neg),
     )

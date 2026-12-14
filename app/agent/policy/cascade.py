@@ -51,6 +51,16 @@ list in one move). Conflicts, written once:
 - ``unclear`` with any other surviving act is dropped by the NLU;
 - a repeat request beside a content or safety act is ignored: that act decides.
 
+**Unread numbers (D34).** A line with a number no act claimed never acts on an
+older value: ``_ask_unread_number`` replaces an accept, confirm, counter or
+read-back of one with a clarify that asks for the number again, and the clarify
+stays open until the rep gives something new.
+
+**Go-aheads (D34).** A rep question or "let me ..." in answer to a read-back or a
+field ask gets "Sure, go ahead ..." and is not counted (``_go_ahead_due``, at most
+``MAX_GO_AHEADS`` per question). The no-progress hand-off waits while the price
+ladder can still raise toward, or accept, an ask at or below the line.
+
 After the move, ``loop_guard`` hands off instead of asking the same question
 a third time and rewords a question the rep just did not answer;
 ``rep_turn_progress`` tells the orchestrator whether the turn added anything.
@@ -115,6 +125,28 @@ _QUESTION_INTENTS = frozenset(
 )
 _TIERS = "min_payment_tiers"
 _SWEEP_KEY = "ASK:optional_sweep"
+_UNREAD_REASON = "unaccounted_number"
+_UNREAD_KEY = f"CLARIFY:{_UNREAD_REASON}"
+# Uncounted "Sure, go ahead" replies per question; after them the question counts again.
+MAX_GO_AHEADS = 2
+_GO_AHEAD_INTENTS = frozenset({Intent.ASK, Intent.ASK_SETTLEMENT, Intent.READ_BACK})
+
+
+def _go_ahead_key(key: str) -> str:
+    """``question_counts`` key of the go-aheads given while question ``key`` was open."""
+    return f"GO_AHEAD:{key}"
+
+
+def _go_ahead_due(turn: RepTurn, neg: NegotiationState) -> bool:
+    """The rep asked for the floor instead of answering our read-back or ask (no content)."""
+    key = neg.last_question_key
+    if key is None or key.split(":")[0] not in {i.value for i in _GO_AHEAD_INTENTS}:
+        return False
+    if not turn.has("question") or not all(
+        a.type in ("question", "stall", "backchannel") for a in turn.acts
+    ):
+        return False
+    return neg.question_counts.get(_go_ahead_key(key), 0) < MAX_GO_AHEADS
 
 
 def question_key(action: Action) -> str | None:
@@ -174,8 +206,11 @@ def rep_turn_progress(
     Progress: a belief value or status changed, a new ask, an accept or reject,
     a read-back answer, a firm price, a yes to a non-price alternative, or a
     rule announcement / tier for the tier draft / the end of the list.
-    A restated ask, a repeated term, a question or small talk is not progress.
+    A restated ask, a repeated term, a question or small talk is not progress,
+    but a question that gets a go-ahead is not held against the rep either.
     """
+    if _go_ahead_due(turn, neg):
+        return True
     if any(
         c.old_value != c.new_value or c.old_status != c.new_status for c in belief_changes
     ):
@@ -236,7 +271,7 @@ def decide(
     if (
         "bp" in (neg.pending_terms_alt or {})
         and not accepted_trade_bp
-        and not (turn.repeat_only or turn.unclear)
+        and not (turn.repeat_only or turn.unclear or _number_unread(turn, neg))
     ):
         # A term trade lives for one answer, so a later yes is never read as taking it.
         trade_refused = turn.rejects or turn.ask_pct is not None
@@ -268,7 +303,17 @@ def decide(
         trade_refused=trade_refused,
     )
     t = _with_tier_draft(t)
-    action = _dispatch(t)
+    action = _ask_unread_number(t, _dispatch(t))
+    if (
+        action.intent in _GO_AHEAD_INTENTS
+        and question_key(action) == neg.last_question_key
+        and _go_ahead_due(turn, neg)
+    ):
+        note = Effect(
+            kind="note_question", data={"key": _go_ahead_key(question_key(action) or "")}
+        )
+        action = rephrased_ask(action)
+        return action.model_copy(update={"effects": [*action.effects, note]})
     return loop_guard(action, neg, t.cfg)
 
 
@@ -288,6 +333,11 @@ def _dispatch(t: _Turn) -> Action:
     unusable = _unusable_line(t)
     if unusable is not None:
         return unusable
+    return _phase_flow(t)
+
+
+def _phase_flow(t: _Turn) -> Action:
+    """The move for what the line left in belief, the tier draft and the price (pure)."""
     for phase_step in (_decide_clarify, _decide_rep_rules, _decide_confirm, _decide_discovery):
         action = phase_step(t)
         if action is not None:
@@ -368,9 +418,30 @@ def _on_repeat_request(t: _Turn) -> Action | None:
 
 
 def _no_progress(t: _Turn) -> Action | None:
-    if t.neg.no_progress_turns >= t.cfg.max_no_progress_turns:
+    if t.neg.no_progress_turns >= t.cfg.max_no_progress_turns and not _price_can_move(t):
         return _handoff(t.effects, "no_progress")
     return None
+
+
+def _price_can_move(t: _Turn) -> bool:
+    """The rep restated an ask within the line, and the ladder's next move raises or accepts.
+
+    A rep who holds an ask we can meet adds nothing turn after turn, but the call
+    is still moving: we are. The ladder ends by itself (``max_counters``, no raise left).
+    """
+    neg = t.neg
+    if t.turn.ask_pct is None or t.ask_bp is None:
+        return False  # a rep who only stalls still hands off
+    if t.afford is None or t.afford.max_bp is None:
+        return False
+    if not neg.counters_offered or neg.confirmed_bp is not None:
+        return False
+    if t.ask_bp > accept_line_bp(t.afford.max_bp, t.cfg.accept_line_pct_of_max_bp):
+        return False
+    move = _phase_flow(t)
+    if move.intent == Intent.COUNTER:
+        return int(move.facts["counter_pct"].value) > neg.counters_offered[-1]  # type: ignore[arg-type]
+    return move.intent == Intent.CONFIRM_SCHEDULE
 
 
 def _on_question(t: _Turn) -> Action | None:
@@ -410,6 +481,9 @@ def _on_end_call(t: _Turn) -> Action | None:
 _UNREAD_NUMBER_TEMPLATE = (
     "Sorry, I want to get your number right. What is the lowest settlement you can accept?"
 )
+_FINISH_NUMBER_TEMPLATE = (
+    "Sorry, I want to get your number right. Could you finish that, or say the number again?"
+)
 _UNCLEAR_TEMPLATE = "Sorry, I did not quite catch that. Could you say it another way?"
 _UNUSABLE_TEMPLATE = "Sorry, I am not sure what that refers to. Could you say a bit more?"
 
@@ -427,10 +501,68 @@ def _on_price_ask(t: _Turn) -> Action | None:
             intent=Intent.CLARIFY,
             effects=t.effects,
             next_phase=_stay(t.neg),
-            reason="unaccounted_number",
+            reason=_UNREAD_REASON,
             template_override=_UNREAD_NUMBER_TEMPLATE,
         )
     return None
+
+
+# Hand-offs the ladder bases on the rep's standing ask.
+_PRICE_HANDOFFS = frozenset(
+    {"infeasible", "max_counters", "no_legal_counter", "above_accept_line",
+     "confirm_unacked", "confirm_rejected"}
+)  # fmt: skip
+# Moves that speak or agree to a price or term already on the table.
+_OLD_VALUE_INTENTS = frozenset(
+    {Intent.COUNTER, Intent.COUNTER_TERMS, Intent.CONFIRM_SCHEDULE, Intent.PROPOSE_WRAP}
+)
+
+
+def _number_unread(turn: RepTurn, neg: NegotiationState) -> bool:
+    """The rep's number is still unread: in this line, or asked for and not yet given.
+
+    A verified price, a yes / no or a rule closes the question we asked about it;
+    "the lowest we can go" or "hm" does not.
+    """
+    if turn.ask_pct is not None:
+        return False
+    if turn.unaccounted_numbers:
+        return True
+    return (
+        neg.last_question_key == _UNREAD_KEY
+        and not (turn.accepts or turn.rejects or turn.terms or turn.tier_items())
+        and turn.readback is None
+        and turn.announced is None
+    )
+
+
+def _ask_unread_number(t: _Turn, action: Action) -> Action:
+    """``action``, or a clarify when it would act on an older value over an unread number.
+
+    Safety refusals, answers (schedule, repeat) and questions about something
+    else pass; so does the read-back of a value this very line gave.
+    """
+    tu = t.turn
+    if t.neg.phase in (Phase.WRAP, Phase.END, Phase.ESCALATE) or not _number_unread(tu, t.neg):
+        return action
+    if action.reason in REPEAT_REASONS:
+        return action
+    given = {a.field for a in tu.terms} | ({_TIERS} if tu.tier_items() else set())
+    old_value = (
+        action.intent in _OLD_VALUE_INTENTS
+        or (action.intent == Intent.READ_BACK and action.reason not in given)
+        or (action.intent == Intent.ESCALATE and action.reason in _PRICE_HANDOFFS)
+        or (action.intent == Intent.CLOSE and action.reason == "thanks_accept")
+    )
+    if not old_value:
+        return action
+    return Action(
+        intent=Intent.CLARIFY,
+        effects=t.effects,
+        next_phase=_stay(t.neg),
+        reason=_UNREAD_REASON,
+        template_override=_FINISH_NUMBER_TEMPLATE,
+    )
 
 
 def _on_unclear(t: _Turn) -> Action | None:

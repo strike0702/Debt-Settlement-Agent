@@ -47,6 +47,22 @@ def same_words(a: str, b: str) -> bool:
     return spoken_words(a) == spoken_words(b)
 
 
+# Words a finished line does not end on: the rep paused in the middle of a phrase
+# ("Sixty five percent is / the lowest we can go").
+DANGLING_WORDS: frozenset[str] = frozenset(
+    {"is", "are", "and", "or", "at", "of", "to", "the", "a", "an", "for", "than",
+     "about", "around"}
+)  # fmt: skip
+
+
+def ends_mid_phrase(text: str) -> bool:
+    """True when a transcript stops on a dangling word with no end punctuation after it."""
+    if text.rstrip().endswith((".", "?", "!")) and not text.rstrip().endswith("..."):
+        return False  # "That is what it is."
+    ws = words(text)
+    return bool(ws) and ws[-1] in DANGLING_WORDS
+
+
 def is_backchannel(text: str) -> bool:
     """True when every word of ``text`` is a backchannel (empty text is not one)."""
     ws = words(text)

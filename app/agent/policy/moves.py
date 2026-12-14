@@ -797,11 +797,19 @@ def sweep_action(effects: list[Effect]) -> Action:
 
 
 def rephrased_ask(action: Action) -> Action:
-    """Same question, other words: never the same line twice when the rep said something else."""
+    """Same question, other words: never the same line twice when the rep said something else.
+
+    A read-back keeps its value (and the tier ranges their own wording).
+    """
     if action.intent == Intent.ASK_SETTLEMENT:
         template = (
             "Sure, go ahead. When you are ready, what percentage of the balance "
             "would you settle for?"
+        )
+    elif action.intent == Intent.READ_BACK:
+        template = "Sure, go ahead. " + (
+            action.template_override
+            or "When you are ready, is it {readback_value} for the {field_label}?"
         )
     else:
         template = "Sure, go ahead. When you are ready, I still need the {field_label}."

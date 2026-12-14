@@ -518,6 +518,21 @@ _ON_SCRIPT_RE = re.compile(
 )
 
 
+# The rep asks for the floor: "can I list the options?", "let me go over them". A stall
+# ("let me check with my manager") or "let me know" is not one: it has nothing to say yet.
+_FLOOR_SAY = (
+    r"(?:(?:just|quickly|please|first|also) )*"
+    r"(?:list|go (?:over|through)|run (?:you )?through|walk|explain|describe|lay out|tell|give"
+    r"|ask|share|say|read|add|start|finish|clarify|mention)\b"
+)
+_FLOOR_RE = re.compile(rf"\b(?:(?:can|could|may) (?:i|we)|let me) {_FLOOR_SAY}", re.IGNORECASE)
+
+
+def floor_cue(utterance: str) -> bool:
+    """True when the rep asks to say something first instead of answering."""
+    return _FLOOR_RE.search(utterance) is not None
+
+
 def _question_topic_cue(utterance: str) -> str | None:
     for topic, pattern in _QUESTION_TOPIC_RES:
         if pattern.search(utterance):
@@ -855,7 +870,7 @@ def repair_acts(
     6. schedule detail: a schedule cue adds ``question`` topic ``schedule``.
     7. firmness: a firm cue makes the price act ``final`` (a number-free final
        price act when the line has none).
-    8. off-script questions (``repair_question``), rule announcements
+    8. off-script questions (``repair_question``, or a ``floor_cue``), rule announcements
        (``repair_defines_field``) and "that's all" (``list_done``).
     9. repeat request: only on a line with no content of its own (``_repair_repeat``).
 
@@ -986,6 +1001,8 @@ def repair_acts(
     asked = [a for a in out if a.type == "question" and a.topic != "schedule"]
     topic = asked[0].topic if asked else None
     asks, topic = repair_question(bool(asked), topic, utterance, asks_private=private)
+    # "Can I list the payment options?" names a term but asks for the floor, not a value.
+    asks = asks or (not has_terms and not private and floor_cue(utterance))
     out = [a for a in out if not (a.type == "question" and a.topic != "schedule")]
     if asks:
         out.append(

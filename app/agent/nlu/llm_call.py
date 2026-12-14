@@ -87,6 +87,7 @@ async def analyze(
                 if oracle.amount_ambiguous_cents is not None
                 else None
             ),
+            oracle_unread=oracle.unaccounted_numbers,
         )
     # Deterministic yes/no while a read-back is pending — skip the LLM.
     fast = try_fast_readback(utterance, pending_readback)

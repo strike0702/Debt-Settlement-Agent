@@ -1,0 +1,24 @@
+# Phase 81: the 80b voice call. After our final counter, Flux split "Sixty five percent is /
+# the lowest we can go". The first half must not accept their older 70%, and nor may the
+# second half alone: the agent asks for the number until it reads one.
+name: neg_split_number
+scenario: haggling_rep
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{type: "state_rule", field: "max_payments", value: 8, quote: "eight payments"}, {type: "state_rule", field: "min_payment_cents", value: 10000, quote: "$100"}, {type: "state_rule", field: "payment_structure", value: "even", quote: "even payments"}]}
+    expect: {intent: ASK_SETTLEMENT}
+  - rep: "We're looking for seventy percent of the balance."
+    oracle: {acts: [{type: "price_ask", pct: 70, quote: "seventy percent", firmness: "counter"}]}
+    expect: {intent: COUNTER, facts: {counter_pct: 4900}}
+  - rep: "We can't move on that. Seventy percent is final."
+    oracle: {acts: [{type: "price_ask", pct: 70, quote: "Seventy percent", firmness: "final"}]}
+    expect: {intent: COUNTER, reason: final_counter, facts: {counter_pct: 5900}}
+  - rep: "Sixty five percent is"
+    oracle: {acts: [{type: "stall", quote: "Sixty five percent is"}], unaccounted_numbers: ["Sixty five percent"]}
+    expect: {intent: CLARIFY, reason: unaccounted_number}
+  - rep: "the lowest we can go."
+    oracle: {acts: [{type: "price_ask", quote: "the lowest we can go", firmness: "final"}]}
+    expect: {intent: CLARIFY, reason: unaccounted_number}
+  - rep: "Sixty five percent is the lowest we can go."
+    oracle: {acts: [{type: "price_ask", pct: 65, quote: "Sixty five percent", firmness: "final"}]}
+    expect: {intent: CONFIRM_SCHEDULE, reason: rep_firm, facts: {settlement_pct: 6500}}

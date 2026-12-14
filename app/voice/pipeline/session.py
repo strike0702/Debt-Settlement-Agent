@@ -251,6 +251,7 @@ class VoiceSession:
         async def start(_svc: object, transcript: str = "", *_: object) -> None:
             self.log("start_of_turn", text=transcript)
             self.turns.timer.start_of_turn()
+            self.turns.on_rep_started()
             self.proc.rep_resumed()
 
         async def end(_svc: object, transcript: str = "", *_: object) -> None:

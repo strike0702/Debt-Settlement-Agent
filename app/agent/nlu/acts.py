@@ -15,7 +15,8 @@ This module:
    "that's all" while a list is being collected is never a goodbye.
 3. Number accounting (model acts): every number in the line must sit inside
    the quote of a verified act; the rest go to ``unaccounted_numbers`` and the
-   policy will not act on an older value that turn.
+   policy will not act on an older value that turn. A yes beside such a number
+   is dropped too, unless the number repeats a figure we just said.
 
 Does not call the model (``llm_call.analyze`` does), does not update belief and
 does not decide (``app.agent.policy`` reads ``VerifiedAnalysis.to_rep_turn()``).
@@ -30,6 +31,7 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
+from app.agent.guards import _cross_match
 from app.agent.nlu.amounts import (
     _COUNT_CAP_RE,
     _EXACT_COUNT_RE,
@@ -42,6 +44,7 @@ from app.agent.nlu.cues import (
     _REVISION_RE,
     contrast_with_terms,
     filler_accept,
+    floor_cue,
     repair_acts,
     repair_stance,
     repair_wants_to_end,
@@ -328,6 +331,7 @@ def verify_acts(
     call_id: str | None = None,
     oracle: bool = False,
     amount_ambiguous: tuple[int, str | None] | None = None,
+    oracle_unread: list[str] | None = None,
 ) -> VerifiedAnalysis:
     """Model or oracle acts → ``VerifiedAnalysis``: checked content plus repaired acts.
 
@@ -345,7 +349,8 @@ def verify_acts(
        are ground truth for what the rep meant, so nothing second-guesses
        their reading; the checks in 2 and 3 apply to both, as they always did.
        ``amount_ambiguous`` is the oracle's own "unclear amount" note
-       (``RepTurn.amount_ambiguous_*``), checked like any amount.
+       (``RepTurn.amount_ambiguous_*``), checked like any amount;
+       ``oracle_unread`` is its note of numbers nothing in the line claims.
     """
     ref_d = ref or date.today()
     ctx = context or CallContext()
@@ -546,19 +551,29 @@ def verify_acts(
     final = verified.model_copy(update=update)
     if not oracle and ctx.tier_clarify:
         final = _tier_clarify_minimum(final, utterance, ref=ref_d)
-    unaccounted: list[str] = []
+    unaccounted = list(oracle_unread or [])
     if not oracle:
         claimed += _claimed_quotes(kept, final, repaired)
-        unaccounted = _unaccounted(utterance, claimed, ref=ref_d)
-        if unaccounted:
-            _log(
-                "nlu_unaccounted_numbers",
-                {"numbers": unaccounted, "utterance": utterance[:120]},
-            )
+        said_yes = any(_is_yes(a) for a in repaired)
+        unaccounted = _unaccounted(
+            utterance, claimed, ref=ref_d, heard=ctx.heard_numbers if said_yes else set()
+        )
+    if unaccounted:
+        _log(
+            "nlu_unaccounted_numbers",
+            {"numbers": unaccounted, "utterance": utterance[:120]},
+        )
+        # "Yes, sixty five is ...": the yes may be to the number we did not read. A yes
+        # to a rule question or a list ("Yes, two of them") agrees to no value.
+        yes = [a for a in repaired if _is_yes(a)]
+        if yes and not _has_price(final) and ctx.awaiting not in ("field", "list_item"):
+            repaired = [a for a in repaired if not _is_yes(a)]
+            _log("nlu_unread_number_yes_dropped", {"types": [a.type for a in yes]})
     nothing = not kept and not final.terms and final.settlement_ask_pct is None
     # A yes / no is never unintelligible: the code-side readers (read-back, the
     # sweep, list done) handle it, so it is not sent back as "say it again".
-    if _YES_NO_RE.match(utterance):
+    # Nor is a request for the floor ("let me go over them").
+    if _YES_NO_RE.match(utterance) or floor_cue(utterance):
         nothing = False
     if unclear and nothing and not any(a.type == "repeat_request" for a in repaired):
         repaired = [*repaired, UnclearAct(type="unclear", quote=utterance.strip()[:300])]
@@ -717,13 +732,50 @@ def _claimed_quotes(kept: list[Any], v: VerifiedAnalysis, repaired: list[Any]) -
     return out
 
 
-def _unaccounted(utterance: str, claimed: list[str], *, ref: date) -> list[str]:
-    """Raw spans of numbers in the line that no claimed quote covers."""
+def _has_price(v: VerifiedAnalysis) -> bool:
+    return (
+        v.settlement_ask_pct is not None
+        or v.settlement_ask_total_cents is not None
+        or v.amount_ambiguous_cents is not None
+    )
+
+
+def _is_yes(act: Any) -> bool:
+    """An accept, or a yes to a read-back."""
+    return (isinstance(act, RespondToOfferAct) and act.response == "accept") or (
+        isinstance(act, ReadbackReplyAct) and act.response == "confirm"
+    )
+
+
+# Number words that name a thing, not a value: "that one", "the first payment", "two options".
+_NOT_A_VALUE_RE = re.compile(
+    r"\b(?:that|this|the|last|which|another|each|any|either|no) one\b"
+    r"|\bone (?:of|more|thing|second|moment|another)\b"
+    r"|\bfirst (?:payment|installment|of all|thing|option)\b"
+    r"|\b[\w-]+ (?:options|examples|choices|questions|things|ways)\b",
+    re.IGNORECASE,
+)
+
+
+def _unaccounted(
+    utterance: str,
+    claimed: list[str],
+    *,
+    ref: date,
+    heard: set[tuple[str, int | date]] | frozenset[tuple[str, int | date]] = frozenset(),
+) -> list[str]:
+    """Raw spans of numbers in the line that no claimed quote covers.
+
+    ``heard``: figures of our own last line; a yes that repeats one is about it.
+    """
+    things = [m.span() for m in _NOT_A_VALUE_RE.finditer(utterance)]
     norm = [normalize_for_quote(q) for q in claimed if q]
     out: list[str] = []
     for tok in extract_tokens(utterance, ref=ref):
         raw = normalize_for_quote(tok.raw)
-        if not raw:
+        if not raw or any(a <= tok.start and tok.end <= b for a, b in things):
+            continue
+        if _cross_match(tok.kind, tok.value, set(heard)):
             continue
         if not any(re.search(rf"(?<!\w){re.escape(raw)}(?!\w)", q) for q in norm):
             out.append(tok.raw)

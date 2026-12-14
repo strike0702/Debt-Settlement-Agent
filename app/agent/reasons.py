@@ -69,8 +69,8 @@ REASON_TEXT: dict[str, str] = {
         "say which payment each minimum starts from."
     ),
     "unaccounted_number": (
-        "The rep said they were firm on a number we could not read, so we ask for it "
-        "instead of reusing their earlier ask."
+        "The rep said a number we could not read, so we ask for it instead of acting on "
+        "an earlier one."
     ),
     "unclear": "We could not tell what the rep meant, so we ask them to say it another way.",
     "repeat_request": (

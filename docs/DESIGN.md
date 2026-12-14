@@ -322,7 +322,12 @@ read back, missing rules, and only then price. The price rules:
   specialist from our side will follow up.
 - *Loop guard.* The agent hands off instead of asking the same question a third
   time (`repeated_question`), or after four rep turns in a row that add nothing
-  new (`no_progress`). The 24-turn cap stays as a backstop.
+  new (`no_progress`). Two exceptions (Phase 81, D34): a rep question in reply to a
+  read-back or field ask gets "Sure, go ahead" uncounted, at most twice per question,
+  and a repeated price within the line goes on while the ladder can still raise or
+  accept. The 24-turn cap stays as a backstop.
+- *Unread number.* A line with a number we could not read never accepts, confirms or
+  restates an older value; the agent asks for the number again (`unaccounted_number`).
 
 **Consequences.** On the offline eval (seed 7, 100 calls) the deal calls are
 unchanged (23 deals, surplus 0.689) and the 22 no-fix calls now hand off instead

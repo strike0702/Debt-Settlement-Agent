@@ -8,12 +8,16 @@ acked with ``on_sentence_done``; a barge passes the played ids to
 ``on_barge_in``, so nothing-heard rollback and fragment merge apply unchanged.
 
 Eager end of turn: Flux's ``EagerEndOfTurn`` may start the turn early, without
-emitting it. When the committed transcript says the same words, that turn is
-emitted as is. When the committed transcript only adds words and the early
+emitting it. When the committed transcript says the same words
+(``rules.same_words``), that turn is emitted as is, also after a
+``TurnResumed`` (Phase 80b): nothing of it was spoken, and its state changes
+were computed from exactly those words. The one exception is a barge since it
+started, which rolled it back. When the committed transcript only adds words and the early
 turn is still in NLU, the added words are merged into it
 (``Orchestrator.merge_into_nlu``; NLU reruns on the whole line at once).
 Otherwise the early turn is withdrawn (``Orchestrator.withdraw_unheard_turn``:
 rolled back, nothing was spoken) and the committed text runs as a fresh turn.
+Each turn's timing and the fate of its early turn go to ``timing.TurnTimer``.
 No policy here.
 """
 
@@ -21,11 +25,14 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import time
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 from app.agent.orchestrator import Orchestrator, Utterance
 from app.llm.client import LLMUnavailable
-from app.voice.pipeline.rules import words
+from app.voice.pipeline.rules import same_words
+from app.voice.pipeline.timing import TurnRecord, TurnTimer
 
 
 class VoiceCall(Protocol):
@@ -61,69 +68,101 @@ class VoiceCall(Protocol):
         """Show a voice message on the UI's error line (``error``)."""
 
 
+@dataclass
+class _Early:
+    """A turn started on an eager end of turn, not emitted yet."""
+
+    text: str
+    task: asyncio.Task[Utterance]
+    resumed: bool = False
+    barged: bool = False  # a barge since it started: the orchestrator dropped it
+    done: float | None = None  # when its reply was ready (monotonic)
+
+
 class VoiceTurns:
     """Runs final / eager transcripts and heard / barge signals against one call."""
 
     def __init__(self, call: VoiceCall, *, eager: bool) -> None:
         self.call = call
         self.eager = eager
-        self._early: tuple[str, asyncio.Task[Utterance]] | None = None
-        self._resumed = False
+        self.timer = TurnTimer(call.audit)
+        self._early: _Early | None = None
 
     def on_eager(self, text: str) -> None:
         """Start the turn on Flux's likely-final transcript (held, not emitted)."""
         orch = self.call.orch
         if not self.eager or orch is None or self._early is not None or not text.strip():
             return
-        self._resumed = False
-        self._early = (text, asyncio.create_task(orch.on_creditor_text(text)))
+        early = _Early(text, asyncio.create_task(orch.on_creditor_text(text)))
+
+        def done(_task: asyncio.Task[Utterance]) -> None:
+            early.done = time.monotonic()
+
+        early.task.add_done_callback(done)
+        self._early = early
         self.call.audit("eager_turn", {"text": text[:200]})
 
     def on_resumed(self) -> None:
-        """The rep kept talking: the early turn will not be used."""
+        """Flux heard more after the eager end of turn; the final's words decide."""
         if self._early is not None:
-            self._resumed = True
+            self._early.resumed = True
 
     async def on_final(self, text: str) -> None:
         """Run the committed turn and emit its reply."""
         orch = self.call.orch
         if orch is None or not text.strip():
             return
-        await self.call.show_creditor(text)
+        rec = self.timer.final()
         early, self._early = self._early, None
+        await self.call.show_creditor(text)
         try:
-            utt = await self._turn(orch, text, early)
+            utt = await self._turn(orch, text, early, rec)
         except LLMUnavailable as e:
+            self.timer.drop(rec)
             await self.call.nlu_unavailable(e)
             return
+        ready = early.done if early is not None and rec.eager_result == "used" else None
+        rec.nlu_done = (ready or time.monotonic()) - _after_nlu_s(utt)
+        rec.replied = True
         await self.call.emit(utt)
 
     async def _turn(
-        self, orch: Orchestrator, text: str, early: tuple[str, asyncio.Task[Utterance]] | None
+        self, orch: Orchestrator, text: str, early: _Early | None, rec: TurnRecord
     ) -> Utterance:
         if early is None:
             return await orch.on_creditor_text(text)
-        early_text, task = early
-        same = not self._resumed and words(early_text) == words(text)
-        if same:
+        suffix = _suffix(early.text, text)
+        if early.barged:
+            reason = "barged"
+        elif same_words(early.text, text):
+            reason = "nlu_failed"
             with contextlib.suppress(LLMUnavailable):
-                return await task
-        elif (suffix := _suffix(early_text, text)) and not task.done():
-            # The rep went on after the eager end of turn: rerun NLU on the whole
-            # line now rather than finish the stale turn and redo it.
-            with contextlib.suppress(LLMUnavailable):
-                merged = await orch.merge_into_nlu(suffix)
-                if merged is not None:
-                    self.call.audit("eager_merged", {"suffix": suffix[:200]})
-                    return merged
-            with contextlib.suppress(LLMUnavailable):
-                await task
-            await orch.withdraw_unheard_turn()
+                utt = await early.task
+                rec.eager_result = "used"
+                rec.eager_reason = "same_words_after_resume" if early.resumed else "same_words"
+                return utt
+        elif suffix:
+            reason = "words_added"
+            if not early.task.done():
+                # The rep went on after the eager end of turn: rerun NLU on the whole
+                # line now rather than finish the stale turn and redo it.
+                with contextlib.suppress(LLMUnavailable):
+                    merged = await orch.merge_into_nlu(suffix)
+                    if merged is not None:
+                        self.call.audit("eager_merged", {"suffix": suffix[:200]})
+                        rec.eager_result, rec.eager_reason = "merged", reason
+                        return merged
         else:
+            reason = "words_changed"
+        if reason != "nlu_failed":
             with contextlib.suppress(LLMUnavailable):
-                await task
+                await early.task
             await orch.withdraw_unheard_turn()
-        self.call.audit("eager_withdrawn", {"early": early_text[:200], "final": text[:200]})
+        rec.eager_result, rec.eager_reason = "withdrawn", reason
+        self.call.audit(
+            "eager_withdrawn",
+            {"early": early.text[:200], "final": text[:200], "reason": reason},
+        )
         return await orch.on_creditor_text(text)
 
     async def on_played(self, sid: str) -> None:
@@ -132,20 +171,29 @@ class VoiceTurns:
 
     async def on_barge(self, heard: list[str]) -> None:
         """The rep barged in: keep what was fully played, drop the rest."""
+        if self._early is not None:
+            self._early.barged = True
         await self.call.barge(heard)
 
     async def aclose(self) -> None:
         """Drop an early turn still running when the session ends."""
         early, self._early = self._early, None
         if early is not None:
-            early[1].cancel()
-            await asyncio.gather(early[1], return_exceptions=True)
+            early.task.cancel()
+            await asyncio.gather(early.task, return_exceptions=True)
+        self.timer.close()
 
 
 def _suffix(early: str, final: str) -> str:
     """The words ``final`` adds after ``early`` when it starts with them, else ''."""
     parts = final.split()
     n = len(early.split())
-    if n >= len(parts) or words(" ".join(parts[:n])) != words(early):
+    if n >= len(parts) or not same_words(" ".join(parts[:n]), early):
         return ""
     return " ".join(parts[n:])
+
+
+def _after_nlu_s(utt: Utterance) -> float:
+    """Seconds the turn spent after its NLU (engine, policy, wording)."""
+    timings = getattr(utt, "timings", None) or {}
+    return sum(timings.get(k, 0.0) for k in ("engine_ms", "policy_ms", "nlg_ms")) / 1000

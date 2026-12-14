@@ -13,6 +13,11 @@ A line with ``parts`` is rendered as those parts joined by ``pause_ms`` of
 silence (the mid-sentence pause case). The WAVs live in ``fixtures/voice/``,
 made once by ``eval.voice.fixtures``. Lines are synthetic and digit-free: the
 expected numbers are read from the words by ``eval.voice.metrics``.
+
+The ``resume`` call (Phase 80b) has lines that trail off into an "um": Flux
+calls the turn over early, takes that back (``TurnResumed``), and commits the
+same words later. Most renderings do not do that, so these clips were picked by
+streaming candidates to Flux, and are marked ``picked``: never re-rendered.
 """
 
 from __future__ import annotations
@@ -33,6 +38,9 @@ class RepLine:
     parts: tuple[str, ...] = ()
     pause_ms: int = 0
     offset_ms: int = 0
+    # Spoken text when it differs from the reference (a trailing "um").
+    say: str = ""
+    picked: bool = False
 
     @property
     def wav_name(self) -> str:
@@ -99,6 +107,44 @@ CALLS: tuple[CallScript, ...] = (
             RepLine("b08_date", "Can the first payment be on December first, twenty twenty-six?"),
             RepLine("b09_yes", "Yes, that works for us."),
             RepLine("b10_bye", "No, that's everything. Thanks."),
+        ),
+    ),
+    CallScript(
+        "resume",
+        "easy_deal",
+        (
+            RepLine(
+                "c01_terms",
+                "We can take up to eight monthly payments, "
+                "at least one hundred twenty dollars each.",
+            ),
+            RepLine(
+                "c02_same",
+                "Yes, all the same amount.",
+                say="Yes, all the same amount, um...",
+                picked=True,
+            ),
+            RepLine("c03_correct", "Correct."),
+            RepLine(
+                "c04_options",
+                "Can I list the various options?",
+                say="Can I list the various options, uh,",
+                picked=True,
+            ),
+            RepLine(
+                "c05_price",
+                "We are looking for forty-five percent.",
+                parts=("We are looking for forty-five percent,", "Um."),
+                pause_ms=250,
+                picked=True,
+            ),
+            RepLine("c06_date", "The first payment would be on January fifteenth."),
+            RepLine(
+                "c07_yes",
+                "Yes, that works for us.",
+                say="Yes, that works for us, um...",
+                picked=True,
+            ),
         ),
     ),
 )

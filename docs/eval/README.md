@@ -30,6 +30,7 @@ original [build plan](../history/PLAN.md).
 | [`latency_20261007.md`](latency_20261007.md), [`latency_20261007/`](latency_20261007/) | Stage-by-stage latency before and after the template bank and key pool |
 | [`voice_tuned_20261029/`](voice_tuned_20261029/summary.md) | Voice after turn-taking and interruption tuning (Phase 65), plus a long call and the less sensitive pause check (free Groq NLU) |
 | [`voice_haiku_20261107/`](voice_haiku_20261107/summary.md) | The same voice run with Claude Haiku reading the rep, as on the demo; the README's voice numbers |
+| [`voice_20261215_80b/`](voice_20261215_80b/summary.md) | Early turns kept after a resume when the words match: main, the branch, and the branch with the Jev first stage (Phase 80b) |
 | [`voice_pipeline_20261029/`](voice_pipeline_20261029/summary.md) | First run of the server voice pipeline with real turns (Phase 63) |
 | [`voice_hosting_20261030/`](voice_hosting_20261030/summary.md) | One relay-forced call through Cloudflare TURN (Phase 66): connect time, RTT, server peak RSS |
 | [`voice_client_20261029/`](voice_client_20261029/summary.md) | The product UI's WebRTC client on laptop speakers (Phase 64): connects and plays, but `afplay` rep lines were mostly not recognized |

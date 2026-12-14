@@ -155,3 +155,122 @@
 {"ts": "2026-11-09T20:43:18", "kind": "aura2_tts", "chars": 24, "seconds": 0.0, "usd": "0.000720", "note": "phase 74 reveal pace"}
 {"ts": "2026-11-09T20:43:20", "kind": "aura2_tts", "chars": 32, "seconds": 0.0, "usd": "0.000960", "note": "phase 74 reveal pace"}
 {"ts": "2026-11-09T20:43:21", "kind": "aura2_tts", "chars": 33, "seconds": 0.0, "usd": "0.000990", "note": "phase 74 reveal pace"}
+{"ts": "2026-12-14T23:54:42", "kind": "aura2_tts", "chars": 83, "seconds": 0.0, "usd": "0.002490", "note": "c01_terms"}
+{"ts": "2026-12-14T23:54:43", "kind": "aura2_tts", "chars": 20, "seconds": 0.0, "usd": "0.000600", "note": "c01_terms"}
+{"ts": "2026-12-14T23:54:45", "kind": "aura2_tts", "chars": 31, "seconds": 0.0, "usd": "0.000930", "note": "c02_options"}
+{"ts": "2026-12-14T23:54:46", "kind": "aura2_tts", "chars": 3, "seconds": 0.0, "usd": "0.000090", "note": "c02_options"}
+{"ts": "2026-12-14T23:54:48", "kind": "aura2_tts", "chars": 48, "seconds": 0.0, "usd": "0.001440", "note": "c03_sixty"}
+{"ts": "2026-12-14T23:54:49", "kind": "aura2_tts", "chars": 3, "seconds": 0.0, "usd": "0.000090", "note": "c03_sixty"}
+{"ts": "2026-12-14T23:54:51", "kind": "aura2_tts", "chars": 43, "seconds": 0.0, "usd": "0.001290", "note": "c04_fifty"}
+{"ts": "2026-12-14T23:54:52", "kind": "aura2_tts", "chars": 3, "seconds": 0.0, "usd": "0.000090", "note": "c04_fifty"}
+{"ts": "2026-12-14T23:54:54", "kind": "aura2_tts", "chars": 48, "seconds": 0.0, "usd": "0.001440", "note": "c05_date"}
+{"ts": "2026-12-14T23:54:55", "kind": "aura2_tts", "chars": 3, "seconds": 0.0, "usd": "0.000090", "note": "c05_date"}
+{"ts": "2026-12-14T23:57:24", "kind": "aura2_tts", "chars": 31, "seconds": 0.0, "usd": "0.000930", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:26", "kind": "aura2_tts", "chars": 53, "seconds": 0.0, "usd": "0.001590", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:27", "kind": "aura2_tts", "chars": 3, "seconds": 0.0, "usd": "0.000090", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:28", "kind": "aura2_tts", "chars": 4, "seconds": 0.0, "usd": "0.000120", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:34", "kind": "flux_stream", "chars": 0, "seconds": 5.29, "usd": "0.000679", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:34", "kind": "flux_stream", "chars": 0, "seconds": 5.42, "usd": "0.000696", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:34", "kind": "flux_stream", "chars": 0, "seconds": 5.42, "usd": "0.000696", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:34", "kind": "flux_stream", "chars": 0, "seconds": 5.52, "usd": "0.000708", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:34", "kind": "flux_stream", "chars": 0, "seconds": 5.52, "usd": "0.000708", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:41", "kind": "flux_stream", "chars": 0, "seconds": 5.35, "usd": "0.000687", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:41", "kind": "flux_stream", "chars": 0, "seconds": 5.39, "usd": "0.000692", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:41", "kind": "flux_stream", "chars": 0, "seconds": 5.49, "usd": "0.000705", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:41", "kind": "flux_stream", "chars": 0, "seconds": 5.62, "usd": "0.000721", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:41", "kind": "flux_stream", "chars": 0, "seconds": 5.62, "usd": "0.000721", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:48", "kind": "flux_stream", "chars": 0, "seconds": 6.21, "usd": "0.000797", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:49", "kind": "flux_stream", "chars": 0, "seconds": 6.34, "usd": "0.000814", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:49", "kind": "flux_stream", "chars": 0, "seconds": 6.34, "usd": "0.000814", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:49", "kind": "flux_stream", "chars": 0, "seconds": 6.44, "usd": "0.000826", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:49", "kind": "flux_stream", "chars": 0, "seconds": 6.44, "usd": "0.000826", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:56", "kind": "flux_stream", "chars": 0, "seconds": 6.27, "usd": "0.000805", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:56", "kind": "flux_stream", "chars": 0, "seconds": 6.31, "usd": "0.000810", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:56", "kind": "flux_stream", "chars": 0, "seconds": 6.41, "usd": "0.000823", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:56", "kind": "flux_stream", "chars": 0, "seconds": 6.54, "usd": "0.000839", "note": "p80b probe"}
+{"ts": "2026-12-14T23:57:56", "kind": "flux_stream", "chars": 0, "seconds": 6.54, "usd": "0.000839", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:05", "kind": "aura2_tts", "chars": 3, "seconds": 0.0, "usd": "0.000090", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:07", "kind": "aura2_tts", "chars": 31, "seconds": 0.0, "usd": "0.000930", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:09", "kind": "aura2_tts", "chars": 53, "seconds": 0.0, "usd": "0.001590", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:11", "kind": "aura2_tts", "chars": 25, "seconds": 0.0, "usd": "0.000750", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:13", "kind": "aura2_tts", "chars": 46, "seconds": 0.0, "usd": "0.001380", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:14", "kind": "aura2_tts", "chars": 28, "seconds": 0.0, "usd": "0.000840", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:16", "kind": "aura2_tts", "chars": 25, "seconds": 0.0, "usd": "0.000750", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:18", "kind": "aura2_tts", "chars": 31, "seconds": 0.0, "usd": "0.000930", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:24", "kind": "flux_stream", "chars": 0, "seconds": 5.3, "usd": "0.000680", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:24", "kind": "flux_stream", "chars": 0, "seconds": 5.35, "usd": "0.000687", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:24", "kind": "flux_stream", "chars": 0, "seconds": 5.4, "usd": "0.000693", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:25", "kind": "flux_stream", "chars": 0, "seconds": 6.11, "usd": "0.000784", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:25", "kind": "flux_stream", "chars": 0, "seconds": 6.16, "usd": "0.000791", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:31", "kind": "flux_stream", "chars": 0, "seconds": 4.88, "usd": "0.000626", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:31", "kind": "flux_stream", "chars": 0, "seconds": 4.83, "usd": "0.000620", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:31", "kind": "flux_stream", "chars": 0, "seconds": 4.93, "usd": "0.000633", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:32", "kind": "flux_stream", "chars": 0, "seconds": 5.8, "usd": "0.000744", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:32", "kind": "flux_stream", "chars": 0, "seconds": 6.21, "usd": "0.000797", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:38", "kind": "flux_stream", "chars": 0, "seconds": 4.79, "usd": "0.000615", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:38", "kind": "flux_stream", "chars": 0, "seconds": 4.84, "usd": "0.000621", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:38", "kind": "flux_stream", "chars": 0, "seconds": 4.89, "usd": "0.000628", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:39", "kind": "flux_stream", "chars": 0, "seconds": 5.85, "usd": "0.000751", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:39", "kind": "flux_stream", "chars": 0, "seconds": 5.9, "usd": "0.000757", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:45", "kind": "flux_stream", "chars": 0, "seconds": 4.88, "usd": "0.000626", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:45", "kind": "flux_stream", "chars": 0, "seconds": 4.93, "usd": "0.000633", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:45", "kind": "flux_stream", "chars": 0, "seconds": 4.98, "usd": "0.000639", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:45", "kind": "flux_stream", "chars": 0, "seconds": 5.35, "usd": "0.000687", "note": "p80b probe"}
+{"ts": "2026-12-14T23:58:59", "kind": "aura2_tts", "chars": 3, "seconds": 0.0, "usd": "0.000090", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:01", "kind": "aura2_tts", "chars": 37, "seconds": 0.0, "usd": "0.001110", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:02", "kind": "aura2_tts", "chars": 35, "seconds": 0.0, "usd": "0.001050", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:03", "kind": "aura2_tts", "chars": 31, "seconds": 0.0, "usd": "0.000930", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:05", "kind": "aura2_tts", "chars": 44, "seconds": 0.0, "usd": "0.001320", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:06", "kind": "aura2_tts", "chars": 42, "seconds": 0.0, "usd": "0.001260", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:08", "kind": "aura2_tts", "chars": 38, "seconds": 0.0, "usd": "0.001140", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:09", "kind": "aura2_tts", "chars": 31, "seconds": 0.0, "usd": "0.000930", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:11", "kind": "aura2_tts", "chars": 29, "seconds": 0.0, "usd": "0.000870", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:12", "kind": "aura2_tts", "chars": 25, "seconds": 0.0, "usd": "0.000750", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:14", "kind": "aura2_tts", "chars": 54, "seconds": 0.0, "usd": "0.001620", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:16", "kind": "aura2_tts", "chars": 52, "seconds": 0.0, "usd": "0.001560", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:17", "kind": "aura2_tts", "chars": 48, "seconds": 0.0, "usd": "0.001440", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:19", "kind": "aura2_tts", "chars": 29, "seconds": 0.0, "usd": "0.000870", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:20", "kind": "aura2_tts", "chars": 27, "seconds": 0.0, "usd": "0.000810", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:21", "kind": "aura2_tts", "chars": 23, "seconds": 0.0, "usd": "0.000690", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:27", "kind": "flux_stream", "chars": 0, "seconds": 4.75, "usd": "0.000610", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:27", "kind": "flux_stream", "chars": 0, "seconds": 4.74, "usd": "0.000608", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:27", "kind": "flux_stream", "chars": 0, "seconds": 4.75, "usd": "0.000610", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:27", "kind": "flux_stream", "chars": 0, "seconds": 4.74, "usd": "0.000608", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:28", "kind": "flux_stream", "chars": 0, "seconds": 5.47, "usd": "0.000702", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:28", "kind": "flux_stream", "chars": 0, "seconds": 5.47, "usd": "0.000702", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:28", "kind": "flux_stream", "chars": 0, "seconds": 5.62, "usd": "0.000721", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:28", "kind": "flux_stream", "chars": 0, "seconds": 5.62, "usd": "0.000721", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:34", "kind": "flux_stream", "chars": 0, "seconds": 5.01, "usd": "0.000643", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:34", "kind": "flux_stream", "chars": 0, "seconds": 5.01, "usd": "0.000643", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:34", "kind": "flux_stream", "chars": 0, "seconds": 5.08, "usd": "0.000652", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:34", "kind": "flux_stream", "chars": 0, "seconds": 5.08, "usd": "0.000652", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:34", "kind": "flux_stream", "chars": 0, "seconds": 5.52, "usd": "0.000708", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:34", "kind": "flux_stream", "chars": 0, "seconds": 5.52, "usd": "0.000708", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:35", "kind": "flux_stream", "chars": 0, "seconds": 5.67, "usd": "0.000728", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:35", "kind": "flux_stream", "chars": 0, "seconds": 5.67, "usd": "0.000728", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 4.9, "usd": "0.000629", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 4.9, "usd": "0.000629", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 5.01, "usd": "0.000643", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 5.01, "usd": "0.000643", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 5.49, "usd": "0.000705", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 5.49, "usd": "0.000705", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 5.64, "usd": "0.000724", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:41", "kind": "flux_stream", "chars": 0, "seconds": 5.64, "usd": "0.000724", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:48", "kind": "flux_stream", "chars": 0, "seconds": 5.19, "usd": "0.000666", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:48", "kind": "flux_stream", "chars": 0, "seconds": 5.13, "usd": "0.000658", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:48", "kind": "flux_stream", "chars": 0, "seconds": 5.19, "usd": "0.000666", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:48", "kind": "flux_stream", "chars": 0, "seconds": 5.13, "usd": "0.000658", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:49", "kind": "flux_stream", "chars": 0, "seconds": 6.11, "usd": "0.000784", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:49", "kind": "flux_stream", "chars": 0, "seconds": 6.11, "usd": "0.000784", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:49", "kind": "flux_stream", "chars": 0, "seconds": 6.26, "usd": "0.000803", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:49", "kind": "flux_stream", "chars": 0, "seconds": 6.26, "usd": "0.000803", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:54", "kind": "flux_stream", "chars": 0, "seconds": 4.22, "usd": "0.000542", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:54", "kind": "flux_stream", "chars": 0, "seconds": 4.22, "usd": "0.000542", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:54", "kind": "flux_stream", "chars": 0, "seconds": 4.33, "usd": "0.000556", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:54", "kind": "flux_stream", "chars": 0, "seconds": 4.33, "usd": "0.000556", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:55", "kind": "flux_stream", "chars": 0, "seconds": 5.19, "usd": "0.000666", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:55", "kind": "flux_stream", "chars": 0, "seconds": 5.19, "usd": "0.000666", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:55", "kind": "flux_stream", "chars": 0, "seconds": 5.34, "usd": "0.000685", "note": "p80b probe"}
+{"ts": "2026-12-14T23:59:55", "kind": "flux_stream", "chars": 0, "seconds": 5.34, "usd": "0.000685", "note": "p80b probe"}
+{"ts": "2026-12-15T00:00:14", "kind": "aura2_tts", "chars": 83, "seconds": 0.0, "usd": "0.002490", "note": "c01_terms"}
+{"ts": "2026-12-15T00:00:16", "kind": "aura2_tts", "chars": 48, "seconds": 0.0, "usd": "0.001440", "note": "c05_date"}

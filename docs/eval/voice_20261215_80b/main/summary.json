@@ -1,0 +1,54 @@
+{
+ "target": "pipecat-ui",
+ "audio": "inject",
+ "date": "2026-12-15 00:11",
+ "summary": {
+  "reply_turns": 27,
+  "replied": 21,
+  "first_audio_p50_ms": 2086.8,
+  "first_audio_p95_ms": 2777.4,
+  "any_audio_p50_ms": 2086.8,
+  "first_sound_p50_ms": 1535.3,
+  "first_sound_p95_ms": 2378.1,
+  "eot_p50_ms": 725.4,
+  "eager_eot_p50_ms": 464.6,
+  "final_p50_ms": 725.6,
+  "wer_mean": 0.248,
+  "number_recall": 0.8,
+  "numbers": "16/20",
+  "first_word_lost": 7,
+  "lines_scored": 29,
+  "split_turns": 0,
+  "phantom_finals": 1,
+  "false_barges": 0,
+  "backchannels_barged": "0/3",
+  "backchannels_paused": "0/3",
+  "interrupts_over_agent": "2/2",
+  "interrupts_barged": "2/2",
+  "barge_stop_p50_ms": 978.8,
+  "barge_stop_max_ms": 1064.0,
+  "eager_started": 25,
+  "eager_used": 18,
+  "eager_merged": 1,
+  "eager_withdrawn": 6,
+  "eager_withdrawn_why": "not recorded 6",
+  "turns_resumed": 9,
+  "acks_played": 14
+ },
+ "phantoms": [
+  {
+   "call": "resume#2",
+   "t": 1797273604026.593,
+   "kind": "final",
+   "text": "Current."
+  }
+ ],
+ "false_barges": [],
+ "notes": [
+  "resume#1: c06_date: agent did not finish a turn before this line",
+  "resume#1: c07_yes: agent did not finish a turn before this line",
+  "resume#2: c06_date: agent did not finish a turn before this line",
+  "resume#2: c07_yes: agent did not finish a turn before this line"
+ ],
+ "turn_timing": []
+}

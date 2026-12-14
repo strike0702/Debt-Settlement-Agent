@@ -521,8 +521,10 @@ sequenceDiagram
 
 A short reply the code reads without the model ("Correct.") reaches first audio
 in about 1.1 to 1.3 s. When the eager end-of-turn guess is right, NLU starts before
-Flux commits the turn; when the rep keeps talking, the new words are merged into
-the running NLU or the early turn is withdrawn. The earlier browser-speech path
+Flux commits the turn. The guess is kept whenever the committed words are the same,
+even if Flux took it back in between (D33); when the rep adds words, they are merged
+into the running NLU or the early turn is withdrawn. Each turn's waits are audited as
+`turn_timing`. The earlier browser-speech path
 (Whisper per clip, browser TTS) measured about 4.7 s p50 end of speech to first
 audio as an estimate from stages ([latency_20261007](eval/latency_20261007.md));
 its injected-audio baseline is in ADR 9.

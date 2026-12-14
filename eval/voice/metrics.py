@@ -433,5 +433,34 @@ def summarize(rows: Sequence[TurnRow], *, phantoms: int, false_barge_count: int)
     }
 
 
+def turn_timings(audit: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The call's ``turn_timing`` payloads in order (one per rep turn; Phase 80b)."""
+    return [r["payload"] for r in audit if r["type"] == "turn_timing"]
+
+
+def eager_counts(
+    audit: Sequence[dict[str, Any]], server: Sequence[dict[str, Any]]
+) -> dict[str, Any]:
+    """What became of the early (eager) turns, from the voice audit rows; and acks played.
+
+    Works on a server without ``turn_timing`` too: a started early turn that was
+    neither withdrawn nor merged was used.
+    """
+    n = Counter(r["type"] for r in audit)
+    reasons = Counter(
+        r["payload"].get("reason", "not recorded") for r in audit if r["type"] == "eager_withdrawn"
+    )
+    started, withdrawn, merged = n["eager_turn"], n["eager_withdrawn"], n["eager_merged"]
+    return {
+        "eager_started": started,
+        "eager_used": started - withdrawn - merged,
+        "eager_merged": merged,
+        "eager_withdrawn": withdrawn,
+        "eager_withdrawn_why": ", ".join(f"{k} {v}" for k, v in sorted(reasons.items())) or "none",
+        "turns_resumed": sum(1 for e in server if e["kind"] == "turn_resumed"),
+        "acks_played": sum(1 for e in server if e["kind"] == "ack"),
+    }
+
+
 def rows_as_dicts(rows: Sequence[TurnRow]) -> list[dict[str, Any]]:
     return [asdict(r) for r in rows]

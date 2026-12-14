@@ -18,7 +18,12 @@ from datetime import date
 from string import ascii_lowercase
 from typing import Any
 
-from app.agent.policy.state import REPEAT_REASON, REPEAT_SHORT_REASON, terms_counter_key
+from app.agent.policy.state import (
+    REPEAT_REASON,
+    REPEAT_SHORT_REASON,
+    TRADE_REASON,
+    terms_counter_key,
+)
 from app.config import Settings, get_settings
 from app.domain.actions import Action, Effect, Intent, Phase
 from app.domain.belief import BeliefState, TermStatus
@@ -109,6 +114,41 @@ def _counter_terms_action(
         next_phase=Phase.NEGOTIATE,
         reason=fact_id,
         template_override=template,
+    )
+
+
+# Term trade wording per field: what we give, then the price we ask for it.
+_TRADE_TEMPLATES = {
+    "max_payments": (
+        "If we pay it in at most {alt_max_payments} payments, "
+        "could you accept {counter_pct} of the balance?"
+    ),
+    "first_payment_date": (
+        "If payments start sooner, on {alt_first_payment_date}, "
+        "could you accept {counter_pct} of the balance?"
+    ),
+}
+
+
+def term_trade_action(*, field: str, value: Any, bp: int, effects: list[Effect]) -> Action:
+    """COUNTER_TERMS that asks for price ``bp`` in return for a better term for the rep.
+
+    Built on ``_counter_terms_action``; a yes agrees to the term *and* to ``bp``.
+    """
+    base = _counter_terms_action(field=field, value=value, effects=effects)
+    price = Fact(id="counter_pct", kind="pct", value=bp, visibility="PUBLIC", source="engine")
+    note = base.effects[-1]
+    return base.model_copy(
+        update={
+            "facts": {**base.facts, "counter_pct": price},
+            "required": base.required | {"counter_pct"},
+            "effects": [
+                *base.effects[:-1],
+                note.model_copy(update={"data": {**note.data, "trade_bp": bp}}),
+            ],
+            "reason": TRADE_REASON,
+            "template_override": _TRADE_TEMPLATES[field],
+        }
     )
 
 

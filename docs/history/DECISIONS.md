@@ -565,6 +565,41 @@ it is the reference for Phase 80.
 - *An opening warning says "We can offer ...", not "We're still at ..."*, because no offer stands yet.
 - *The warning counts as a counter.* With all 6 used, a firm number above the line hands off as before.
 
+## D32. Concession shape, warning raise, term trade: measured, user to decide (2026-12-15)
+
+**Question.** Do the four price moves of Phase 80 pass the adoption rule in [`plan.md`](../plan.md)?
+
+**Result** ([report](../eval/strategy_20261214_p80/summary.md), coverage set, 690 calls, seed 7, against
+Phase 79b: 367 of 390 possible deals settled, 23 lost to `max_counters`).
+
+| Flag (all off by default) | Verdict | Settled | `max_counters` losses | Why |
+|---|---|---|---|---|
+| `shrinking_steps` | fail | 390 | 0 | 6 cells pay more than 2 points extra (worst +3.40); average +0.46 |
+| `adaptive_anchor` | fail | 367 | 23 | 9 cells over the limit (worst +5.00); saves no deal |
+| `warn_with_raise` | **pass** | 368 | 22 | average -0.01, worst cell +0.60 |
+| `term_trade_when_firm` | **pass** | 367 | 23 | 126 offers, none taken; no price changes |
+| `shrinking_steps` + `round_counters` | fail | 390 | 0 | 4 cells over the limit (worst +5.20) |
+| `warn_with_raise` + `term_trade_when_firm` | **pass** | 368 | 22 | the same as the warning raise alone |
+
+Safety violations 0, no new handoff reasons and main oracle eval PASS in every run.
+
+**Recommendation.** Turn on `warn_with_raise`. Leave `term_trade_when_firm` off until live calls show that reps
+take it: the simulated rep cannot value a better term, so the eval shows no harm, not a benefit. Leave
+`adaptive_anchor` and `round_counters` off. Leave `shrinking_steps` off under the rule, but it is the only
+change that ends the `max_counters` losses, so the trade-off is worth a look: 23 more deals for 0.46 points
+more on the average call that already settled.
+
+**User decision.** Pending.
+
+**Choices made before the runs.**
+- *The shares 1/2, 1/3, 1/6 are of the whole gap*, as in `plan.md`, so the third raise reaches the target. The
+  phase prompt says "remaining gap"; run once for information, that reading fails too and loses one deal.
+- *One hold per call with shrinking steps*, and a warning counts as it. Otherwise the holds use up the limit.
+- *"Near the line" is 5 points* above or below (`ladder.NEAR_LINE_BP`).
+- *A warning on the opening number has no raise*: no offer stands yet.
+- *A yes to a term trade agrees to the term and the price together*; a no without a lower ask hands off as
+  `above_accept_line`.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

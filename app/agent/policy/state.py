@@ -36,6 +36,12 @@ REPEAT_SHORT_REASON = "repeat_request_short"
 REPEAT_REASONS = frozenset({REPEAT_REASON, REPEAT_SHORT_REASON})
 # The one warning before an ``above_accept_line`` handoff (``warn_before_handoff``).
 WARN_REASON = "above_line_warning"
+# The same warning when it also raises our offer (``warn_with_raise``).
+WARN_RAISE_REASON = "above_line_warning_raise"
+# A raise sized by ``shrinking_steps``.
+SHRINK_REASON = "shrinking_step"
+# The one term-for-price trade before that handoff (``term_trade_when_firm``).
+TRADE_REASON = "term_trade"
 
 
 @dataclass
@@ -67,7 +73,8 @@ class NegotiationState:
     # Non-price alternatives already offered (``field:value`` keys).
     terms_countered: list[str] = field(default_factory=list)
     # Last COUNTER_TERMS awaiting accept/reject: ``{"field", "value"}``
-    # (date values stored as ISO strings).
+    # (date values stored as ISO strings). A term trade also carries ``"bp"``,
+    # the price its yes agrees to.
     pending_terms_alt: dict[str, Any] | None = None
     # Bare money reply awaiting dollars-vs-cents disambiguation.
     # ``{"field", "bare", "as_dollars", "as_cents"}`` — amounts in integer cents.
@@ -86,6 +93,10 @@ class NegotiationState:
     counter_turns: list[int] = field(default_factory=list)
     # The warning for a firm ask above the accept line was given (once per call).
     line_warned: bool = False
+    # Raises made so far under ``shrinking_steps`` (picks the next share of the gap).
+    raises: int = 0
+    # The term trade was offered (once per call).
+    term_traded: bool = False
     # Loop guard: times each question was asked (``question_key``) and
     # rep turns in a row that added nothing (``rep_turn_progress``).
     question_counts: dict[str, int] = field(default_factory=dict)
@@ -249,3 +260,8 @@ class _Turn:
     accepted_term_alt: bool
     # A tier given this turn leaves a gap or overlaps a drafted range.
     tier_gap: bool = False
+    # Term trade (``term_trade_when_firm``): the engine's ``(field, value, bp)`` for this
+    # turn, the price of a trade the rep just took, and whether they just refused one.
+    term_trade: tuple[str, Any, int] | None = None
+    accepted_trade_bp: int | None = None
+    trade_refused: bool = False

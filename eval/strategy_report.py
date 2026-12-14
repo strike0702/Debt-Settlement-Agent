@@ -62,6 +62,10 @@ _STRATEGY_SETTINGS = (
     "warn_before_handoff",
     "label_final_offer",
     "round_counters",
+    "shrinking_steps",
+    "adaptive_anchor",
+    "warn_with_raise",
+    "term_trade_when_firm",
 )
 
 

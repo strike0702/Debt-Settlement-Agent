@@ -9,7 +9,11 @@ each value: the closest value at which the ask fits, else the one with the
 highest ceiling, else ``None``. The engine reuses the base simulation for
 minimum-payment and payment-count changes and rebuilds it only for a new date;
 the ranking below is policy and stays here. Alternatives already offered
-(``terms_countered`` keys from ``app.agent.policy``) are skipped. Called by the
+(``terms_countered`` keys from ``app.agent.policy``) are skipped.
+
+``find_term_trade`` goes the other way: a change that is *better* for the creditor
+(fewer payments, or an earlier first payment) which the client can still afford at a
+price at or below the accept line, for ``term_trade_when_firm``. Called by the
 orchestrator while it builds the engine context for ``decide``; no LLM, no
 state changes.
 """
@@ -24,6 +28,7 @@ from app.agent.policy import (
     field_already_countered,
     terms_counter_key,
 )
+from app.domain.negotiation import accept_line_bp
 from app.domain.scenario import CallScenario
 from feasibility.models import CreditorRules
 from feasibility.problem import Problem
@@ -226,3 +231,44 @@ def find_next_term_alt(
             return ("max_payments", alt_max)
 
     return None
+
+
+def find_term_trade(
+    scenario: CallScenario,
+    rules: CreditorRules,
+    *,
+    fpd: date,
+    line_bp: int,
+    min_bp: int,
+    accept_line_pct_of_max_bp: int,
+    terms_countered: list[str],
+) -> tuple[str, Any, int] | None:
+    """``(field, value, bp)``: a better term for the creditor and the price we ask for it.
+
+    Tries every lower payment count (fewest first), then every earlier month end
+    (soonest first), and skips a term we already asked to change. ``bp`` is the highest
+    plan-backed price at or below both today's accept line and the line under the changed
+    term, and at least ``min_bp`` (our standing offer). Highest price wins, then the
+    earlier one tried. ``None`` when no change qualifies.
+    """
+    problem = scenario_problem(scenario, rules, fpd)
+    changes: list[TermChange] = []
+    if not field_already_countered(terms_countered, "max_payments"):
+        changes += [TermChange("max_payments", n) for n in range(1, rules.max_payments)]
+    if not field_already_countered(terms_countered, "first_payment_date"):
+        dates = candidates(problem, "first_payment_date")
+        changes += [c for c in dates if isinstance(c.value, date) and c.value < fpd]
+    best: tuple[str, Any, int] | None = None
+    for change in changes:
+        w = what_if(problem, change)
+        if w.max_bp is None:
+            continue
+        cap = min(line_bp, accept_line_bp(w.max_bp, accept_line_pct_of_max_bp))
+        floor = min_bp if best is None else best[2] + 1
+        bp = next((b for b in range(cap - cap % 100, floor - 1, -100) if w.fits(b)), None)
+        if bp is None:
+            continue
+        best = (change.field, change.value, bp)
+        if bp == line_bp - line_bp % 100:
+            break  # no change can do better
+    return best

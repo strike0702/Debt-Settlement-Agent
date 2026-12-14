@@ -27,6 +27,19 @@ Three settings shape this (Phase 79, DECISIONS D31); the first two are on by def
   or below the line) says it is the best we can do.
 - ``round_counters``: ``round_bp``, a multiple of 5% just below the computed bp.
 
+Four more are off by default (Phase 80, DECISIONS D32):
+- ``shrinking_steps``: every raise is a share of the gap to min(ask, line), 1/2 then
+  1/3 then 1/6 of it, so the third lands on it. It replaces both the half-move
+  concession and the two equal steps. Holds: the first time the rep does not move we
+  hold, once per call (a warning counts as that hold); after that every reply gets a
+  raise, whether they moved or not, until no legal bp is left.
+- ``adaptive_anchor``: an ask within ``NEAR_LINE_BP`` of the line is countered at the
+  midpoint between ``anchor_ratio`` × min(ask, line) and min(ask, line).
+- ``warn_with_raise``: the warning also raises a standing offer by a quarter of its gap
+  to the line. A warning on the opening number has no offer to raise.
+- ``term_trade_when_firm``: firm again after the warning gets one ``term_trade`` (found
+  by ``app.agent.term_alts.find_term_trade``) before the handoff.
+
 Called from the last step of ``cascade._decide_negotiate``; ``anchor_bp``,
 ``step_bp`` and ``round_bp`` are the ladder arithmetic (integer bp).
 """
@@ -37,8 +50,8 @@ from decimal import Decimal
 from typing import Any
 
 from app.adapter.engine_adapter import Affordability
-from app.agent.policy.moves import _confirm_action, _handoff
-from app.agent.policy.state import WARN_REASON, _Turn
+from app.agent.policy.moves import _confirm_action, _handoff, term_trade_action
+from app.agent.policy.state import SHRINK_REASON, WARN_RAISE_REASON, WARN_REASON, _Turn
 from app.domain.actions import Action, Effect, Intent, Phase
 from app.domain.facts import Fact
 from app.domain.negotiation import accept_line_bp
@@ -69,6 +82,29 @@ def step_bp(*, prev: int, raw: int, ceiling: int, legal: list[int]) -> int | Non
         return None
     under = [bp for bp in room if bp <= raw]
     return max(under) if under else min(room)
+
+
+# ``adaptive_anchor``: how close to the line, above or below, counts as near.
+NEAR_LINE_BP = 500
+
+
+def adaptive_ratio(*, ask_bp: int, line_bp: int, anchor_ratio: float) -> float:
+    """``anchor_ratio``, or halfway from it to 1 when the ask is near the line."""
+    if abs(ask_bp - line_bp) > NEAR_LINE_BP:
+        return anchor_ratio
+    return float((Decimal(str(anchor_ratio)) + 1) / 2)
+
+
+# ``shrinking_steps``: 1/2, 1/3 and 1/6 of the first gap, written as shares of what is
+# left of it (1/2, then 2/3 of the rest, then all of it), so a moved target still works.
+_SHRINK_SHARES = ((1, 2), (2, 3), (1, 1))
+
+
+def shrink_bp(*, prev: int, target: int, raises: int, legal: list[int]) -> int | None:
+    """The next raise after ``raises`` earlier ones; None when nothing legal is left."""
+    num, den = _SHRINK_SHARES[min(raises, len(_SHRINK_SHARES) - 1)]
+    raw = prev + max(0, target - prev) * num // den
+    return step_bp(prev=prev, raw=raw, ceiling=target + 1, legal=legal)
 
 
 _ROUND_TO_BP = 500
@@ -110,6 +146,10 @@ _WARN_OPENING_TEMPLATE = (
     "That's well beyond what I can agree to on this call. We can offer {counter_pct} of the "
     "balance, which is {offer_total}. Is there any room to come down?"
 )
+_WARN_RAISE_TEMPLATE = (
+    "That's well beyond what I can agree to on this call. I can move to {counter_pct} of the "
+    "balance, which is {offer_total}. Is there any room to come down?"
+)
 
 
 def _counter_action(
@@ -122,6 +162,7 @@ def _counter_action(
     stage: int = 0,
     final_ask: int | None = None,
     warned: bool = False,
+    raises: int | None = None,
     reason: str | None = None,
     template: str | None = None,
 ) -> Action:
@@ -157,6 +198,8 @@ def _counter_action(
         data["final_ask"] = final_ask
     if warned:
         data["warned"] = True
+    if raises is not None:
+        data["raises"] = raises
     return Action(
         intent=Intent.COUNTER,
         facts=facts,
@@ -230,8 +273,26 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
             kw["template"] = _BEST_OFFER_TEMPLATE
         return counter(bp, stage, **kw)
 
+    def anchor() -> int | None:
+        ratio = cfg.anchor_ratio
+        if cfg.adaptive_anchor:
+            ratio = adaptive_ratio(ask_bp=ask_bp, line_bp=line, anchor_ratio=ratio)
+        return anchor_bp(ask_bp=ask_bp, line_bp=line, legal=legal, anchor_ratio=ratio)
+
     def firm_above_line(offer: int | None) -> Action:
-        """Warn once and restate ``offer`` when the setting is on, else hand off."""
+        """Warn once (restate or raise ``offer``), then one term trade, then hand off.
+
+        Each of the first two only when its setting is on.
+        """
+        if (
+            cfg.term_trade_when_firm
+            and neg.line_warned
+            and not neg.term_traded
+            and neg.confirmed_bp is None
+            and t.term_trade is not None
+        ):
+            field, value, bp = t.term_trade
+            return term_trade_action(field=field, value=value, bp=bp, effects=t.effects)
         if (
             not cfg.warn_before_handoff
             or neg.line_warned
@@ -240,6 +301,19 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
         ):
             return _handoff(t.effects, "above_accept_line")
         opening = c_prev is None
+        if cfg.warn_with_raise and not opening:
+            raw = offer + (line - offer) // 4
+            raised = step_bp(prev=offer, raw=raw, ceiling=line + 1, legal=legal)
+            if raised is not None:
+                if cfg.round_counters:
+                    raised = round_bp(raised, prev=offer, legal=legal)
+                return counter(
+                    raised,
+                    max(1, neg.hold_stage),
+                    warned=True,
+                    reason=WARN_RAISE_REASON,
+                    template=_WARN_RAISE_TEMPLATE,
+                )
         return counter(
             offer,
             # The warning is a hold: a later plain repeat goes on to the steps.
@@ -267,30 +341,29 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
     if c_prev is not None and t.accepted_term_alt:
         # A yes to a term change reshaped the curve: re-anchor if that moves us up
         # (the old counter can be a token percent the new terms made obsolete).
-        fresh = anchor_bp(ask_bp=ask_bp, line_bp=line, legal=legal, anchor_ratio=cfg.anchor_ratio)
+        fresh = anchor()
         if fresh is not None and fresh > c_prev:
-            return new_counter(fresh, 0, prev=c_prev)
+            # A new opening offer, so the shrinking shares start over.
+            return new_counter(fresh, 0, prev=c_prev, raises=0 if cfg.shrinking_steps else None)
     if c_prev is None:
         # The rep's first number is never accepted while a lower legal counter exists.
-        anchor = anchor_bp(
-            ask_bp=ask_bp, line_bp=line, legal=legal, anchor_ratio=cfg.anchor_ratio
-        )
+        first = anchor()
         if a.firm and ask_bp > line:
-            if anchor is not None and cfg.round_counters:
-                anchor = round_bp(anchor, prev=0, legal=legal)
-            return firm_above_line(anchor)
-        if anchor is None:
+            if first is not None and cfg.round_counters:
+                first = round_bp(first, prev=0, legal=legal)
+            return firm_above_line(first)
+        if first is None:
             return settle("no_lower_counter", over_line_reason="no_legal_counter")
         if a.firm:
-            final = step_bp(prev=anchor, raw=(anchor + ask_bp) // 2, ceiling=ask_bp, legal=legal)
+            final = step_bp(prev=first, raw=(first + ask_bp) // 2, ceiling=ask_bp, legal=legal)
             return new_counter(
-                final if final is not None else anchor,
+                final if final is not None else first,
                 0,
                 final_ask=ask_bp,
                 reason="final_counter",
                 template=_FINAL_COUNTER_TEMPLATE,
             )
-        return new_counter(anchor, 0)
+        return new_counter(first, 0)
 
     if a.firm and ask_bp > line:
         return firm_above_line(c_prev)
@@ -316,6 +389,18 @@ def _negotiate(t: _Turn, ask_bp: int, afford: Affordability) -> Action:
 
     target = min(ask_bp, line)
     moved = neg.ask_at_last_counter is not None and ask_bp < neg.ask_at_last_counter
+    if cfg.shrinking_steps:
+        held = neg.hold_stage
+        if not moved and held == 0:
+            return counter(c_prev, 1, reason="hold", template=_HOLD_TEMPLATE)
+        nxt = shrink_bp(prev=c_prev, target=target, raises=neg.raises, legal=legal)
+        if nxt is not None:
+            return new_counter(
+                nxt, held, prev=c_prev, raises=neg.raises + 1, reason=SHRINK_REASON
+            )
+        if moved:
+            return counter(c_prev, held, reason="hold", template=_HOLD_TEMPLATE)
+        return settle("rep_held")
     if moved:
         assert neg.ask_at_last_counter is not None
         give = int(

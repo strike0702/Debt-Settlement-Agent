@@ -208,6 +208,8 @@ def decide(
     counter_offer_total_cents: int | None = None,
     term_alt: tuple[str, Any] | None = None,
     accepted_term_alt: bool = False,
+    term_trade: tuple[str, Any, int] | None = None,
+    accepted_trade_bp: int | None = None,
 ) -> Action:
     """Return the next agent ``Action`` for the rep's verified acts (module docstring).
 
@@ -217,7 +219,9 @@ def decide(
     when the curve is empty or the ask sits above the ceiling
     (first_payment_date → min_payment → max_payments). ``accepted_term_alt`` is
     true when this turn's accept applied a pending non-price alternative; that
-    yes is not acceptance of the last price.
+    yes is not acceptance of the last price. ``term_trade`` is the engine's
+    ``(field, value, bp)`` for a term trade this turn; ``accepted_trade_bp`` is the
+    price of a trade the rep just took (there the yes does cover the price).
     """
     if context is None:
         from app.agent.nlu.context import build_call_context
@@ -228,6 +232,16 @@ def decide(
     if turn.ask_pct is not None:
         ask_bp = ask_pct_to_bp(turn.ask_pct)
         effects.append(Effect(kind="record_ask", data={"bp": ask_bp}))
+    trade_refused = False
+    if (
+        "bp" in (neg.pending_terms_alt or {})
+        and not accepted_trade_bp
+        and not (turn.repeat_only or turn.unclear)
+    ):
+        # A term trade lives for one answer, so a later yes is never read as taking it.
+        trade_refused = turn.rejects or turn.ask_pct is not None
+        effects.append(Effect(kind="clear_pending_terms_alt", data={}))
+        neg = replace(neg, pending_terms_alt=None)
     # A rejected pending non-price alt is cleared so the cascade offers the next stage.
     if neg.pending_terms_alt is not None and turn.rejects and turn.ask_pct is None:
         effects.append(Effect(kind="clear_pending_terms_alt", data={}))
@@ -249,6 +263,9 @@ def decide(
         counter_offer_total_cents=counter_offer_total_cents,
         term_alt=term_alt,
         accepted_term_alt=accepted_term_alt,
+        term_trade=term_trade,
+        accepted_trade_bp=accepted_trade_bp,
+        trade_refused=trade_refused,
     )
     t = _with_tier_draft(t)
     action = _dispatch(t)
@@ -926,6 +943,9 @@ def _decide_negotiate(t: _Turn) -> Action:
     agreed = _keep_agreed_price(t, afford)
     if agreed is not None:
         return agreed
+    traded = _after_term_trade(t, ask_bp, afford)
+    if traded is not None:
+        return traded
     # A further non-price alt that can raise the ceiling beats a price counter.
     if ask_bp > afford.max_bp:
         alt = _term_alt_action(t)
@@ -939,6 +959,30 @@ def _decide_negotiate(t: _Turn) -> Action:
         if on_table is not None:
             return on_table
     return _negotiate(t, ask_bp, afford)
+
+
+def _after_term_trade(t: _Turn, ask_bp: int, afford: Affordability) -> Action | None:
+    """The answer to our term trade: confirm its price on a yes, hand off on a no.
+
+    A yes is checked again on the changed terms. A no that comes with a lower ask
+    (or one at or below the line) goes back to the ladder.
+    """
+    assert afford.max_bp is not None
+    line = accept_line_bp(afford.max_bp, t.cfg.accept_line_pct_of_max_bp)
+    bp = t.accepted_trade_bp
+    if bp is not None and bp <= line and bp in afford.feasible_bps:
+        return _confirm_action(
+            ask_bp=bp,
+            belief=t.belief,
+            confirm_facts=t.confirm_facts,
+            effects=t.effects,
+            required=_confirm_required(t.confirm_facts),
+        )
+    # ``neg.ask_bp`` is still the ask before this turn.
+    came_down = t.neg.ask_bp is not None and ask_bp < t.neg.ask_bp
+    if t.trade_refused and ask_bp > line and not came_down:
+        return _handoff(t.effects, "above_accept_line")
+    return None
 
 
 def _term_alt_action(t: _Turn) -> Action | None:

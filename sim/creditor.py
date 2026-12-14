@@ -18,7 +18,9 @@ Reveal schedule (all 7 ``TrueRules`` fields, like a real rep):
 first payment date, lower minimum, or more payments than the truth is
 rejected; anything inside the truth is accepted and becomes an agreed term
 (``agreed_rules``) that schedule checks and eval scoring use. Hidden limits
-never loosen, so scenario labels (zopa / stratum) stay valid.
+never loosen, so scenario labels (zopa / stratum) stay valid. A term trade (a
+COUNTER_TERMS that also names a price) is accepted only when, besides, the price is
+at or above the floor; a better term never lowers the floor.
 
 Price counters follow the scenario's haggle style (``sim.haggle``: easy,
 holder, stepper, staller, bluffer, honest_firm). Every style accepts only at or
@@ -779,7 +781,12 @@ class CreditorPolicy:
         if alt is None:
             return CreditorReply(text="Which term are you asking us to change?", analysis=_acts())
         field_name, value = alt
-        if self._within_hidden_rules(field_name, value):
+        # A term trade names a price too: the yes covers both, so the floor still holds.
+        price = public.get("counter_pct")
+        price_ok = price is None or (
+            isinstance(price.value, int) and price.value >= self.scenario.floor_bp
+        )
+        if price_ok and self._within_hidden_rules(field_name, value):
             self._agree(field_name, value)
             text = self._say("terms_yes")
             return CreditorReply(text=text, analysis=_acts(_respond("accept", text)))

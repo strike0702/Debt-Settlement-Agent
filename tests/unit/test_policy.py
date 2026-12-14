@@ -1375,17 +1375,23 @@ def test_draft_agreement_pending_and_audited(tmp_path) -> None:
 
 
 def test_negotiate_firm_above_line_hands_off_at_once() -> None:
+    """One warning for the first firm ask above the line, then the handoff."""
     b = _belief(max_payments=6, min_payment_cents=10000, payment_structure="even")
     for counters in ([], [3100]):
-        action = decide(
-            b,
-            _neg(turn_idx=5, ask_bp=5000, counters_offered=counters, phase=Phase.NEGOTIATE),
-            acts_turn(stance="reject", firm=True),
-            _afford(6000, list(range(100, 6100, 100))),  # line 4500 < 5000 ≤ max
-            settings=_SETTINGS,
-        )
-        assert action.intent == Intent.ESCALATE
-        assert action.reason == "above_accept_line"
+        for warned, expected in (
+            (False, (Intent.COUNTER, "above_line_warning")),
+            (True, (Intent.ESCALATE, "above_accept_line")),
+        ):
+            neg = _neg(turn_idx=5, ask_bp=5000, counters_offered=counters, phase=Phase.NEGOTIATE)
+            neg.line_warned = warned
+            action = decide(
+                b,
+                neg,
+                acts_turn(stance="reject", firm=True),
+                _afford(6000, list(range(100, 6100, 100))),  # line 4500 < 5000 ≤ max
+                settings=_SETTINGS,
+            )
+            assert (action.intent, action.reason) == expected
 
 
 def test_negotiate_first_number_never_accepted_when_a_counter_exists() -> None:

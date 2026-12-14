@@ -269,6 +269,9 @@ engine is unchanged. The tunable settings (in `.env`):
 | `ANCHOR_RATIO` | `0.7` | The first counteroffer is about 70% of the lower of the ask and the accept line. |
 | `CONCESSION_FACTOR` | `0.5` | When the representative comes down, the agent moves up by half as much. |
 | `MAX_COUNTERS` | `6` | At most six counteroffers in a call, including "we are staying at" repeats. |
+| `WARN_BEFORE_HANDOFF` | `true` | The first final number above the accept line gets one warning and our offer again; the next one is a hand-off. |
+| `LABEL_FINAL_OFFER` | `true` | A raise that reaches the top of our range says "This is the best I can do today." |
+| `ROUND_COUNTERS` | `false` | Offers a multiple of 5% when one can be scheduled at most 2 points below the computed counteroffer. |
 | `MAX_SAME_QUESTION` | `2` | The agent hands off instead of asking the same question a third time. |
 | `MAX_NO_PROGRESS_TURNS` | `4` | The agent hands off after four replies in a row that add nothing new. |
 | `MAX_TURNS` | `24` | The hard limit on call length, also a hand-off. |
@@ -297,7 +300,9 @@ read back, missing rules, and only then price. The price rules:
   accept if their number is at or below the line; otherwise a person takes over.
   (Phase 50; Phase 45 took two quarter-gap steps, which handed calls off well
   short of the line, e.g. 46 → 51 → 54% against a 66% line.)
-- *They say it is final.* Above the line: a person takes over at once. At or
+- *They say it is final.* Above the line: we warn once that it is
+  well beyond what we can agree to and repeat our offer; if they insist, a person
+  takes over (Phase 79; before that, at once). At or
   below the line: one last offer halfway between our last offer and their
   number, and if they repeat their number we accept it.
 - *Cap.* After `max_counters` (6; 4 before Phase 46a) spoken counteroffers, holds included, we

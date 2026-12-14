@@ -19,7 +19,6 @@ from __future__ import annotations
 import string
 from datetime import date
 
-from app.agent.policy.state import WARN_REASON
 from app.domain.actions import Action, Intent
 from app.domain.fields import FIELDS_BY_NAME
 
@@ -128,6 +127,10 @@ REASON_TEXT: dict[str, str] = {
     "final_counter": (
         "The rep says they cannot go lower, so we make one last offer of {counter_pct}, "
         "halfway to their number. If they repeat their number, we take it."
+    ),
+    "above_line_warning": (
+        "The rep says they cannot go below a number above our limit, so we say once that it "
+        "is too high and repeat our offer of {counter_pct}. If they insist, we hand off."
     ),
     "confirm": (
         "We agree to {settlement_pct} because the client can afford a payment plan at that "
@@ -302,6 +305,7 @@ REASON_SHORT: dict[str, str] = {
     "hold": "They did not move, so we hold our offer.",
     "step": "They are holding: halfway, then the rest, in equal steps.",
     "final_counter": "They will not go lower; one last offer halfway.",
+    "above_line_warning": "Too high for us; one warning before we hand off.",
     "confirm": "The client can afford it, so we ask for a yes.",
     "ask_within_offer": "Their ask is no more than our own offer.",
     "rep_firm": "They repeated their number, and it is within our limit.",
@@ -346,16 +350,6 @@ REASON_SHORT: dict[str, str] = {
     "wants_to_end": "The rep wants to stop; a specialist follows up.",
 }
 
-# Codes only a default-off setting can emit (``warn_before_handoff``): (sentence,
-# short form). They move into the two tables above when the setting is adopted.
-_OPTIONAL_REASONS: dict[str, tuple[str, str]] = {
-    WARN_REASON: (
-        "The rep says they cannot go below a number above our limit, so we say once that it "
-        "is too high and repeat our offer of {counter_pct}. If they insist, we hand off.",
-        "Too high for us; one warning before we hand off.",
-    ),
-}
-
 # Intent-level fallback when a code is unknown (new code without an entry).
 _GENERIC = "Our code chose this move ({intent})."
 _MISSING_VALUE = "that value"
@@ -396,8 +390,6 @@ class _Fill(string.Formatter):
 def reason_short(intent: Intent | str, reason: str | None) -> str | None:
     """The few-word, number-free form of a reason (``None`` for an unknown code)."""
     key = reason_key(intent, reason)
-    if key in _OPTIONAL_REASONS:
-        return _OPTIONAL_REASONS[key][1]
     return REASON_SHORT.get(key)
 
 
@@ -417,7 +409,7 @@ def reason_text(action: Action, ref: date) -> str:
         key = "counter_no_total"
     if key == "alt_first_payment_date" and not _objects_to_rep_date(action):
         key = "alt_first_payment_date_assumed"
-    template = _OPTIONAL_REASONS[key][0] if key in _OPTIONAL_REASONS else REASON_TEXT.get(key)
+    template = REASON_TEXT.get(key)
     if template is None:
         return _GENERIC.format(intent=action.intent.value.replace("_", " ").lower())
     values: dict[str, str] = {

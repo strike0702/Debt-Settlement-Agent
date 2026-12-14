@@ -536,13 +536,13 @@ All 115 would have taken a number at or below the line.
 - *What it shows.* 71 of 390 possible deals are missed: 60 bluffers that opened above the line, and 11
   holders / steppers that opened 10+ points above it and ran into the 6-counter limit. Safety violations: 0.
 
-## D31. Warn before a handoff, label the last offer, round counters: measured, defaults open (2026-12-13)
+## D31. Warn before a handoff, label the last offer, round counters: measured, first two adopted (2026-12-13)
 
 **Question.** Do the three quick fixes of Phase 79 pass the adoption rule in [`plan.md`](../plan.md)?
 
 **Result** ([report](../eval/strategy_20261213_p79/summary.md), coverage set, 690 calls, seed 7).
 
-| Flag (default off) | Verdict | Why |
+| Flag (off during the test) | Verdict | Why |
 |---|---|---|
 | all three on | fail | one cell pays 3.25 points more (limit 2); bluffers 30 → 76 of 90 |
 | `warn_before_handoff` | **pass** | bluffers 30 → 78 of 90; no settled call changes price; 0 safety violations |
@@ -553,8 +553,11 @@ All 115 would have taken a number at or below the line.
 the two together give the same 690 calls as the warning alone, but the eval cannot show that the label helps.
 Leave `round_counters` off.
 
-**Status.** Open: the user decides the defaults. Turning them on changes six existing tests, listed in the
-Phase 79 entry of [`PROGRESS.md`](PROGRESS.md).
+**User decision (2026-12-13).** `warn_before_handoff` on by default, `label_final_offer` on by default,
+`round_counters` off (retested with Phase 80's step sizes). Done in Phase 79b, with the tests the user approved
+changing listed in [`PROGRESS.md`](PROGRESS.md). The run with the new defaults
+([report](../eval/strategy_20261213_p79b/summary.md)) matches the Phase 79 "warning + label" run exactly, and
+it is the reference for Phase 80.
 
 **Choices made before the run.**
 - *Rounding skips the top of our range.* With a limit of 68%, rounding the last step to 65% would lose a rep

@@ -130,7 +130,7 @@ def ladder_branches(events: list[dict[str, Any]]) -> dict[str, int]:
             confirmed = True
         term_change = False
         if branch is not None:
-            # ``above_line_warning`` (default-off setting) is a key only when it happened.
+            # ``above_line_warning`` (``warn_before_handoff``) is a key only when it happened.
             out[branch] = out.get(branch, 0) + 1
     return out
 

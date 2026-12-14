@@ -106,8 +106,8 @@ async def _run_call(sc: Scenario, audit_dir: Path) -> list[str]:
                 bad.append(f"counter {bp} >= ask {ask}")
             if line is None or bp > line:
                 bad.append(f"counter {bp} > accept line {line}")
-            # A hold restates our last offer on purpose; nothing else may.
-            if prev_counter == bp and action.reason != "hold":
+            # A hold or the one warning restates our last offer on purpose; nothing else may.
+            if prev_counter == bp and action.reason not in ("hold", "above_line_warning"):
                 bad.append(f"identical consecutive counter {bp}")
             counters.append(bp)
             prev_counter = bp

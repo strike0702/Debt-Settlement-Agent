@@ -58,6 +58,24 @@ describe("ladder moves", () => {
     expect(turnTitle(tr(4, "CONFIRM_SCHEDULE", "bp=4000", 4000, { stance: "offer" }), [first, concede])).toBe("Accepted 40%");
   });
 
+  it("names the warning before a handoff, with or without an offer standing", () => {
+    const first = tr(2, "COUNTER", "bp=4900", 4900);
+    const warning = tr(3, "COUNTER", "above_line_warning", 4900);
+    expect(ladderMove(warning, [first])).toBe("warned");
+    expect(turnTitle(warning, [first])).toBe("Warned the offer is far from what we can agree, kept our offer at 49%");
+    expect(turnTitle(warning)).toBe("Warned the offer is far from what we can agree, offered 49%");
+    expect(turnTitle(tr(4, "COUNTER", "bp=5200", 5200), [warning])).toBe("Raised our offer by half their drop, to 52%");
+  });
+
+  it("names the raise we call our best, whatever step led to it", () => {
+    const template = "This is the best I can do today. We can offer {counter_pct} of the balance, which is {offer_total}. Would that work?";
+    const first = tr(2, "COUNTER", "bp=4900", 4900);
+    for (const reason of ["step", "bp=6800"]) {
+      const best = tr(5, "COUNTER", reason, 6800, { nlg: { ...base.nlg, template } });
+      expect(turnTitle(best, [first])).toBe("Made our best offer of 68%");
+    }
+  });
+
   it("calls every no-deal ending a handoff; NO_DEAL_WRAP has no label of its own", () => {
     expect(turnTitle(tr(6, "ESCALATE", "above_accept_line", null))).toBe("Handed off to a specialist");
     expect(turnTitle(tr(6, "NO_DEAL_WRAP", "infeasible", null))).toBe("Made a move");

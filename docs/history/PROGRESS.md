@@ -83,6 +83,7 @@ Each phase appends its handoff here. Keep entries short: facts later phases need
 | 78 | Offline negotiation strategy eval: `bluffer` sim rep, per-style report, baseline (D30) | done |
 | 78c | Coverage eval set (budget × opening × floor × style), `honest_firm` rep, matched-call compare, new baseline | done |
 | 79 | Warn before a handoff, label the last offer, round counters: three default-off flags, measured (D31) | done (all three together fail the rule; the warning alone passes; defaults are the user's call) |
+| 79b | Warning before a handoff and final offer label on by default (round counters off), trace titles, new strategy baseline (D31) | done (UI awaiting the user's browser review before merge) |
 
 ## Environment facts
 - Engine timing (measured before phase 0): a 100-point settlement scan takes 17–261 ms per case.
@@ -2760,3 +2761,14 @@ Fixed: icon in the reader badge and end-of-call rules `aria-hidden`; outcome tex
 - **Open issues.** (1) Policy, older than this phase: after the agent agrees a firm 65%, a new first payment date and "Yes, that works for us" make it confirm its last counter, 59%. Reproduced with code-supplied readings on the base commit. (2) "No, that's everything, thanks." never clears the strict floor for `end_call`, so it pays for Jev and Haiku. (3) An eager NLU run cancelled during a Jev call writes no `decision_call` row; its budget hold stays at the estimate. (4) The harness's spoken dates are in the past. (5) Memory and Jev's round trip on the server are not measured.
 - **Paid calls.** About **$0.19** of the $0.75 cap (voice $0.16, Haiku $0.02, Jev under $0.01; estimates).
 - **Checks:** ruff clean; full suite 3466 passed / 2 skipped / 24 xfailed; fast suite (`.env` aside) 3427 passed / 2 skipped / 24 xfailed; oracle eval thresholds PASS, `summary.json` identical to the base commit's except latency; web CI chain green.
+
+
+### Phase 79b (warning and final offer label on by default; trace titles) (2026-12-13) — D31
+
+- **Done.** User decision: `warn_before_handoff=True`, `label_final_offer=True`, `round_counters=False` (retested with Phase 80). Listed in `.env.example` and the settings table of `docs/DESIGN.md`.
+- **Reasons.** `above_line_warning` moved into `REASON_TEXT` / `REASON_SHORT`; `_OPTIONAL_REASONS` is gone.
+- **Trace.** `LadderMove` gains `warned` ("Warned the offer is far from what we can agree, kept our offer at 40%"), `warned_first_offer` (a warning on the opening number: "..., offered 40%") and `best_offer` ("Made our best offer of 68%"). The label has no reason code, so the last one is read from the start of the reply template (`BEST_OFFER_OPENER` in `traceStory.ts` must match `ladder._BEST_OFFER_TEMPLATE`).
+- **Baseline for Phase 80:** `docs/eval/strategy_20261213_p79b/`, identical to the Phase 79 "warning + label" run.
+- **Tests changed (approved by the user):** `test_policy.py::test_negotiate_firm_above_line_hands_off_at_once`, script `neg_floor_above_limit.yaml`, golden record `s0007_075` only, `test_policy_invariants.py`, the two pins in `test_reasons.py`.
+- **Open issues.** `tests/blackbox/test_scripts.py::test_script[balloon_just_above_line]` fails until the black-box session updates it (expected: a warning at 40%, then a firm repeat hands off). The other Phase 79 open issues stand, except the trace title.
+- **Checks:** ruff clean; full suite 3713 passed / 2 skipped / 26 xfailed and fast suite without `.env` 3673 passed / 2 skipped / 26 xfailed, both with only the black-box test above deselected; main oracle eval PASS; web CI chain green (182 tests); warning seen in a live text call read by Claude Haiku.

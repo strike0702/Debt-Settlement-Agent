@@ -122,3 +122,10 @@ def test_scripts_cover_the_phase_cases_and_fixtures_exist() -> None:
     for call in CALLS:
         for ln in call.lines:
             assert (driver.FIXTURES / ln.wav_name).exists(), ln.wav_name
+
+
+def test_call_id_is_only_the_call_id_parameter() -> None:
+    base = "http://127.0.0.1:9/voice"
+    urls = [f"{base}/ice", f"{base}/offer?call_id=c%2D1&warm=1", f"{base}/offer?call_id=c2"]
+    assert driver.offer_call_id(urls) == "c-1"
+    assert driver.offer_call_id([f"{base}/ice"]) == ""

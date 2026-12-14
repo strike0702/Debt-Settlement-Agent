@@ -7,7 +7,8 @@ against the demo's day). ``StageRecorder`` keeps each task's last gate result,
 which the corpus runner and scripted calls store per line. ``FirstStageClient``
 puts a stage next to an LLM client, where ``app.agent.nlu.analyze`` looks for it.
 Used by ``eval.nlu_corpus`` and ``eval.scripted_calls``; scoring of the saved
-answers is in ``eval.jev_report`` and ``eval.semantic_report``. Nothing in ``app/`` builds a stage.
+answers is in ``eval.jev_report`` and ``eval.semantic_report``. The app builds its own
+stage (``app.agent.nlu.first_stage``).
 """
 
 from __future__ import annotations

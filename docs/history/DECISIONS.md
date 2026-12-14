@@ -487,6 +487,25 @@ as the fallback. The main-corpus median also rests on two lines. Nothing is enab
 `NLU_FIRST_STAGE` stays `off` ([report](../eval/jev_20261212_75b/summary.md)). Adoption is open: the
 user decides.
 
+## D29. The first stage is ready behind a flag (2026-12-12)
+
+**Decision.** The user accepted D28's result. `NLU_FIRST_STAGE=semantic_jev` now works in the app, but
+it stays `off` by default: it goes on for the hosted demo only after a check on the server (memory, and
+Jev's round trip from Sydney) and the user's own calls.
+
+- **Never worse than Haiku alone for the rep.** While the model loads, with no key, or when Jev fails,
+  is rate-limited or takes over 600 ms, Haiku reads the line, and the audit log says why.
+- **One daily cap.** Jev spends from `CLAUDE_DAILY_BUDGET_USD`, not a cap of its own: at $0.042 per
+  million tokens a line costs about $0.00004, and one number is simpler to reason about. The cost: when
+  the cap is reached, both stop and the free chain reads.
+- **The "under 10% is misheard" guard is gone.** Its only case was "fourty five percent" read as 5%;
+  the number reader now knows that spelling.
+
+**Evidence.** On two voice calls per arm, turns Jev read got their reply in 1344 ms instead of 1964 ms
+(median of 5), while the median over all 13 turns hardly moved (1900 to 1832 ms): rules, dates and
+goodbyes still go to Haiku. Scripted calls held 124/124
+([report](../eval/jev_20261212_75c/summary.md)).
+
 ## D30. Negotiation strategy picks, judged by an offline strategy eval (2026-12-12)
 
 **Question.** A live call where the rep said "minimum seventy five" made the agent hand off at once.

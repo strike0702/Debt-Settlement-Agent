@@ -368,8 +368,9 @@ def turn_reader(rows: list[dict[str, Any]], *, nlu_mode: str) -> dict[str, Any] 
     """``TraceReader`` for one rep turn from that turn's audit rows (None: nothing read it).
 
     Oracle NLU (autoplay, tests) is the sim's own script. Otherwise a fast-path
-    row means code read the line; else the last successful ``llm`` NLU call
-    names the model, with ``fallback`` from its ``failover_from`` and
+    row means code read the line; a ``decision_gate`` row with a decided act names
+    the first stage's model (Jev); else the last successful ``llm`` NLU call names
+    the model, with ``fallback`` from its ``failover_from`` and
     ``budget_reached`` when a budget skip came first.
     """
     if nlu_mode == "oracle":
@@ -384,6 +385,11 @@ def turn_reader(rows: list[dict[str, Any]], *, nlu_mode: str) -> dict[str, Any] 
         and r["payload"].get("role") == "nlu"
     ]
     done = [r["payload"] for r in calls if r["type"] == "llm_call"]
+    # A line the first stage decided has no model call after its gate row (an eager
+    # turn that was redone leaves the earlier attempt's rows before it).
+    gates = [r for r in rows if r["actor"] == "nlu" and r["type"] == "decision_gate"]
+    if gates and str((gates[-1]["payload"] or {}).get("reason", "")).startswith("gated:"):
+        done = [r["payload"] for r in calls if r["type"] == "decision_call"]
     if not done:
         return None
     last = done[-1]

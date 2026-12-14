@@ -20,3 +20,5 @@ tmp/
 # Local Claude Code settings
 .claude/settings.local.json
 tts_cache/
+# Embedding model files (NLU_FIRST_STAGE=semantic_jev), beside DB_PATH
+.cache/

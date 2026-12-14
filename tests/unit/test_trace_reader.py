@@ -271,3 +271,14 @@ def test_term_alt_names_the_term_we_asked_for(field: str, value: object, expecte
     action = _counter_terms_action(field=field, value=value, effects=[], rep_stated=True)
     alt = _term_alt_of(action)
     assert alt is not None and alt.field == field and alt.value == expected
+
+
+def test_reader_names_jev_only_when_it_decided_the_line() -> None:
+    jev = {"provider": "typesafe", "model": "jev-1.14.0"}
+    asked = _llm(1, "decision_call", error=None, **jev)
+    decided = _row(2, "nlu", "decision_gate", {"reason": "gated:stall"})
+    passed_on = _row(2, "nlu", "decision_gate", {"reason": "unsure_act"})
+    got = turn_reader([asked, decided], nlu_mode="llm")
+    assert got is not None and (got["kind"], got["provider"]) == ("llm", "typesafe")
+    got = turn_reader([asked, passed_on, _llm(3)], nlu_mode="llm")
+    assert got is not None and got["provider"] == "anthropic"

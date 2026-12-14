@@ -52,6 +52,7 @@ NUMBER_WORDS: frozenset[str] = frozenset(
         "twenty",
         "thirty",
         "forty",
+        "fourty",  # speech-to-text spelling
         "fifty",
         "sixty",
         "seventy",
@@ -114,6 +115,7 @@ _TENS: dict[str, int] = {
     "twenty": 20,
     "thirty": 30,
     "forty": 40,
+    "fourty": 40,  # speech-to-text spelling
     "fifty": 50,
     "sixty": 60,
     "seventy": 70,

@@ -13,8 +13,9 @@ mounts ``/voice/*`` (``app.voice.pipeline.routes``: WebRTC offer / ICE,
 harness timeline and test page). LLM +
 audit are created once in lifespan and shared across sockets; the LLM's
 ``on_call`` hook appends every LLM call to the audit log
-(``app.llm.call_audit``). This module builds no UI: ``npm run build``
-in ``web/`` does.
+(``app.llm.call_audit``). With ``NLU_FIRST_STAGE=semantic_jev`` lifespan also
+starts loading the NLU first stage (``app.agent.nlu.first_stage``). This module
+builds no UI: ``npm run build`` in ``web/`` does.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.types import Scope
 
+from app.agent.nlu.first_stage import AppFirstStage
 from app.autoplay import scenario_rules, sim_rules
 from app.config import Settings, get_settings
 from app.domain.rule_replies import merge_suggestions
@@ -102,12 +104,19 @@ def create_app(
         log = audit or AuditLog(cfg.db_path)
         owns_audit = audit is None
         owns_llm = llm is None
+        prior_hook = None if owns_llm else getattr(llm, "on_call", None)
+        hook = audit_llm_calls(log, then=prior_hook)
         if owns_llm:
-            client = make_client(cfg, on_call=audit_llm_calls(log))
+            client = make_client(cfg, on_call=hook)
         else:
             client = llm
-            prior_hook = getattr(client, "on_call", None)
-            client.on_call = audit_llm_calls(log, then=prior_hook)
+            client.on_call = hook
+        first_stage: AppFirstStage | None = None
+        if cfg.nlu_first_stage == "semantic_jev":
+            # Loads in the background; until it is ready the nlu model reads every line.
+            first_stage = AppFirstStage(cfg, hook)
+            client.first_stage = first_stage
+            first_stage.start()
         voice_ws.configure(audit=log, llm=client, settings=cfg)
         voice_routes.configure(cfg)
         app.state.audit = log
@@ -116,6 +125,9 @@ def create_app(
         try:
             yield
         finally:
+            if first_stage is not None:
+                await first_stage.aclose()
+                client.first_stage = None
             if owns_llm and hasattr(client, "aclose"):
                 await client.aclose()
             elif not owns_llm:

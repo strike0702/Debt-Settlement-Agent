@@ -58,6 +58,38 @@ scripts/deploy_aws.sh
 It pulls `origin/main` on the server, rebuilds `web/dist`, syncs Python packages, restarts the
 service and waits for `/healthz` over HTTPS. It never reads or copies secrets.
 
+## The NLU first stage (off by default)
+
+`NLU_FIRST_STAGE=semantic_jev` puts a small local model and TypeSafe Jev in front of Claude Haiku
+([D29](history/DECISIONS.md)). Check the server before turning it on:
+
+```bash
+cd /opt/dsa
+EMBED_CACHE_DIR=/opt/dsa/.cache/fastembed ~/.local/bin/uv run --no-dev \
+  python -m eval.semantic_report --footprint --jev-probe 20
+```
+
+It downloads the model files the first time (67 MB from Hugging Face), then prints load time, memory,
+time per line and Jev's round trip (needs `TYPESAFE_API_KEY` in `.env`; under $0.01). Run it twice: the
+first load includes the download. What to look for:
+
+- **Memory:** about +260 MB on a Mac, so an eighth of the 2 GB. The check loads its own copy beside the
+  running app; compare with `free -m`.
+- **Jev p95 well under 600 ms.** A slower call is dropped and Haiku reads the line, so a server far
+  from Jev would only add delay. `JEV_TIMEOUT_MS` moves the limit.
+
+To turn it on, add these to `/opt/dsa/.env` and restart the service:
+
+```
+NLU_FIRST_STAGE=semantic_jev
+EMBED_CACHE_DIR=/opt/dsa/.cache/fastembed
+```
+
+The model loads in the background, so the site is up at once and Haiku reads every line until
+`NLU first stage ready` appears in `journalctl -u dsa`. If the load fails or the key is missing, the log
+says so and calls go on with Haiku. Jev's spend counts against `CLAUDE_DAILY_BUDGET_USD`. To turn it
+off, set `NLU_FIRST_STAGE=off` and restart. Deploys keep the model files.
+
 ## Operate
 
 ```bash

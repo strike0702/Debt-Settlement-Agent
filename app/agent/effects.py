@@ -39,6 +39,11 @@ def apply_effects(session: CallSession, effects: list[Effect]) -> None:
                 session.neg.final_counter_ask = int(data["final_ask"])
             if data.get("warned"):
                 session.neg.line_warned = True
+            if "raises" in data:
+                session.neg.raises = int(data["raises"])
+            if "bp" in (session.neg.pending_terms_alt or {}):
+                # A new price replaces a term trade: a later yes is to this price.
+                session.neg.pending_terms_alt = None
             turn = data.get("turn")
             if turn is not None and int(turn) not in session.neg.counter_turns:
                 session.neg.counter_turns.append(int(turn))
@@ -85,6 +90,9 @@ def apply_effects(session: CallSession, effects: list[Effect]) -> None:
                 "field": str(data["field"]),
                 "value": data["value"],
             }
+            if "trade_bp" in data:
+                session.neg.pending_terms_alt["bp"] = int(data["trade_bp"])
+                session.neg.term_traded = True
         elif kind == "clear_pending_terms_alt":
             session.neg.pending_terms_alt = None
         elif kind == "clear_wrap":

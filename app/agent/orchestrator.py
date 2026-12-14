@@ -120,11 +120,13 @@ from app.agent.term_alts import (  # noqa: F401
     find_alt_max_payments,
     find_alt_min_payment_cents,
     find_next_term_alt,
+    find_term_trade,
 )
 from app.config import Settings, get_settings
 from app.domain.belief import BeliefChange, TermStatus
 from app.domain.facts import Fact
 from app.domain.fields import FIELDS_BY_NAME
+from app.domain.negotiation import accept_line_bp
 from app.domain.nlu_types import RepTurn
 from app.llm.call_audit import llm_call_scope
 from app.llm.client import LLMUnavailable, QueueWait, queue_wait_scope
@@ -171,6 +173,15 @@ def _term_alt_of(action: Action) -> TraceTermAlt | None:
             value = fact.value.isoformat() if isinstance(fact.value, date) else fact.value
             return TraceTermAlt.model_validate({"field": field_name, "value": value})
     return None
+
+
+def _other_trade_price(pending: dict[str, Any], verified: VerifiedAnalysis) -> bool:
+    """A "yes" to our term trade that names another price is not a yes to the trade."""
+    return (
+        "bp" in pending
+        and verified.settlement_ask_pct is not None
+        and ask_pct_to_bp(verified.settlement_ask_pct) != pending["bp"]
+    )
 
 
 @dataclass
@@ -822,11 +833,14 @@ class Orchestrator:
             # Accept a pending non-price alternative before affordability.
             # That "yes" is about the term, not the last price counter.
             accepted_term_alt = False
+            accepted_trade_bp: int | None = None
             if (
                 session.neg.pending_terms_alt is not None
                 and verified.accepts
+                and not _other_trade_price(session.neg.pending_terms_alt, verified)
             ):
                 pending = session.neg.pending_terms_alt
+                accepted_trade_bp = pending.get("bp")
                 alt_field = str(pending["field"])
                 alt_value = parse_pending_terms_value(pending)
                 ch = session.belief.accept_alternative(
@@ -844,6 +858,7 @@ class Orchestrator:
             self._turn_agreed_bp = None
             t_eng = time.perf_counter()
             afford, rescue_ok, term_alt = await self._engine_context(verified)
+            term_trade = await self._term_trade(verified, afford)
             timings["engine_ms"] = _ms_since(t_eng)
             self._trace_ctx["afford"] = afford
 
@@ -873,6 +888,8 @@ class Orchestrator:
                     rescue_within_guardrail=rescue_ok,
                     term_alt=term_alt,
                     accepted_term_alt=accepted_term_alt,
+                    term_trade=term_trade,
+                    accepted_trade_bp=accepted_trade_bp,
                 )
             finally:
                 session.neg.unconfirmed_fields = frozenset()
@@ -1868,6 +1885,55 @@ class Orchestrator:
             )
 
         return afford, rescue_ok, term_alt
+
+    async def _term_trade(
+        self, verified: VerifiedAnalysis, afford: Affordability | None
+    ) -> tuple[str, Any, int] | None:
+        """The engine's term trade when the ladder could use one this turn, else None.
+
+        Only for a firm ask above the line after the warning, once per call and never
+        after a CONFIRM (``term_trade_when_firm``); the ladder decides whether to say it.
+        """
+        session, neg = self.session, self.session.neg
+        if (
+            not self.settings.term_trade_when_firm
+            or not neg.line_warned
+            or neg.term_traded
+            or neg.confirmed_bp is not None
+            or not neg.counters_offered
+            or afford is None
+            or afford.max_bp is None
+            or not verified.to_rep_turn().firm
+        ):
+            return None
+        ask_bp = neg.ask_bp
+        if verified.settlement_ask_pct is not None and verified.ask_verified:
+            ask_bp = ask_pct_to_bp(verified.settlement_ask_pct)
+        pct = self.settings.accept_line_pct_of_max_bp
+        line = accept_line_bp(afford.max_bp, pct)
+        if ask_bp is None or ask_bp <= line:
+            return None
+        trade = await asyncio.to_thread(
+            find_term_trade,
+            session.scenario,
+            build_rules(session.belief, session.scenario),
+            fpd=self._engine_first_payment_date(),
+            line_bp=line,
+            min_bp=neg.counters_offered[-1],
+            accept_line_pct_of_max_bp=pct,
+            terms_countered=list(neg.terms_countered),
+        )
+        self._audit(
+            "engine",
+            "term_trade",
+            {
+                "ask_bp": ask_bp,
+                "field": trade[0] if trade else None,
+                "value": str(trade[1]) if trade else None,
+                "bp": trade[2] if trade else None,
+            },
+        )
+        return trade
 
     async def _explain_ask(self, rules: CreditorRules, fpd: date, ask_bp: int) -> None:
         """Why the ask has no plan, for the operator trace only (PRIVATE).

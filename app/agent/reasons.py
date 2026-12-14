@@ -350,6 +350,26 @@ REASON_SHORT: dict[str, str] = {
     "wants_to_end": "The rep wants to stop; a specialist follows up.",
 }
 
+# Codes that only a default-off setting can emit (Phase 80, DECISIONS D32). Kept out of
+# REASON_TEXT, whose keys a test pins; move them there when a setting is adopted.
+_OPTIONAL_REASONS: dict[str, tuple[str, str]] = {
+    "above_line_warning_raise": (
+        "The rep says they cannot go below a number above our limit, so we say once that it "
+        "is too high and move up a little, to {counter_pct}. If they insist, we hand off.",
+        "Too high for us; one warning with a small raise.",
+    ),
+    "shrinking_step": (
+        "We move up to {counter_pct}. Each raise covers a smaller part of the gap to their "
+        "number or our limit, whichever is lower, so the rep can hear that we are running out.",
+        "A raise, smaller than the one before.",
+    ),
+    "term_trade": (
+        "The rep insists on a number above our limit, so before handing off we offer better "
+        "payment terms once, in return for {counter_pct}.",
+        "Better terms for a lower price, before we hand off.",
+    ),
+}
+
 # Intent-level fallback when a code is unknown (new code without an entry).
 _GENERIC = "Our code chose this move ({intent})."
 _MISSING_VALUE = "that value"
@@ -390,7 +410,7 @@ class _Fill(string.Formatter):
 def reason_short(intent: Intent | str, reason: str | None) -> str | None:
     """The few-word, number-free form of a reason (``None`` for an unknown code)."""
     key = reason_key(intent, reason)
-    return REASON_SHORT.get(key)
+    return REASON_SHORT.get(key) or _OPTIONAL_REASONS.get(key, (None, None))[1]
 
 
 def _objects_to_rep_date(action: Action) -> bool:
@@ -409,7 +429,7 @@ def reason_text(action: Action, ref: date) -> str:
         key = "counter_no_total"
     if key == "alt_first_payment_date" and not _objects_to_rep_date(action):
         key = "alt_first_payment_date_assumed"
-    template = REASON_TEXT.get(key)
+    template = REASON_TEXT.get(key) or _OPTIONAL_REASONS.get(key, (None, None))[0]
     if template is None:
         return _GENERIC.format(intent=action.intent.value.replace("_", " ").lower())
     values: dict[str, str] = {

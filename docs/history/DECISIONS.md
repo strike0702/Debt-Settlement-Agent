@@ -632,6 +632,39 @@ too small for that risk.
 improve (2087 against 2241 ms, one run each): Haiku's spread is larger than the gain. With the Jev first stage
 it was 1458 ms.
 
+## D34. An unread number never acts on an old price; questions are not failed answers (Phase 81, 2026-12-15)
+
+**Question.** On the 80b voice run Flux split "Sixty five percent is / the lowest we can go." The first half
+had a number no act claimed, and we answered "Yes, 70% works." On another call "Can I list the various
+options?" counted as a failed answer to a read-back, and the third ask handed the call off. Separately, the
+black-box session found that a rep who repeats 70% (below our 75% line) was handed off one raise before 70%.
+
+**The path.** After a final counter, the ladder's `rep_firm` rule accepts when the standing ask has not gone up.
+It never checked that the rep had restated the ask, so any line without a price, this stall included, took the 70%.
+
+**Decision: unread number.** While a number in the line is unread and no price was read, the agent may not
+accept, confirm, counter, restate or hand off on an older value. It says "Could you finish that, or say the number
+again?" (`unaccounted_number`). One check on the chosen move covers every path, not only `rep_firm`. The question
+stays open until the rep gives something new, so "the lowest we can go" alone does not accept the 70% either. A yes
+beside the unread number is dropped too, unless the number is one we just said ("Yes, fifty nine percent works").
+Answers the rep asked for (the schedule, a repeat) still go out.
+
+**Decision: dangling fragment.** A final with no end punctuation that stops on *is, are, and, or, at, of, to, the, a,
+an, for, than, about* or *around* waits up to 1.2 s for the rep to speak again, then for that final (at most 4 s),
+and the two run as one line. The plan suggested 700 ms; on the real call Flux reported the second half 0.96 s after
+the first, so 700 ms would have missed it. The early turn's NLU (about 1.1 s) runs during the wait, so little is lost.
+
+**Decision: go-ahead.** A question, or "let me list / go over / explain ...", during a read-back or field ask gets
+"Sure, go ahead ..." and counts toward neither guard, at most twice per question. "Let me check with my manager"
+stays a stall and still counts: there is nothing to go ahead with, and a stalling rep must still be handed off.
+
+**Decision: repeated price.** The no-progress guard does not hand off when the rep restates an ask at or below the
+line and the ladder's next move raises or accepts. Only on a restated price: letting it cover stalls made us raise
+against a rep who had said nothing.
+
+**Evidence.** Scripts `neg_split_number`, `neg_question_during_readback`, `price_repeated_below_line`. The 100-call
+oracle eval passes with every call's moves and wording unchanged. Not re-measured on live voice or a live model.
+
 ## Process choices
 
 - Each phase runs in its own git worktree with a paste-ready prompt; phases that touch the

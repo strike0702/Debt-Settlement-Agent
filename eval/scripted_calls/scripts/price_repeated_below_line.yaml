@@ -1,0 +1,24 @@
+# Phase 81: a rep who repeats 70% (below the 75% line) adds nothing turn after turn, but our
+# raises still close the gap: the no-progress guard must not hand off one raise before 70%.
+name: price_repeated_below_line
+scenario: haggling_rep
+settings: {max_counters: 6}  # the app's default
+turns:
+  - rep: "Up to eight payments, at least $100 each, even payments."
+    oracle: {acts: [{type: "state_rule", field: "max_payments", value: 8, quote: "eight payments"}, {type: "state_rule", field: "min_payment_cents", value: 10000, quote: "$100"}, {type: "state_rule", field: "payment_structure", value: "even", quote: "even payments"}]}
+    expect: {intent: ASK_SETTLEMENT}
+  - rep: "Seventy percent."
+    oracle: {acts: [{type: "price_ask", pct: 70, quote: "Seventy percent", firmness: "counter"}]}
+    expect: {intent: COUNTER, facts: {counter_pct: 4900}}
+  - rep: "Seventy percent."
+    oracle: {acts: [{type: "price_ask", pct: 70, quote: "Seventy percent", firmness: "counter"}]}
+    expect: {intent: COUNTER, reason: hold, facts: {counter_pct: 4900}}
+  - rep: "Seventy percent."
+    oracle: {acts: [{type: "price_ask", pct: 70, quote: "Seventy percent", firmness: "counter"}]}
+    expect: {intent: COUNTER, facts: {counter_pct: 5900}}
+  - rep: "Seventy percent."
+    oracle: {acts: [{type: "price_ask", pct: 70, quote: "Seventy percent", firmness: "counter"}]}
+    expect: {intent: COUNTER, facts: {counter_pct: 6600}}
+  - rep: "Seventy percent."
+    oracle: {acts: [{type: "price_ask", pct: 70, quote: "Seventy percent", firmness: "counter"}]}
+    expect: {intent: COUNTER, facts: {counter_pct: 7000}}

@@ -88,6 +88,7 @@ Each phase appends its handoff here. Keep entries short: facts later phases need
 
 | 80 | Shrinking steps, adaptive anchor, warning raise, term trade: four flags, measured (D32) | done |
 | 80c | Warning raise and shrinking steps on by default, rounding removed, trace titles, new strategy baseline (D32) | done (UI awaiting the user's browser review before merge) |
+| 81 | Live-call bugs: unread number never accepts an old price, dangling voice fragment waits, go-ahead during a read-back, no hand-off while the ladder can still reach a repeated ask (D34) | done |
 
 ## Environment facts
 - Engine timing (measured before phase 0): a 100-point settlement scan takes 17–261 ms per case.
@@ -2816,3 +2817,14 @@ Fixed: icon in the reader badge and end-of-call rules `aria-hidden`; outcome tex
 - **Black-box tests that wait for the black-box session (deselected):** `test_negotiation.py::test_counter_cap_accepts_below_the_line` and eight `test_scripts.py` scripts: `balloon_just_above_line`, `commitment_demand`, `concession_restarts_the_hold`, `holder_above_line`, `private_question_mid_haggle`, `rule_revised_mid_haggle`, `totals_in_dollars`, `yes_with_a_new_number`. New behaviour per test: `../dsa-orch-tools/p80c-final.md`.
 - **Open issues.** The trace sentence for the first offer still says we "move up by half as much" when they come down (`reasons.py` `counter`, `counter_no_total`), and `rep_held` speaks of "both steps"; both describe the old ladder.
 - **Checks:** ruff clean; full suite 3737 passed / 2 skipped / 26 xfailed and fast suite without `.env` 3697 passed / 2 skipped / 26 xfailed, both with only the nine black-box tests deselected; main oracle eval PASS; web CI chain green (183 tests).
+
+### Phase 81 (unread numbers, dangling fragments, go-aheads, repeated price) (2026-12-15) — D34
+
+- **Cause (A).** `ladder._negotiate` accepted the standing ask (`rep_firm`) on any line after our final counter, without checking that the rep had restated it.
+- **Policy.** `cascade._ask_unread_number(t, action)` runs on the move `_dispatch` chose: a move on an older value becomes CLARIFY `unaccounted_number` while `_number_unread(turn, neg)`. `_go_ahead_due` / `MAX_GO_AHEADS = 2`: uncounted go-aheads, stored in `question_counts` as `GO_AHEAD:<question key>`. `_price_can_move`: the no-progress guard waits for the ladder when the rep restates an ask within the line. `moves.rephrased_ask` also takes a READ_BACK.
+- **NLU.** A yes beside an unread number is dropped (`nlu_unread_number_yes_dropped`) unless the number is in `CallContext.heard_numbers` (code only, never in the prompt). "That one", "the first payment" and "three options" are not values. `cues.floor_cue` reads "can I list ..." / "let me go over ..." as a question. Oracle turns may carry `unaccounted_numbers`.
+- **Voice.** `rules.ends_mid_phrase`, `VoiceTurns.on_rep_started` (called from `session.py`), `DANGLING_WAIT_S = 1.2`, `DANGLING_FINAL_S = 4.0`, audit row `dangling_fragment`.
+- **Files.** New: `tests/unit/test_phase81.py`, three scripts in `eval/scripted_calls/scripts/`. Edited outside the plan's path list: `app/agent/policy/moves.py`, `app/agent/reasons.py` (the `unaccounted_number` sentence), `app/voice/pipeline/{rules,session}.py`, `docs/DESIGN.md`.
+- **Deviations.** The wait is 1.2 s, not 700 ms (D34). "The lowest we can go" on its own is asked about again instead of going to the ladder, because no number was read yet.
+- **Open issues.** After a final counter a plain stall ("Hmm.") still accepts the standing ask (`rep_firm`). An unread number after the proposal is sent still closes the call. Not re-measured on live voice or Haiku.
+- **Checks:** ruff clean; full suite 3759 passed / 2 skipped / 26 xfailed and fast suite without `.env` 3719 passed / 2 skipped / 26 xfailed, both with only the nine black-box tests of 80c deselected; main oracle eval PASS, no move changed. No existing test changed.

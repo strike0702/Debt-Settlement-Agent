@@ -17,6 +17,13 @@ turn is still in NLU, the added words are merged into it
 (``Orchestrator.merge_into_nlu``; NLU reruns on the whole line at once).
 Otherwise the early turn is withdrawn (``Orchestrator.withdraw_unheard_turn``:
 rolled back, nothing was spoken) and the committed text runs as a fresh turn.
+
+Dangling fragment (Phase 81): a final that stops mid-phrase ("Sixty five percent
+is", ``rules.ends_mid_phrase``) is held up to ``DANGLING_WAIT_S`` for the rep to go
+on; the next final is joined to it and the two run as one line. Nothing heard:
+the turn goes on as it was. An early turn keeps running meanwhile, so the wait
+mostly overlaps its NLU.
+
 Each turn's timing and the fate of its early turn go to ``timing.TurnTimer``.
 No policy here.
 """
@@ -26,13 +33,19 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from app.agent.orchestrator import Orchestrator, Utterance
 from app.llm.client import LLMUnavailable
-from app.voice.pipeline.rules import same_words
+from app.voice.pipeline.rules import ends_mid_phrase, same_words
 from app.voice.pipeline.timing import TurnRecord, TurnTimer
+
+# How long a dangling final waits for the rep to speak again. On the 80b call Flux
+# reported the second half 0.96 s after it committed the first.
+DANGLING_WAIT_S = 1.2
+# Once they speak, how long at most for that fragment's final.
+DANGLING_FINAL_S = 4.0
 
 
 class VoiceCall(Protocol):
@@ -79,6 +92,15 @@ class _Early:
     done: float | None = None  # when its reply was ready (monotonic)
 
 
+@dataclass
+class _Hold:
+    """A dangling final waiting for the rest of its phrase."""
+
+    started: asyncio.Event = field(default_factory=asyncio.Event)  # the rep speaks again
+    ended: asyncio.Event = field(default_factory=asyncio.Event)  # their next final came
+    more: str = ""
+
+
 class VoiceTurns:
     """Runs final / eager transcripts and heard / barge signals against one call."""
 
@@ -87,12 +109,20 @@ class VoiceTurns:
         self.eager = eager
         self.timer = TurnTimer(call.audit)
         self._early: _Early | None = None
+        self._hold: _Hold | None = None
+
+    def on_rep_started(self) -> None:
+        """Flux heard the rep start talking: a held fragment waits for their final."""
+        if self._hold is not None:
+            self._hold.started.set()
 
     def on_eager(self, text: str) -> None:
         """Start the turn on Flux's likely-final transcript (held, not emitted)."""
         orch = self.call.orch
         if not self.eager or orch is None or self._early is not None or not text.strip():
             return
+        if self._hold is not None:
+            return  # the rest of a held line: it runs joined, on its final
         early = _Early(text, asyncio.create_task(orch.on_creditor_text(text)))
 
         def done(_task: asyncio.Task[Utterance]) -> None:
@@ -112,6 +142,12 @@ class VoiceTurns:
         orch = self.call.orch
         if orch is None or not text.strip():
             return
+        if self._hold is not None:
+            self._hold.more = f"{self._hold.more} {text}".strip()
+            self._hold.started.set()
+            self._hold.ended.set()
+            return
+        text = await self._whole_phrase(text)
         rec = self.timer.final()
         early, self._early = self._early, None
         await self.call.show_creditor(text)
@@ -125,6 +161,26 @@ class VoiceTurns:
         rec.nlu_done = (ready or time.monotonic()) - _after_nlu_s(utt)
         rec.replied = True
         await self.call.emit(utt)
+
+    async def _whole_phrase(self, text: str) -> str:
+        """``text``, joined with the rep's next final when it stops mid-phrase."""
+        while ends_mid_phrase(text):
+            hold = self._hold = _Hold()
+            try:
+                await asyncio.wait_for(hold.started.wait(), DANGLING_WAIT_S)
+                await asyncio.wait_for(hold.ended.wait(), DANGLING_FINAL_S)
+            except TimeoutError:
+                pass
+            finally:
+                self._hold = None
+            self.call.audit(
+                "dangling_fragment",
+                {"text": text[:200], "joined": hold.more[:200] or None},
+            )
+            if not hold.more:
+                break
+            text = f"{text} {hold.more}"
+        return text
 
     async def _turn(
         self, orch: Orchestrator, text: str, early: _Early | None, rec: TurnRecord

@@ -1,0 +1,20 @@
+# Phase 81: "Can I list the various options?" in answer to a read-back is a request for the
+# floor, not a failed answer. Three of them never hand off, and the yes is still taken.
+name: neg_question_during_readback
+scenario: haggling_rep
+turns:
+  - rep: "Up to eight payments, at least $100 each. I think they'd all be the same amount."
+    oracle: {acts: [{type: "state_rule", field: "max_payments", value: 8, quote: "eight payments"}, {type: "state_rule", field: "min_payment_cents", value: 10000, quote: "$100"}, {type: "state_rule", field: "payment_structure", value: "even", quote: "all be the same amount", hedged: true}]}
+    expect: {intent: READ_BACK, reason: payment_structure}
+  - rep: "Can I list the various options?"
+    oracle: {acts: [{type: "question", topic: "other", quote: "Can I list the various options?"}]}
+    expect: {intent: READ_BACK, reason: payment_structure}
+  - rep: "Can I list the various options?"
+    oracle: {acts: [{type: "question", topic: "other", quote: "Can I list the various options?"}]}
+    expect: {intent: READ_BACK, reason: payment_structure}
+  - rep: "Can I list the various options?"
+    oracle: {acts: [{type: "question", topic: "other", quote: "Can I list the various options?"}]}
+    expect: {intent: READ_BACK, reason: payment_structure}
+  - rep: "Yes, that's right."
+    oracle: {acts: [{type: "readback_reply", response: "confirm", quote: "Yes, that's right"}]}
+    expect: {intent: ASK_SETTLEMENT}

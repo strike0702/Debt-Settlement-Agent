@@ -132,6 +132,14 @@ REASON_TEXT: dict[str, str] = {
         "The rep says they cannot go below a number above our limit, so we say once that it "
         "is too high and repeat our offer of {counter_pct}. If they insist, we hand off."
     ),
+    "above_line_warning_raise": (
+        "The rep says they cannot go below a number above our limit, so we say once that it "
+        "is too high and move up a little, to {counter_pct}. If they insist, we hand off."
+    ),
+    "shrinking_step": (
+        "We move up to {counter_pct}. Each raise covers a smaller part of the gap to their "
+        "number or our limit, whichever is lower, so the rep can hear that we are running out."
+    ),
     "confirm": (
         "We agree to {settlement_pct} because the client can afford a payment plan at that "
         "level, and we repeat the terms so the rep can say yes."
@@ -306,6 +314,8 @@ REASON_SHORT: dict[str, str] = {
     "step": "They are holding: halfway, then the rest, in equal steps.",
     "final_counter": "They will not go lower; one last offer halfway.",
     "above_line_warning": "Too high for us; one warning before we hand off.",
+    "above_line_warning_raise": "Too high for us; one warning with a small raise.",
+    "shrinking_step": "A raise, smaller than the one before.",
     "confirm": "The client can afford it, so we ask for a yes.",
     "ask_within_offer": "Their ask is no more than our own offer.",
     "rep_firm": "They repeated their number, and it is within our limit.",
@@ -353,16 +363,6 @@ REASON_SHORT: dict[str, str] = {
 # Codes that only a default-off setting can emit (Phase 80, DECISIONS D32). Kept out of
 # REASON_TEXT, whose keys a test pins; move them there when a setting is adopted.
 _OPTIONAL_REASONS: dict[str, tuple[str, str]] = {
-    "above_line_warning_raise": (
-        "The rep says they cannot go below a number above our limit, so we say once that it "
-        "is too high and move up a little, to {counter_pct}. If they insist, we hand off.",
-        "Too high for us; one warning with a small raise.",
-    ),
-    "shrinking_step": (
-        "We move up to {counter_pct}. Each raise covers a smaller part of the gap to their "
-        "number or our limit, whichever is lower, so the rep can hear that we are running out.",
-        "A raise, smaller than the one before.",
-    ),
     "term_trade": (
         "The rep insists on a number above our limit, so before handing off we offer better "
         "payment terms once, in return for {counter_pct}.",

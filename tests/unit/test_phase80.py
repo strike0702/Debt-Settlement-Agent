@@ -76,7 +76,8 @@ def _bp(action: Action) -> int:
 
 
 def test_flags_are_off_by_default() -> None:
-    assert not any(Settings.model_fields[f].default for f in _FLAGS)
+    not_adopted = ("adaptive_anchor", "term_trade_when_firm")
+    assert not any(Settings.model_fields[f].default for f in not_adopted)
 
 
 # --- shrinking steps ---------------------------------------------------------------

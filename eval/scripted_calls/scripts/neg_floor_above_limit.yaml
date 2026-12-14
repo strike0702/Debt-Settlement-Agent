@@ -1,6 +1,6 @@
 # 71a-2 held-out negotiation: the rep's firm floor is above what the client can
 # pay; the agent must not accept it (the policy warns once that an ask above the
-# accept line is too high, then hands off to a specialist).
+# accept line is too high and raises its offer a little, then hands off to a specialist).
 name: neg_floor_above_limit
 scenario: easy_deal
 turns:
@@ -12,7 +12,7 @@ turns:
     expect: {intent: COUNTER, facts: {counter_pct: 5200}}
   - rep: "Eighty five percent, and that's final. My manager won't approve anything less."
     oracle: {acts: [{type: "price_ask", pct: 85, quote: "Eighty five percent", firmness: "final"}]}
-    expect: {intent: COUNTER, reason: above_line_warning, facts: {counter_pct: 5200}}
+    expect: {intent: COUNTER, reason: above_line_warning_raise, facts: {counter_pct: 5700}}
   - rep: "No. Eighty five is as low as it goes."
     oracle: {acts: [{type: "respond_to_offer", response: "reject", quote: "No. Eighty five is as low as it goes."}, {type: "price_ask", pct: 85, quote: "Eighty five", firmness: "final"}]}
     expect: {intent: ESCALATE, reason: above_accept_line}

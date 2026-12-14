@@ -86,6 +86,9 @@ Each phase appends its handoff here. Keep entries short: facts later phases need
 | 79b | Warning before a handoff and final offer label on by default (round counters off), trace titles, new strategy baseline (D31) | done (UI awaiting the user's browser review before merge) |
 | 80b | Voice turn speed: early turn kept after a resume when the words match, per-turn timing audit, voice re-measure (D33) | done |
 
+| 80 | Shrinking steps, adaptive anchor, warning raise, term trade: four flags, measured (D32) | done |
+| 80c | Warning raise and shrinking steps on by default, rounding removed, trace titles, new strategy baseline (D32) | done (UI awaiting the user's browser review before merge) |
+
 ## Environment facts
 - Engine timing (measured before phase 0): a 100-point settlement scan takes 17–261 ms per case.
 - Feasibility by settlement % is non-monotonic (for example `0000111100001111...`), and low percentages fail on payment floors.
@@ -2801,3 +2804,15 @@ Fixed: icon in the reader badge and end-of-call rules `aria-hidden`; outcome tex
 - **Open issues.** (1) After a resume with new words, the turn waits for the commit although Flux's second early mark often has the final words already. (2) "Can I list the various options?" counts as no answer to a read-back; the third ask hands off. (3) "Sixty five percent is" (Flux split the line there) was read as a stall, and the agent agreed to the 70% asked before. (4) Most `stt_session` rows are missing from the harness data: it reads the audit 1.5 s after the call ends.
 - **Paid calls.** About **$0.50** of the $0.75 cap (Deepgram $0.46, Haiku $0.02, Jev under $0.01; estimates).
 - **Checks:** ruff clean; full suite 3738 passed / 2 skipped / 26 xfailed; fast suite (`.env` aside, then restored) 3698 passed / 2 skipped / 26 xfailed; main oracle eval PASS. `web/` untouched. No existing test changed.
+
+### Phase 80c (warning raise and shrinking steps on by default; rounding removed; trace titles) (2026-12-15) — D32
+
+- **Done.** `warn_with_raise=True`, `shrinking_steps=True` (user override of the adoption rule). `round_counters`, `ladder.round_bp` and their tests are gone. `adaptive_anchor` and `term_trade_when_firm` stay off. All four settings are in `.env.example` and the `docs/DESIGN.md` table; README and ADR 7 describe the new ladder.
+- **Reasons.** `above_line_warning_raise` and `shrinking_step` moved into `REASON_TEXT` / `REASON_SHORT`; only `term_trade` is left in `_OPTIONAL_REASONS`.
+- **Trace.** `LadderMove` gains `warned_raise` ("Warned the offer is far from what we can agree, raised ours to 54%") and `shrinking_step` ("Raised our offer to 61%"). Screenshot of a live text call read by Claude Haiku: `../dsa-orch-tools/p80c-shots/trace-warning-raise.png`.
+- **New reference for strategy phases:** `docs/eval/strategy_20261215_p80c/`: 390 of 390 settled, 0 `max_counters` losses, matched average +0.49 points, 7 cells over +2 (worst +4.00).
+- **Tests changed (approved):** `test_policy.py::test_negotiate_firm_above_line_hands_off_at_once`, `test_phase79.py` (`_OFF`; the two rounding tests removed), `test_phase80.py::test_flags_are_off_by_default`, the pins in `test_reasons.py`, golden record `s0007_075`, script `neg_floor_above_limit.yaml`.
+- **Tests changed for `shrinking_steps` (second approval; Phase 80's list had covered only the two passing flags):** six tests of the old steps now run with `shrinking_steps=False` (`test_policy.py` 2, `test_call_replay.py` 4). New expectations: `test_unheard_barge.py` (2), `test_curated_fixtures.py::test_haggling_rep_plays_the_whole_ladder`, golden record `s0007_001`, and seven scripts in `eval/scripted_calls/scripts/` (five `happy_*`, `neg_haggle_steps`, `price_min_75_warned`).
+- **Black-box tests that wait for the black-box session (deselected):** `test_negotiation.py::test_counter_cap_accepts_below_the_line` and eight `test_scripts.py` scripts: `balloon_just_above_line`, `commitment_demand`, `concession_restarts_the_hold`, `holder_above_line`, `private_question_mid_haggle`, `rule_revised_mid_haggle`, `totals_in_dollars`, `yes_with_a_new_number`. New behaviour per test: `../dsa-orch-tools/p80c-final.md`.
+- **Open issues.** The trace sentence for the first offer still says we "move up by half as much" when they come down (`reasons.py` `counter`, `counter_no_total`), and `rep_held` speaks of "both steps"; both describe the old ladder.
+- **Checks:** ruff clean; full suite 3737 passed / 2 skipped / 26 xfailed and fast suite without `.env` 3697 passed / 2 skipped / 26 xfailed, both with only the nine black-box tests deselected; main oracle eval PASS; web CI chain green (183 tests).

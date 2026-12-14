@@ -183,6 +183,8 @@ _PLACEHOLDERS_BEFORE: dict[str, set[str]] = {
     "step": {"counter_pct"},
     "final_counter": {"counter_pct"},
     "above_line_warning": {"counter_pct"},
+    "above_line_warning_raise": {"counter_pct"},
+    "shrinking_step": {"counter_pct"},
 }
 
 
@@ -193,7 +195,7 @@ def test_rewrite_kept_every_key_and_placeholder() -> None:
         assert names == _PLACEHOLDERS_BEFORE.get(key, set()), key
     # Reason codes plus one display variant (alt_first_payment_date_assumed);
     # a new code must get a sentence here.
-    assert len(REASON_TEXT) == 62
+    assert len(REASON_TEXT) == 64
 
 
 _JARGON = ("ladder", "read back", "read-back", "wrap", "hedged", "engine", "policy", "feasible")

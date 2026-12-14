@@ -1,32 +1,29 @@
-# The user's live call of 2026-12-12 with the Phase 79 flags on: 78%, then "minimum
+# The user's live call of 2026-12-12 with the Phase 79 and 80c defaults: 78%, then "minimum
 # seventy five". Before, the second line ended the call (above_accept_line). Now it gets
-# one warning, the rep comes down, and the call settles at our limit for this client (68%).
+# one warning with a raise, the rep comes down, and the call settles at our limit for this client (68%).
 name: price_min_75_warned
 scenario: haggling_rep
 # max_counters is the app default; the test harness runs with a lower one.
-settings: {max_counters: 6, warn_before_handoff: true, label_final_offer: true, round_counters: true}
+settings: {max_counters: 6, warn_before_handoff: true, label_final_offer: true}
 turns:
   - rep: "Up to six payments, at least $120 each, even payments."
     oracle: {acts: [{type: "state_rule", field: "max_payments", value: 6, quote: "six payments"}, {type: "state_rule", field: "min_payment_cents", value: 12000, quote: "$120"}, {type: "state_rule", field: "payment_structure", value: "even", quote: "even payments"}]}
     expect: {intent: ASK_SETTLEMENT}
   - rep: "seventy eight percent"
     oracle: {acts: [{type: "price_ask", pct: 78, quote: "seventy eight percent", firmness: "counter"}]}
-    expect: {intent: COUNTER, facts: {counter_pct: 4500}}
+    expect: {intent: COUNTER, facts: {counter_pct: 4700}}
   - rep: "minimum seventy five"
     oracle: {acts: [{type: "price_ask", pct: 75, quote: "minimum seventy five", firmness: "final"}]}
-    expect: {intent: COUNTER, reason: above_line_warning, facts: {counter_pct: 4500}}
+    expect: {intent: COUNTER, reason: above_line_warning_raise, facts: {counter_pct: 5200}}
   - rep: "Okay, I can do seventy."
     oracle: {acts: [{type: "price_ask", pct: 70, quote: "seventy", firmness: "counter"}]}
-    expect: {intent: COUNTER, facts: {counter_pct: 4700}}
+    expect: {intent: COUNTER, reason: shrinking_step, facts: {counter_pct: 6000}}
   - rep: "Seventy percent."
     oracle: {acts: [{type: "price_ask", pct: 70, quote: "Seventy percent", firmness: "counter"}]}
-    expect: {intent: COUNTER, reason: hold, facts: {counter_pct: 4700}}
+    expect: {intent: COUNTER, reason: shrinking_step, facts: {counter_pct: 6500}}
   - rep: "We are at seventy percent."
     oracle: {acts: [{type: "price_ask", pct: 70, quote: "seventy percent", firmness: "counter"}]}
-    expect: {intent: COUNTER, reason: step, facts: {counter_pct: 5500}}
-  - rep: "Still seventy percent."
-    oracle: {acts: [{type: "price_ask", pct: 70, quote: "seventy percent", firmness: "counter"}]}
-    expect: {intent: COUNTER, reason: step, facts: {counter_pct: 6800}}
+    expect: {intent: COUNTER, reason: shrinking_step, facts: {counter_pct: 6800}}
   - rep: "Okay, that works for us."
     oracle: {acts: [{type: "respond_to_offer", response: "accept", quote: "that works for us"}]}
     expect: {intent: CONFIRM_SCHEDULE, facts: {settlement_pct: 6800}}

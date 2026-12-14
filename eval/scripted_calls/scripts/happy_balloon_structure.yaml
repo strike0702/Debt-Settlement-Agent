@@ -40,7 +40,7 @@ turns:
   expect:
     intent: COUNTER
     facts:
-      counter_pct: 3000
+      counter_pct: 3100
 - rep: Okay, that works for us.
   oracle:
     acts:
@@ -50,7 +50,7 @@ turns:
   expect:
     intent: CONFIRM_SCHEDULE
     facts:
-      settlement_pct: 3000
+      settlement_pct: 3100
 - rep: Yes, that schedule works.
   oracle:
     acts:
@@ -61,4 +61,4 @@ turns:
     intent: PROPOSE_WRAP
     reason: confirmed
     facts:
-      settlement_pct: 3000
+      settlement_pct: 3100

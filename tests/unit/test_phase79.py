@@ -2,9 +2,8 @@
 
 - ``warn_before_handoff``: one warning for a firm ask above the line, then a handoff.
 - ``label_final_offer``: the raise to the top of our range says it is our best.
-- ``round_counters``: a multiple of 5% at most 2 points below the computed counter.
 
-End to end, with all three on: ``eval/scripted_calls/scripts/price_min_75_warned.yaml``.
+End to end: ``eval/scripted_calls/scripts/price_min_75_warned.yaml``.
 """
 
 from __future__ import annotations
@@ -16,7 +15,6 @@ import pytest
 from app.adapter.engine_adapter import Affordability
 from app.agent.effects import apply_effects
 from app.agent.policy import Action, Intent, NegotiationState, Phase, decide
-from app.agent.policy.ladder import round_bp
 from app.agent.reasons import reason_short, reason_text
 from app.agent.session import CallSession
 from app.config import Settings
@@ -28,7 +26,14 @@ _LINE = 4500  # 75% of a 60% ceiling
 _AFFORD = Affordability(
     max_bp=6000, feasible_bps=list(range(100, 6001, 100)), curve=tuple(i < 60 for i in range(100))
 )
-_OFF = {"warn_before_handoff": False, "label_final_offer": False, "round_counters": False}
+_OFF = {
+    "warn_before_handoff": False,
+    "label_final_offer": False,
+    "shrinking_steps": False,
+    "adaptive_anchor": False,
+    "warn_with_raise": False,
+    "term_trade_when_firm": False,
+}
 
 
 class _Call:
@@ -104,17 +109,3 @@ def test_only_the_last_step_is_called_our_best() -> None:
     assert [_bp(m) for m in moves] == [3100, 3100, 3800, _LINE]
     best = ["best I can do today" in (m.template_override or "") for m in moves]
     assert best == [False, False, False, True]
-
-
-def test_round_bp() -> None:
-    legal = list(range(100, 6801, 100))
-    assert round_bp(4700, prev=0, legal=legal) == 4500
-    assert round_bp(5300, prev=0, legal=legal) == 5300  # 50 is 3 points away; 55 is up
-    assert round_bp(4700, prev=4500, legal=legal) == 4700  # must stay a raise
-    assert round_bp(4700, prev=0, legal=[b for b in legal if b != 4500]) == 4700
-    assert round_bp(6700, prev=0, legal=legal[:-1]) == 6700  # the top of our range stays exact
-
-
-def test_counters_are_rounded_when_the_setting_is_on() -> None:
-    assert _bp(_Call(round_counters=True).ask(60)) == 3000
-    assert _bp(_Call().ask(60)) == 3100

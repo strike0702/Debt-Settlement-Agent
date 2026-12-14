@@ -11,13 +11,13 @@ turns:
     expect: {intent: COUNTER, facts: {counter_pct: 4900}}
   - rep: "That's way too low. I could maybe do sixty two."
     oracle: {acts: [{type: "price_ask", pct: 62, quote: "sixty two", firmness: "counter"}]}
-    expect: {intent: COUNTER, facts: {counter_pct: 5300}}
+    expect: {intent: COUNTER, facts: {counter_pct: 5500}}
   - rep: "Okay, let me meet you partway. Fifty eight percent."
     oracle: {acts: [{type: "price_ask", pct: 58, quote: "Fifty eight percent", firmness: "counter"}]}
-    expect: {intent: COUNTER, facts: {counter_pct: 5500}}
+    expect: {intent: COUNTER, facts: {counter_pct: 5700}}
   - rep: "Yeah, okay, that works for us."
     oracle: {acts: [{type: "respond_to_offer", response: "accept", quote: "Yeah, okay, that works for us."}]}
-    expect: {intent: CONFIRM_SCHEDULE, facts: {settlement_pct: 5500}}
+    expect: {intent: CONFIRM_SCHEDULE, facts: {settlement_pct: 5700}}
   - rep: "Yes, that schedule is fine."
     oracle: {acts: [{type: "respond_to_offer", response: "accept", quote: "Yes, that schedule is fine."}]}
     expect: {intent: PROPOSE_WRAP, reason: confirmed}

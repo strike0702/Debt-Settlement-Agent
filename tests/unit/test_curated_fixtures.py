@@ -62,13 +62,13 @@ async def test_haggling_rep_plays_the_whole_ladder(max_counters: int) -> None:
     moves, (result, agreement) = await _ladder(
         "haggling_rep", offline_settings(max_counters=max_counters)
     )
-    # Ask 70%, floor 65%. Anchor 49, hold, equal step to 59 (below
+    # Ask 70%, floor 65%. Anchor 49, hold, first raise to 59 (below
     # the floor), the rep drops to 65 and is firm, final counter halfway (62),
     # the rep repeats 65 and we take it (at or below the accept line).
     assert moves == [
         ("COUNTER", "anchor"),
         ("COUNTER", "hold"),
-        ("COUNTER", "step"),
+        ("COUNTER", "shrinking_step"),
         ("COUNTER", "final_counter"),
         ("CONFIRM_SCHEDULE", "rep_firm"),
     ]

@@ -17,6 +17,7 @@ run in sequence. Only the bug phase 78b runs in parallel with 78.
 | 78c | **Coverage eval set** (see the section below). The eval covers every kind of case: client budget × where the rep opens × where its floor sits × haggle style, with rules and persona rotated through. A new baseline on it replaces 78's as the reference for 79 and 80. | `sim/scenarios.py`, `sim/haggle.py`, `eval/strategy_report.py`, `docs/eval/strategy_<date>_coverage/` | next, before 79 |
 | 79 | **Quick fixes.** #1+#12: the first firm ask above the line gets a veiled warning plus our standing offer, and only a repeat hands off (this applies on the opening number too). #11: the last ladder step says "This is the best I can do today." #8: prefer a multiple of 5% when a legal one lies within 2 points *below* the computed counter (we never round up). | `app/agent/policy/ladder.py`, `moves.py`, `state.py` | after 78c |
 | 80 | **Concession shape and term trades.** #5: the steps shrink (half, then a third, then a sixth of the gap). #7: the anchor moves toward the midpoint when the rep opens near the line. #3: when the rep is firm above the line, offer one term trade (fewer payments or a sooner start, scored by the engine) for a lower %. | `ladder.py`, `cascade.py` (`_term_alt_action`) | after 79 |
+| 80b | **Voice turn speed (from the user's 79b call, 2026-12-14).** On 3 of 6 turns Flux sent an early end of turn, then "turn resumed", then a final transcript. We threw the early reading away and ran NLU again: about 1.2–1.4 s waiting for the final, plus about 1 s for a second Haiku call. One of the three had the same words ("Can I list the various options" vs "...?"). Fix: keep the early reading when the final has the same words, even after a resume. Audit speech end → end of turn → first audio per turn so the wait is visible. Re-measure on the voice harness, with the 75c first stage on and off. | `app/voice/pipeline/turns.py`, `eval/voice/` | parallel with 80 |
 | 81 | **Reasons in replies (#9/#10).** The policy attaches a PUBLIC reason code to counters (`program_budget`, `fast_recovery`, `few_payments`, `early_start`). NLG phrases it without digits; terms come from public facts only. | `app/agent/policy/moves.py`, `app/llm/prompts.py`, `config/nlg_bank.json` | after 80 |
 | 82 | **Conditional offers (#13).** A new NLU act `conditional_offer` (pct, plus a condition such as max payments, first-date-by or lump sum). Code checks the condition in the engine, then accepts it, counters inside it, or declines. | `app/domain/nlu_types.py`, `app/agent/nlu/`, `app/llm/prompts.py`, `ladder.py`, `eval/scripted_calls/` | last |
 
@@ -96,7 +97,11 @@ per-cell table in the summary, and D30 amended with the matched-call rule and th
    {our_offer}. Is there any room to come down?"
 2. **Rounding (79):** round down to a multiple of 5% only when it costs us 2 points or less. Otherwise,
    use the exact counter.
-3. **Term trade (80):** at most one per call. It is never offered after CONFIRM.
+3. **Raise with the warning (80, user request 2026-12-14):** the warning also moves our offer up a little,
+   e.g. "That's well beyond what I can agree to on this call. I can move to 54%. Is there any room to come
+   down?" Default step: a quarter of the gap between our offer and the line, at least the next legal bp,
+   never above the line; it counts as a counter. Flag `warn_with_raise`, judged by the same rule against 79b.
+4. **Term trade (80):** at most one per call. It is never offered after CONFIRM.
 
 ## Tests (pinning new behaviour only)
 

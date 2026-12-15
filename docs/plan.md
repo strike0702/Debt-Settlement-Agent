@@ -129,3 +129,22 @@ per-cell table in the summary, and D30 amended with the matched-call rule and th
   - Voice unit test: a final ending in "is" or "and" waits for the next fragment, within a cap.
   - Scripted call: read-back of even payments → "Can I list the various options?" → "Sure, go ahead"
     with no count. Three such questions never hand off.
+
+## Deferred (unscheduled)
+
+From the first live call with Jev on (AWS, 2026-12-15, call `0553a5ee`):
+- **Low: an unsure Jev answer costs both calls.** "Yeah. Let's discuss on that." Jev was unsure (about
+  190 ms), then Haiku ran (840 ms); first audio at 1676 ms. Option: skip Jev up front on line kinds where
+  it is often unsure, measured on the 75b corpus first.
+- **Low: the dangling wait was too short.** "Looking at" waited 1.2 s, then went to NLU on its own;
+  "Seventy eight percent" came after. The agent began re-asking for the settlement %, then merged the two
+  and countered (first audio 3096 ms on that turn). Option: a longer wait (about 2 s) after a bare
+  "looking at" / "we're at" type opener, still capped.
+
+Still open from earlier phases (81 report and the black-box FINDINGS):
+- Med: after the final counter, a line with no price ("Hmm.") still accepts the standing ask.
+- Med: 81's voice fixes were tested offline only (the turn 5 case above is the first live sighting).
+- Med: the +4 overpay cell (full / near / well_below / bluffer); option: no raise on the warning when a
+  half-gap step follows.
+- Low: after the proposal, an unread number still closes the call.
+- Low: black-box BB-2 ($1.2k read as $1) and BB-3 (spoken cents split off the dollars); spec gap 11.
